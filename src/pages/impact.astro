@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BarChart from '../components/BarChart.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { impact, startups, pedagogyHighlights, topTrends, pct } from '../lib/analytics';
+import { getPublishedCount } from '../lib/cases';
+
+const h = impact.publicHeadlineFigures;
+const caseCount = await getPublishedCount();
+const kpis = [
+  { value: h.studentsTaughtSince2019, label: 'Students taught since 2019' },
+  { value: h.workshopParticipants, label: 'Workshop participants' },
+  { value: String(h.incubationCohortsLed), label: 'Incubation cohorts led (BIC Startups)' },
+  { value: '30+', label: 'Startup teams supported' },
+  { value: String(h.teamsSelectedForUGCFunding), label: 'Teams selected for UGC Nepal funding' },
+  { value: 'USD 40k', label: 'UGC Entrepreneurship Support Program' },
+  { value: h.institutionalCollaborationAgreements, label: 'Institutional collaboration agreements' },
+  { value: `${caseCount}+`, label: 'Real mini-cases published' },
+];
+
+const industries = Object.entries(startups.frequency.byIndustry as Record<string, number>)
+  .filter(([k]) => k !== 'Unclassified')
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 10) as [string, number][];
+const ideaTypes = Object.entries(startups.frequency.byIdeaType as Record<string, number>).filter(([k]) => k !== 'Unknown') as [string, number][];
+const tech = Object.entries(startups.frequency.byTechIntensity as Record<string, number>)
+  .filter(([k]) => k !== 'unknown')
+  .map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v]) as [string, number][];
+const s = startups.shares;
+const shareBars: [string, number][] = [
+  ['Built on a local raw material or taste', Math.round(s.localResourceShare * 100)],
+  ['Food or agri venture', Math.round(s.foodAndAgriShare * 100)],
+  ['Explicit sustainability angle', Math.round(s.sustainabilityAngleShare * 100)],
+  ['Digital or hybrid model', Math.round(s.digitalOrHybridShare * 100)],
+  ['High-tech', Math.round(s.highTechShare * 100)],
+];
+const byProgram = Object.entries(impact.byProgram as Record<string, number>) as [string, number][];
+const cohorts = impact.mbaEntrepreneurshipOutcomes.cohorts as { averagePct: number | null }[];
+const avgs = cohorts.map((c) => c.averagePct).filter((x): x is number => typeof x === 'number');
+const trends = topTrends();
+const pedagogy = pedagogyHighlights();
+---
+<Base title="Impact & Pedagogy" description="Teaching impact, student startup trends and the simulation-based pedagogy behind BizLab, from anonymised classroom data.">
+  <PageHeader eyebrow="Impact & Pedagogy" title="What the classroom has built." lede="Headline figures, anonymised trends from seven years of student ventures, and the teaching methods behind them." />
+
+  <section class="container-x py-10">
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {kpis.map((k) => (
+        <div class="card p-5">
+          <p class="text-3xl font-extrabold text-emerald">{k.value}</p>
+          <p class="mt-1 text-sm text-muted">{k.label}</p>
+        </div>
+      ))}
+    </div>
+    <p class="meta mt-3 text-xs">Headline figures: premgaire.com.np. Cohort figures: BIC Startups, 2019–2024.</p>
+  </section>
+
+  <section class="container-x pb-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Student startups</p>
+        <h2 class="mt-2 text-3xl font-bold">{startups.totals.studentIdeas} MBA venture ideas, {startups.totals.cohortsCovered} cohorts</h2>
+      </div>
+      <a href="/insights/articles/what-59-mba-ventures-tell-us/" class="text-sm font-semibold no-underline">Read the analysis →</a>
+    </div>
+    <div class="mt-6 grid gap-5 md:grid-cols-3">
+      {trends.map((t, i) => (
+        <article class="card p-5">
+          <p class="text-sm font-bold text-cobalt">Trend {i + 1}</p>
+          <h3 class="mt-1 text-lg font-bold">{t.title}</h3>
+          <p class="mt-2 font-serif text-[15px] leading-relaxed text-ink">{t.text.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '.')}</p>
+        </article>
+      ))}
+    </div>
+    <div class="mt-6 grid gap-5 lg:grid-cols-2">
+      <BarChart title="Top industries (number of ideas)" data={industries} />
+      <BarChart title="Cross-cutting shares of all ideas" data={shareBars} unit="%" color="emerald" />
+      <BarChart title="Idea type" data={ideaTypes} color="navy" />
+      <BarChart title="Technology intensity" data={tech} color="amber" caption={`Only ${pct(s.highTechShare)} of ideas are technology-intensive: the main gap for investor-ready startups.`} />
+    </div>
+    <div class="mt-6 grid gap-5 md:grid-cols-2">
+      <div class="card p-5">
+        <h3 class="font-bold text-emerald">Recurring strengths</h3>
+        <ul class="mt-3 list-disc space-y-2 pl-5 font-serif text-[15px]">{startups.recurringStrengths.slice(0, 4).map((x: string) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="card p-5">
+        <h3 class="font-bold text-amber">Recurring gaps</h3>
+        <ul class="mt-3 list-disc space-y-2 pl-5 font-serif text-[15px]">{startups.recurringGaps.slice(0, 4).map((x: string) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x"><AdSlot position="between-sections" /></div>
+
+  <section class="container-x py-6">
+    <p class="eyebrow">Learners in the archive</p>
+    <h2 class="mt-2 text-3xl font-bold">A documented subset of the 1,200+</h2>
+    <div class="mt-6 grid gap-5 lg:grid-cols-2">
+      <BarChart title="Archived learner records by programme" data={byProgram} color="navy" caption={`${impact.totals.learnerRecordsEstimated} records (an estimated ${impact.totals.estimatedUniqueLearnersRange[0]}–${impact.totals.estimatedUniqueLearnersRange[1]} unique learners), including ${impact.totals.uniqueMbaEntrepreneurshipStudents} unique MBA entrepreneurship students.`} />
+      <div class="card p-5">
+        <h3 class="text-base font-bold text-navy">MBA venture course outcomes</h3>
+        <p class="mt-3 text-4xl font-extrabold text-emerald">{Math.min(...avgs).toFixed(0)}–{Math.max(...avgs).toFixed(0)}%</p>
+        <p class="meta">Cohort average range across BDP and Practicum cohorts (internal assessment). Every fully assessed student passed.</p>
+        <div class="callout-amber mt-5 text-sm">
+          <p class="font-semibold text-navy">About these numbers</p>
+          <ul class="mt-2 list-disc space-y-1.5 pl-5">
+            <li>{impact.relationToArchive}</li>
+            {impact.futureDataNotes.map((n: string) => <li>{n}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="meta mt-3 text-xs">All figures are anonymised aggregates. No names, emails, roll numbers or individual marks are published.</p>
+  </section>
+
+  <section class="container-x py-10">
+    <p class="eyebrow">Pedagogy</p>
+    <h2 class="mt-2 text-3xl font-bold">Learn it by building it</h2>
+    <p class="mt-3 max-w-3xl font-serif text-lg text-muted">Three principles guide the teaching: learn by doing, keep it simple, and connect the classroom to the real world.</p>
+    <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {pedagogy.map((p) => (
+        <article class="card p-5">
+          <h3 class="text-lg font-bold">{p.title}</h3>
+          <ul class="mt-3 space-y-2 font-serif text-[15px] text-ink">{p.points.map((x) => <li>{x}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

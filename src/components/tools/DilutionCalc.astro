@@ -1,0 +1,68 @@
+<div class="tool card p-6" data-tool="dilution">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold">Equity Dilution &amp; Cap Table</h3>
+      <p class="meta mt-1">What do founders own after an option pool and funding rounds?</p>
+    </div>
+    <span class="chip">Simulator</span>
+  </div>
+
+  <div class="mt-5 grid gap-4 sm:grid-cols-3">
+    <label><span class="label">Founders</span><input class="field" type="number" min="1" max="5" step="1" name="founders" value="2" /></label>
+    <label><span class="label">Founder shares (total)</span><input class="field" type="number" min="1" step="1000" name="shares" value="1000000" /></label>
+    <label><span class="label">Option pool before round (%)</span><input class="field" type="number" min="0" max="30" step="1" name="pool" value="10" /></label>
+  </div>
+
+  <div class="mt-5 overflow-x-auto">
+    <table class="w-full min-w-[520px] text-sm">
+      <thead><tr class="text-left text-muted"><th class="py-2 pr-3 font-semibold">Round</th><th class="py-2 pr-3 font-semibold">Pre-money (Rs)</th><th class="py-2 pr-3 font-semibold">Investment (Rs)</th><th class="py-2 font-semibold">Include</th></tr></thead>
+      <tbody data-rounds>
+        <tr><td class="py-1.5 pr-3 font-semibold text-navy">Seed</td><td class="pr-3"><input class="field" type="number" min="1" step="100000" data-pre value="20000000" /></td><td class="pr-3"><input class="field" type="number" min="0" step="100000" data-inv value="5000000" /></td><td><input type="checkbox" data-on checked /></td></tr>
+        <tr><td class="py-1.5 pr-3 font-semibold text-navy">Series A</td><td class="pr-3"><input class="field" type="number" min="1" step="100000" data-pre value="100000000" /></td><td class="pr-3"><input class="field" type="number" min="0" step="100000" data-inv value="25000000" /></td><td><input type="checkbox" data-on checked /></td></tr>
+        <tr><td class="py-1.5 pr-3 font-semibold text-navy">Series B</td><td class="pr-3"><input class="field" type="number" min="1" step="100000" data-pre value="400000000" /></td><td class="pr-3"><input class="field" type="number" min="0" step="100000" data-inv value="100000000" /></td><td><input type="checkbox" data-on /></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-6">
+    <p class="label">Ownership after the last included round</p>
+    <div class="mt-2 flex h-6 w-full overflow-hidden rounded" data-bar aria-hidden="true"></div>
+    <table class="mt-4 w-full text-sm"><tbody data-captable></tbody></table>
+  </div>
+  <p class="meta mt-4">Simplified model: priced rounds only, the option pool is created before the first round (the "pre-money pool" convention), no convertible notes or liquidation preferences.</p>
+</div>
+
+<script>
+  const colors = ['#0F172A', '#334155', '#475569', '#64748B', '#94A3B8', '#D97706', '#1D4ED8', '#059669', '#0EA5E9'];
+  document.querySelectorAll<HTMLElement>('[data-tool="dilution"]').forEach((root) => {
+    const val = (n: string) => Number((root.querySelector(`[name="${n}"]`) as HTMLInputElement).value || 0);
+    const calc = () => {
+      const nf = Math.min(5, Math.max(1, Math.round(val('founders'))));
+      const fShares = val('shares');
+      const holders: { name: string; shares: number }[] = [];
+      for (let i = 0; i < nf; i++) holders.push({ name: `Founder ${i + 1}`, shares: fShares / nf });
+      const poolPct = val('pool') / 100;
+      if (poolPct > 0) holders.push({ name: 'Option pool', shares: (fShares * poolPct) / (1 - poolPct) });
+      root.querySelectorAll<HTMLTableRowElement>('[data-rounds] tr').forEach((tr) => {
+        const on = (tr.querySelector('[data-on]') as HTMLInputElement).checked;
+        if (!on) return;
+        const pre = Number((tr.querySelector('[data-pre]') as HTMLInputElement).value || 0);
+        const inv = Number((tr.querySelector('[data-inv]') as HTMLInputElement).value || 0);
+        if (pre <= 0 || inv <= 0) return;
+        const total = holders.reduce((s, h) => s + h.shares, 0);
+        const price = pre / total;
+        holders.push({ name: `${tr.cells[0].textContent} investors`, shares: inv / price });
+      });
+      const total = holders.reduce((s, h) => s + h.shares, 0);
+      const bar = root.querySelector('[data-bar]')!;
+      const table = root.querySelector('[data-captable]')!;
+      bar.innerHTML = holders.map((h, i) => `<span style="width:${(h.shares / total) * 100}%;background:${colors[i % colors.length]}"></span>`).join('');
+      table.innerHTML = holders
+        .map((h, i) => `<tr class="border-b border-line"><td class="py-1.5"><span class="mr-2 inline-block h-3 w-3 rounded-sm align-middle" style="background:${colors[i % colors.length]}"></span>${h.name}</td><td class="py-1.5 text-right tabular-nums">${Math.round(h.shares).toLocaleString('en-IN')} shares</td><td class="py-1.5 pl-4 text-right font-semibold tabular-nums text-navy">${((h.shares / total) * 100).toFixed(1)}%</td></tr>`)
+        .join('');
+    };
+    root.addEventListener('input', calc);
+    root.addEventListener('change', calc);
+    calc();
+  });
+</script>

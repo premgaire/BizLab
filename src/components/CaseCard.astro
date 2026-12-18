@@ -1,0 +1,31 @@
+---
+import type { Case } from '../lib/cases';
+import { sector, region, modelType, programGroups } from '../lib/cases';
+interface Props { c: Case; compact?: boolean }
+const { c, compact = false } = Astro.props;
+const d = c.data;
+---
+<article
+  class="case-card card group flex flex-col p-5 transition hover:border-cobalt hover:shadow-sm"
+  data-sector={sector(c)}
+  data-region={region(c)}
+  data-model={modelType(c)}
+  data-programs={programGroups(c).join('|')}
+  data-difficulty={d.difficulty}
+  data-search={`${d.title} ${d.company} ${d.industry} ${d.summary} ${d.frameworkLens.join(' ')}`.toLowerCase()}
+>
+  <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+    <span class="font-semibold text-cobalt">{sector(c)}</span>
+    <span aria-hidden="true">·</span><span>{d.region}</span>
+    {!d.published && <span class="chip border-amber text-amber">Draft</span>}
+  </div>
+  <h3 class="mt-2 text-lg font-bold leading-snug">
+    <a href={`/cases/${c.id}/`} class="text-navy no-underline group-hover:text-cobalt">{d.title}</a>
+  </h3>
+  {!compact && <p class="mt-2 flex-1 font-serif text-[15px] leading-relaxed text-ink">{d.summary}</p>}
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <span class="chip">{d.difficulty}</span>
+    <span class="chip">{d.programs.join(' / ')}</span>
+    <span class="chip">{d.format === 'summary-pointer' ? 'Summary' : d.readTime}</span>
+  </div>
+</article>

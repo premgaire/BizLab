@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import RunwayCalc from '../../components/tools/RunwayCalc.astro';
+import UnitEconomicsCalc from '../../components/tools/UnitEconomicsCalc.astro';
+import BreakEvenCalc from '../../components/tools/BreakEvenCalc.astro';
+import DilutionCalc from '../../components/tools/DilutionCalc.astro';
+import ValuePropCanvas from '../../components/tools/ValuePropCanvas.astro';
+
+const tools = [
+  { id: 'runway', label: 'Burn rate & runway' },
+  { id: 'unit-economics', label: 'Unit economics' },
+  { id: 'break-even', label: 'Break-even' },
+  { id: 'dilution', label: 'Equity dilution' },
+  { id: 'value-proposition', label: 'Value Proposition Canvas' },
+];
+---
+<Base title="Founder Toolkit" description="Free calculators for founders and students: burn rate and runway, CAC vs LTV, break-even, equity dilution, and a fillable Value Proposition Canvas.">
+  <PageHeader eyebrow="Founder Toolkit" title="Do the maths before the pitch." lede="Five working tools from the BizLab classroom. Everything runs in your browser: nothing you type is sent anywhere.">
+    <nav class="mt-6 flex flex-wrap gap-2" aria-label="Tools">
+      {tools.map((t) => <a href={`#${t.id}`} class="chip no-underline hover:border-cobalt hover:text-cobalt">{t.label}</a>)}
+    </nav>
+  </PageHeader>
+
+  <div class="container-x space-y-10 py-10">
+    <section id="runway" class="scroll-mt-24"><RunwayCalc /></section>
+    <section id="unit-economics" class="scroll-mt-24"><UnitEconomicsCalc /></section>
+    <AdSlot position="below-tool" />
+    <section id="break-even" class="scroll-mt-24"><BreakEvenCalc /></section>
+    <section id="dilution" class="scroll-mt-24"><DilutionCalc /></section>
+    <AdSlot position="below-tool" />
+  </div>
+  <section id="value-proposition" class="print-keep container-x scroll-mt-24 pb-10">
+    <div id="vpc-wrap"><ValuePropCanvas /></div>
+  </section>
+  <section class="container-x no-print">
+    <div class="card p-6">
+      <h2 class="text-lg font-bold">Use these with a case</h2>
+      <p class="mt-1 font-serif text-muted">Try break-even on <a href="/cases/hamro-bhandari-restaurant-naudanda/">Hamro Bhandari</a>, unit economics on <a href="/cases/upaya-city-cargo/">Upaya City Cargo</a>, or runway on <a href="/cases/tootle-ride-sharing/">Tootle</a>.</p>
+    </div>
+  </section>
+</Base>

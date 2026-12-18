@@ -1,0 +1,82 @@
+---
+const product = [
+  { key: 'products', title: 'Products & services', hint: 'What you offer: the product, service or bundle.' },
+  { key: 'gainCreators', title: 'Gain creators', hint: 'How your offer creates the gains customers want.' },
+  { key: 'painRelievers', title: 'Pain relievers', hint: 'How your offer removes or reduces their pains.' },
+];
+const customer = [
+  { key: 'jobs', title: 'Customer jobs', hint: 'What customers are trying to get done: functional, social, emotional.' },
+  { key: 'gains', title: 'Gains', hint: 'Outcomes and benefits they want or would be delighted by.' },
+  { key: 'pains', title: 'Pains', hint: 'Frustrations, risks and obstacles before, during and after the job.' },
+];
+---
+<div class="tool card p-6" data-tool="vpc" id="vpc">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold">Value Proposition Canvas</h3>
+      <p class="meta mt-1">Fill it in, and it saves in this browser automatically. Print or save as PDF for class.</p>
+    </div>
+    <div class="no-print flex gap-2">
+      <button type="button" class="btn-ghost" data-clear>Clear</button>
+      <button type="button" class="btn-primary" data-print>Print / Save PDF</button>
+    </div>
+  </div>
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <label><span class="label">Venture / team</span><input class="field" data-key="venture" placeholder="e.g. Himalayan Honey Co." /></label>
+    <label><span class="label">Customer segment</span><input class="field" data-key="segment" placeholder="e.g. Health-conscious office workers in Kathmandu" /></label>
+  </div>
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <section class="rounded-lg border-2 border-cobalt/30 p-4">
+      <p class="text-sm font-bold uppercase tracking-wider text-cobalt">Value map</p>
+      {product.map((b) => (
+        <label class="mt-3 block"><span class="label">{b.title}</span>
+          <textarea class="field min-h-24" rows="4" data-key={b.key} placeholder={b.hint}></textarea></label>
+      ))}
+    </section>
+    <section class="rounded-lg border-2 border-amber/40 p-4">
+      <p class="text-sm font-bold uppercase tracking-wider text-amber">Customer profile</p>
+      {customer.map((b) => (
+        <label class="mt-3 block"><span class="label">{b.title}</span>
+          <textarea class="field min-h-24" rows="4" data-key={b.key} placeholder={b.hint}></textarea></label>
+      ))}
+    </section>
+  </div>
+  <label class="mt-6 block"><span class="label">Fit statement: "Our ___ helps ___ who want to ___ by ___ and ___."</span>
+    <textarea class="field" rows="2" data-key="fit"></textarea></label>
+  <p class="meta mt-3">Tip: mark the box you are least sure about. That is your first customer test. Your entries never leave your device.</p>
+</div>
+
+<script>
+  const KEY = 'bizlab:vpc:v1';
+  document.querySelectorAll<HTMLElement>('[data-tool="vpc"]').forEach((root) => {
+    const fields = Array.from(root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-key]'));
+    let saved: Record<string, string> = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { saved = {}; }
+    fields.forEach((f) => { f.value = saved[f.dataset.key!] ?? ''; });
+    const save = () => {
+      const data: Record<string, string> = {};
+      fields.forEach((f) => (data[f.dataset.key!] = f.value));
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage unavailable */ }
+    };
+    root.addEventListener('input', save);
+    root.querySelector('[data-print]')?.addEventListener('click', () => {
+      document.body.classList.add('printing-vpc');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-vpc'), 500);
+    });
+    root.querySelector('[data-clear]')?.addEventListener('click', () => {
+      if (!confirm('Clear the whole canvas?')) return;
+      fields.forEach((f) => (f.value = ''));
+      save();
+    });
+  });
+</script>
+
+<style is:global>
+  @media print {
+    body.printing-vpc main > *:not(.print-keep) { display: none !important; }
+    body.printing-vpc .print-keep > *:not(#vpc-wrap) { display: none !important; }
+    body.printing-vpc #vpc { border: none; padding: 0; }
+    body.printing-vpc textarea, body.printing-vpc input { border: 1px solid #cbd5e1 !important; resize: none; }
+  }
+</style>

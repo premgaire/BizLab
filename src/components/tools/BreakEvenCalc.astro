@@ -1,0 +1,52 @@
+<div class="tool card p-6" data-tool="breakeven">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold">Break-Even &amp; Contribution Margin</h3>
+      <p class="meta mt-1">How many units must you sell to cover your fixed costs?</p>
+    </div>
+    <span class="chip">NPR</span>
+  </div>
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <label><span class="label">Selling price per unit</span><input class="field" type="number" min="0" step="1" name="price" value="250" /></label>
+    <label><span class="label">Variable cost per unit</span><input class="field" type="number" min="0" step="1" name="vc" value="140" /></label>
+    <label><span class="label">Fixed costs per month</span><input class="field" type="number" min="0" step="1000" name="fixed" value="180000" /></label>
+    <label><span class="label">Target profit per month</span><input class="field" type="number" min="0" step="1000" name="target" value="50000" /></label>
+  </div>
+  <div class="mt-6 grid gap-4 sm:grid-cols-4">
+    <div class="rounded-md bg-canvas p-4"><p class="label">Contribution / unit</p><p class="text-xl font-bold text-navy" data-out="cm">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">CM ratio</p><p class="text-xl font-bold text-navy" data-out="cmr">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">Break-even units</p><p class="text-xl font-bold text-emerald" data-out="beu">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">Units for target</p><p class="text-xl font-bold text-navy" data-out="tu">–</p></div>
+  </div>
+  <div class="mt-5">
+    <p class="label">Break-even sales value</p>
+    <p class="text-lg font-semibold text-navy" data-out="bes">–</p>
+    <p class="meta mt-1" data-out="daily"></p>
+  </div>
+</div>
+
+<script>
+  const fmt = (n: number) => 'Rs ' + Math.round(n).toLocaleString('en-IN');
+  document.querySelectorAll<HTMLElement>('[data-tool="breakeven"]').forEach((root) => {
+    const val = (n: string) => Number((root.querySelector(`[name="${n}"]`) as HTMLInputElement).value || 0);
+    const out = (k: string, v: string) => (root.querySelector(`[data-out="${k}"]`)!.textContent = v);
+    const calc = () => {
+      const p = val('price'), vc = val('vc'), f = val('fixed'), t = val('target');
+      const cm = p - vc;
+      if (cm <= 0) {
+        ['cm', 'cmr', 'beu', 'tu', 'bes'].forEach((k) => out(k, '–'));
+        out('daily', 'The price must be higher than the variable cost, or every sale loses money.');
+        return;
+      }
+      const beu = Math.ceil(f / cm);
+      out('cm', fmt(cm));
+      out('cmr', `${((cm / p) * 100).toFixed(1)}%`);
+      out('beu', beu.toLocaleString('en-IN'));
+      out('tu', Math.ceil((f + t) / cm).toLocaleString('en-IN'));
+      out('bes', fmt(beu * p));
+      out('daily', `That is about ${Math.ceil(beu / 26).toLocaleString('en-IN')} units a day over a 26-day trading month.`);
+    };
+    root.addEventListener('input', calc);
+    calc();
+  });
+</script>

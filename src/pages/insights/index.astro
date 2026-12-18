@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import InsightCard from '../../components/InsightCard.astro';
+import { getInsights } from '../../lib/insights';
+const articles = await getInsights('article');
+const videos = await getInsights('video');
+---
+<Base title="Insights" description="Articles and short explainers on entrepreneurship, innovation, strategy and Nepal's business environment.">
+  <PageHeader eyebrow="Insights" title="Ideas from the classroom and the ecosystem." lede="Evidence-led articles and short explainers on entrepreneurship education, startups and Nepal's business environment." />
+  <section class="container-x py-10">
+    <div class="flex items-baseline justify-between"><h2 class="text-2xl font-bold">Articles</h2><a href="/insights/articles/" class="text-sm font-semibold no-underline">All articles →</a></div>
+    <div class="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{articles.slice(0, 6).map((i) => <InsightCard i={i} />)}</div>
+  </section>
+  <section class="container-x pb-6">
+    <div class="flex items-baseline justify-between"><h2 class="text-2xl font-bold">Videos &amp; explainers</h2><a href="/insights/videos/" class="text-sm font-semibold no-underline">All videos →</a></div>
+    {videos.length ? <div class="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{videos.slice(0, 6).map((i) => <InsightCard i={i} />)}</div>
+      : <p class="card mt-5 p-6 text-muted">Short explainers are on the way. Follow on <a href="https://www.linkedin.com/in/premgaire/">LinkedIn</a> for new releases.</p>}
+  </section>
+</Base>

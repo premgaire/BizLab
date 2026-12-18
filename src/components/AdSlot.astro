@@ -1,0 +1,39 @@
+---
+/**
+ * Non-intrusive AdSense slot.
+ * - Without a `slot` ID it renders nothing in production (Auto ads, if enabled in
+ *   AdSense, still work from the <head> script). In `astro dev` it shows a labelled outline.
+ * - Once you create ad units in AdSense, pass their IDs, e.g. <AdSlot position="in-article" slot="1234567890" />.
+ */
+import { SITE } from '../lib/site';
+interface Props {
+  position: 'in-article' | 'between-sections' | 'below-tool';
+  slot?: string;
+}
+const { position, slot } = Astro.props;
+const isProd = import.meta.env.PROD;
+const format = position === 'in-article' ? 'fluid' : 'auto';
+---
+{
+  slot ? (
+    <aside class="ad-slot no-print my-10" aria-label="Advertisement" data-ad-position={position}>
+      <p class="mb-1 text-center text-[10px] uppercase tracking-widest text-muted">Advertisement</p>
+      <ins
+        class="adsbygoogle block"
+        style="display:block;text-align:center"
+        data-ad-client={SITE.adsenseClient}
+        data-ad-slot={slot}
+        data-ad-format={format}
+        data-ad-layout={position === 'in-article' ? 'in-article' : undefined}
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  ) : (
+    !isProd && (
+      <aside class="ad-slot no-print my-10 rounded-md border border-dashed border-line p-4 text-center text-xs text-muted" data-ad-position={position}>
+        Ad slot placeholder: {position} (dev only)
+      </aside>
+    )
+  )
+}

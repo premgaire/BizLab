@@ -1,0 +1,12 @@
+---
+import { insightUrl, fmtDate, type Insight } from '../lib/insights';
+interface Props { i: Insight }
+const { i } = Astro.props;
+const d = i.data;
+---
+<article class="card flex flex-col p-5 transition hover:border-cobalt">
+  <p class="text-xs font-semibold uppercase tracking-wider text-cobalt">{d.kind === 'video' ? `Video${d.duration ? ` · ${d.duration}` : ''}` : `Article${d.readTime ? ` · ${d.readTime}` : ''}`}{d.draft && ' · Draft'}</p>
+  <h3 class="mt-2 text-lg font-bold leading-snug"><a href={insightUrl(i)} class="text-navy no-underline hover:text-cobalt">{d.title}</a></h3>
+  <p class="mt-2 flex-1 font-serif text-[15px] text-ink">{d.description}</p>
+  <p class="meta mt-4">{fmtDate(d.date)} · {d.author}</p>
+</article>

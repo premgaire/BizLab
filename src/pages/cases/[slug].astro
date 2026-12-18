@@ -1,0 +1,102 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import { getCases, sector, isBhmLink, type Case } from '../../lib/cases';
+import { SITE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return cases.map((c) => ({ params: { slug: c.id }, props: { c, all: cases } }));
+}
+interface Props { c: Case; all: Case[] }
+const { c, all } = Astro.props;
+const d = c.data;
+const { Content } = await render(c);
+const related = all.filter((x) => x.id !== c.id && sector(x) === sector(c)).slice(0, 3);
+const isSummary = d.format === 'summary-pointer';
+---
+<Base title={d.title} description={d.summary} type="article" noindex={!d.published}>
+  <article>
+    <header class="border-b border-line bg-white">
+      <div class="container-x py-10 md:py-14">
+        <nav class="meta" aria-label="Breadcrumb"><a href="/cases/" class="no-underline">Mini-Case Library</a> / {sector(c)}</nav>
+        <h1 class="mt-3 max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">{d.title}</h1>
+        <p class="mt-4 max-w-3xl font-serif text-lg leading-relaxed text-muted md:text-xl">{d.summary}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+          <span>By <a href="/about/" class="font-semibold no-underline">{SITE.founder.name}</a>, {SITE.founder.role}</span>
+          <span aria-hidden="true">·</span><span>{isSummary ? 'Case summary' : `${d.readTime} read`}</span>
+          <span aria-hidden="true">·</span><span>{d.difficulty}</span>
+          <span aria-hidden="true">·</span><span>{d.programs.join(' / ')}</span>
+          {!d.published && <span class="chip border-amber text-amber">Draft: hidden in production</span>}
+        </div>
+      </div>
+    </header>
+
+    <div class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div>
+        <aside class="callout-amber mb-8 max-w-[68ch]">
+          <p class="text-xs font-bold uppercase tracking-widest text-amber">The dilemma</p>
+          <p class="mt-2 font-serif text-lg leading-relaxed text-navy">{d.dilemma}</p>
+        </aside>
+
+        <div class="reading"><Content /></div>
+
+        <AdSlot position="in-article" />
+
+        <section class="max-w-[68ch]">
+          <h2 class="text-2xl font-bold">Discussion questions</h2>
+          <ol class="mt-4 list-decimal space-y-2 pl-6 font-serif text-[17px] leading-relaxed">
+            {d.discussionQuestions.map((q) => <li>{q}</li>)}
+          </ol>
+          <div class="callout-emerald mt-8">
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald">Key takeaway</p>
+            <p class="mt-2 font-serif text-lg leading-relaxed text-navy">{d.takeaway}</p>
+          </div>
+        </section>
+
+        {(d.adaptedFrom || d.originalSource || d.originalUrl) && (
+          <section class="card mt-10 max-w-[68ch] p-5 text-sm">
+            <h2 class="text-base font-bold">Credits and original source</h2>
+            {d.adaptedFrom && <p class="mt-2"><span class="font-semibold">Adapted from:</span> {d.adaptedFrom}</p>}
+            {d.originalSource && <p class="mt-1"><span class="font-semibold">Original:</span> {d.originalSource}</p>}
+            {d.originalUrl && (
+              <p class="mt-2">
+                <a href={d.originalUrl} rel="noopener">{isBhmLink(d.originalUrl) ? 'Read the full case on the BHM textbook portal ↗' : 'Visit the publisher ↗'}</a>
+              </p>
+            )}
+          </section>
+        )}
+      </div>
+
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <div class="card p-5 text-sm">
+          <dl class="space-y-3">
+            <div><dt class="label">Company</dt><dd>{d.company}</dd></div>
+            <div><dt class="label">Industry</dt><dd>{d.industry}</dd></div>
+            <div><dt class="label">Region</dt><dd>{d.region}</dd></div>
+            <div><dt class="label">Business model</dt><dd>{d.businessModel}</dd></div>
+          </dl>
+        </div>
+        <div class="card p-5 text-sm">
+          <p class="label">Framework lens</p>
+          <div class="mt-2 flex flex-wrap gap-2">{d.frameworkLens.map((f) => <span class="chip">{f}</span>)}</div>
+          <p class="label mt-5">Where it fits</p>
+          <ul class="mt-2 space-y-1.5 text-ink">{d.units.map((u) => <li>{u}</li>)}</ul>
+        </div>
+        <a href="/toolkit/" class="card block p-5 text-sm no-underline hover:border-cobalt">
+          <p class="font-semibold text-navy">Run the numbers →</p>
+          <p class="mt-1 text-muted">Break-even, unit economics and runway calculators in the BizLab toolkit.</p>
+        </a>
+      </aside>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="container-x pb-6">
+      <h2 class="text-xl font-bold">Related cases</h2>
+      <div class="mt-4 grid gap-5 md:grid-cols-3">{related.map((r) => <CaseCard c={r} compact />)}</div>
+    </section>
+  )}
+</Base>

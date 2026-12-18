@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import CaseCard from '../components/CaseCard.astro';
+import InsightCard from '../components/InsightCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import RunwayCalc from '../components/tools/RunwayCalc.astro';
+import { getCases, getPublishedCount } from '../lib/cases';
+import { getInsights } from '../lib/insights';
+import { impact } from '../lib/analytics';
+import { SITE } from '../lib/site';
+
+const FEATURED = ['hamro-bhandari-restaurant-naudanda', 'esewa-f1soft-biswas-dhakal', 'tootle-ride-sharing', 'jimbu-thakali-goes-global', 'daraz-nepal-strategic-intent', 'toyota-aisin-fire-jit'];
+const cases = await getCases();
+const featured = FEATURED.map((s) => cases.find((c) => c.id === s)).filter((c) => c !== undefined);
+const caseCount = await getPublishedCount();
+const insights = (await getInsights()).slice(0, 3);
+const h = impact.publicHeadlineFigures;
+const stats = [
+  { v: h.studentsTaughtSince2019, l: 'Students' },
+  { v: h.workshopParticipants, l: 'Workshop participants' },
+  { v: `${Math.floor(caseCount / 5) * 5}+`, l: 'Real cases' },
+  { v: '30+', l: 'Startup teams supported' },
+];
+const programs = [
+  { href: '/academics/bba/', tag: 'BBA · MGT 115', title: 'Entrepreneurship & Innovation', text: 'From problem to tested business model. BBA ventures start with the updated syllabus.' },
+  { href: '/academics/mba/', tag: 'MBA · MGT 548', title: 'Entrepreneurship & Innovation', text: 'Build, sell, then pitch: a live MVP launch and a jury pitch every term.' },
+  { href: '/academics/courses/', tag: 'Management courses', title: 'Strategy, Environment, Operations', text: 'Business Environment of Nepal, Strategic Management, Business & Society, Society & Politics, Operations.' },
+];
+---
+<Base>
+  <section class="bg-navy text-white">
+    <div class="container-x grid gap-10 py-16 md:py-24 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">BizLab · Business education from Nepal</p>
+        <h1 class="mt-4 text-4xl font-extrabold leading-[1.08] text-white md:text-6xl">{SITE.tagline}</h1>
+        <p class="mt-6 max-w-2xl font-serif text-lg leading-relaxed text-slate-300 md:text-xl">Short cases on real decisions, tools that do the maths, and teaching that starts with a Nepali problem. For students, teachers and founders.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/cases/" class="btn-primary">Explore the case library</a>
+          <a href="/toolkit/" class="btn border border-white/25 text-white hover:border-white hover:text-white">Open the toolkit</a>
+        </div>
+      </div>
+      {featured[0] && (
+        <a href={`/cases/${featured[0].id}/`} class="block rounded-lg border border-white/10 bg-white/5 p-6 no-underline transition hover:bg-white/10">
+          <p class="text-xs font-semibold uppercase tracking-widest text-amber-300">Featured case</p>
+          <p class="mt-3 text-2xl font-bold leading-snug text-white">{featured[0].data.title}</p>
+          <p class="mt-3 font-serif text-slate-300">{featured[0].data.dilemma}</p>
+          <p class="mt-5 text-sm font-semibold text-blue-300">Read the case →</p>
+        </a>
+      )}
+    </div>
+  </section>
+
+  <section class="border-b border-line bg-white">
+    <dl class="container-x grid grid-cols-2 divide-line py-8 md:grid-cols-4 md:divide-x">
+      {stats.map((s) => (
+        <div class="px-4 py-2 text-center">
+          <dt class="text-sm text-muted">{s.l}</dt>
+          <dd class="text-3xl font-extrabold text-emerald md:text-4xl">{s.v}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="container-x py-14">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Mini-Case Library</p>
+        <h2 class="mt-2 text-3xl font-bold">Decisions worth discussing</h2>
+      </div>
+      <a href="/cases/" class="text-sm font-semibold no-underline">All {caseCount} cases →</a>
+    </div>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.slice(1).map((c) => <CaseCard c={c} />)}</div>
+  </section>
+
+  <section class="bg-white py-14">
+    <div class="container-x">
+      <p class="eyebrow">Academics</p>
+      <h2 class="mt-2 text-3xl font-bold">Start with your course</h2>
+      <div class="mt-6 grid gap-5 md:grid-cols-3">
+        {programs.map((p) => (
+          <a href={p.href} class="card flex flex-col p-6 no-underline transition hover:border-cobalt">
+            <p class="eyebrow">{p.tag}</p>
+            <h3 class="mt-2 text-xl font-bold">{p.title}</h3>
+            <p class="mt-2 flex-1 font-serif text-ink">{p.text}</p>
+            <span class="mt-4 text-sm font-semibold text-cobalt">Open →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x grid gap-10 py-14 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+    <div>
+      <p class="eyebrow">Founder Toolkit</p>
+      <h2 class="mt-2 text-3xl font-bold">Do the maths before the pitch</h2>
+      <p class="mt-3 font-serif text-lg text-muted">Most student ventures we see are strong on purpose and weak on numbers. Five free tools fix that: runway, unit economics, break-even, equity dilution and a Value Proposition Canvas.</p>
+      <ul class="mt-5 space-y-2 text-sm">
+        <li><a href="/toolkit/#unit-economics">Unit economics: CAC vs LTV →</a></li>
+        <li><a href="/toolkit/#break-even">Break-even &amp; contribution margin →</a></li>
+        <li><a href="/toolkit/#dilution">Equity dilution simulator →</a></li>
+        <li><a href="/toolkit/#value-proposition">Value Proposition Canvas →</a></li>
+      </ul>
+    </div>
+    <RunwayCalc compact />
+  </section>
+
+  <div class="container-x"><AdSlot position="between-sections" /></div>
+
+  {insights.length > 0 && (
+    <section class="container-x py-10">
+      <div class="flex items-end justify-between">
+        <div><p class="eyebrow">Insights</p><h2 class="mt-2 text-3xl font-bold">Latest thinking</h2></div>
+        <a href="/insights/" class="text-sm font-semibold no-underline">All insights →</a>
+      </div>
+      <div class="mt-6 grid gap-5 md:grid-cols-3">{insights.map((i) => <InsightCard i={i} />)}</div>
+    </section>
+  )}
+
+  <section class="container-x py-10">
+    <div class="flex flex-col items-start justify-between gap-6 rounded-lg bg-navy p-8 text-white md:flex-row md:items-center md:p-10">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Teach, mentor or partner with BizLab</h2>
+        <p class="mt-2 max-w-2xl font-serif text-slate-300">Guest lectures, case writing, incubation advisory and research collaboration with colleges, NGOs and founders.</p>
+      </div>
+      <a href="/collaborate/" class="btn-primary shrink-0">Collaborate</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,49 @@
+---
+import { SITE } from '../lib/site';
+const path = Astro.url.pathname;
+const active = (href: string) => path === href || path.startsWith(href);
+---
+<header class="site-header sticky top-0 z-40 border-b border-white/10 bg-navy text-white">
+  <div class="container-x flex h-16 items-center justify-between gap-6">
+    <a href="/" class="flex items-center gap-2.5 text-white no-underline hover:text-white" aria-label="BizLab home">
+      <span class="grid h-8 w-8 place-items-center rounded-md bg-cobalt text-sm font-extrabold">B</span>
+      <span class="text-lg font-extrabold tracking-tight">BizLab</span>
+    </a>
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {SITE.nav.map((n) => (
+          <li>
+            <a
+              href={n.href}
+              class:list={[
+                'rounded-md px-3 py-2 text-sm font-medium no-underline transition',
+                active(n.href) ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white',
+              ]}
+              aria-current={active(n.href) ? 'page' : undefined}
+            >{n.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="/contact/" class="hidden rounded-md bg-cobalt px-3.5 py-2 text-sm font-semibold text-white no-underline hover:bg-cobalt-dark hover:text-white sm:inline-flex">Contact</a>
+      <button id="nav-toggle" class="rounded-md p-2 text-slate-200 md:hidden" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-nav" aria-label="Mobile" class="hidden border-t border-white/10 md:hidden">
+    <ul class="container-x flex flex-col py-3">
+      {SITE.nav.map((n) => <li><a href={n.href} class="block py-2 text-slate-200 no-underline hover:text-white">{n.label}</a></li>)}
+      <li><a href="/contact/" class="block py-2 text-slate-200 no-underline hover:text-white">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<script>
+  const btn = document.getElementById('nav-toggle');
+  const nav = document.getElementById('mobile-nav');
+  btn?.addEventListener('click', () => {
+    const open = nav?.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+</script>

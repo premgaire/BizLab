@@ -1,0 +1,53 @@
+<div class="tool card p-6" data-tool="unit">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold">Unit Economics: CAC vs LTV</h3>
+      <p class="meta mt-1">Is each new customer worth what it costs to win them?</p>
+    </div>
+    <span class="chip">NPR</span>
+  </div>
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <label><span class="label">Marketing &amp; sales spend (period)</span><input class="field" type="number" min="0" step="1000" name="spend" value="200000" /></label>
+    <label><span class="label">New customers won (period)</span><input class="field" type="number" min="1" step="1" name="customers" value="80" /></label>
+    <label><span class="label">Avg. revenue per customer / month</span><input class="field" type="number" min="0" step="10" name="arpu" value="1200" /></label>
+    <label><span class="label">Gross margin (%)</span><input class="field" type="number" min="0" max="100" step="1" name="margin" value="45" /></label>
+    <label class="sm:col-span-2"><span class="label">Monthly churn (% of customers lost)</span><input class="field" type="number" min="0.1" max="100" step="0.1" name="churn" value="6" /></label>
+  </div>
+  <div class="mt-6 grid gap-4 sm:grid-cols-4">
+    <div class="rounded-md bg-canvas p-4"><p class="label">CAC</p><p class="text-xl font-bold text-navy" data-out="cac">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">LTV</p><p class="text-xl font-bold text-navy" data-out="ltv">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">LTV : CAC</p><p class="text-xl font-bold" data-out="ratio">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">CAC payback</p><p class="text-xl font-bold text-navy" data-out="payback">–</p></div>
+  </div>
+  <p class="meta mt-4" data-out="note"></p>
+  <details class="mt-3 text-sm text-muted"><summary class="cursor-pointer font-semibold text-navy">Formulas</summary>
+    <p class="mt-2">CAC = spend ÷ new customers. Monthly gross profit per customer = ARPU × margin. Expected lifetime = 1 ÷ churn. LTV = monthly gross profit × lifetime. Payback = CAC ÷ monthly gross profit.</p>
+  </details>
+</div>
+
+<script>
+  const fmt = (n: number) => 'Rs ' + Math.round(n).toLocaleString('en-IN');
+  document.querySelectorAll<HTMLElement>('[data-tool="unit"]').forEach((root) => {
+    const val = (n: string) => Number((root.querySelector(`[name="${n}"]`) as HTMLInputElement).value || 0);
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const calc = () => {
+      const cac = val('spend') / Math.max(1, val('customers'));
+      const gp = val('arpu') * (val('margin') / 100);
+      const life = 1 / Math.max(0.001, val('churn') / 100);
+      const ltv = gp * life;
+      const ratio = cac > 0 ? ltv / cac : Infinity;
+      out('cac').textContent = fmt(cac);
+      out('ltv').textContent = fmt(ltv);
+      const r = out('ratio');
+      r.textContent = isFinite(ratio) ? `${ratio.toFixed(1)}×` : '∞';
+      r.className = 'text-xl font-bold ' + (ratio >= 3 ? 'text-emerald' : ratio >= 1 ? 'text-amber' : 'text-red-600');
+      out('payback').textContent = gp > 0 ? `${(cac / gp).toFixed(1)} months` : 'Never';
+      out('note').textContent =
+        ratio >= 3 ? 'Healthy: LTV is at least 3× CAC. You can afford to grow acquisition.'
+        : ratio >= 1 ? 'Thin: each customer barely repays their acquisition cost. Improve retention or margin before scaling spend.'
+        : 'Losing money on every customer. Fix the model before spending more on growth.';
+    };
+    root.addEventListener('input', calc);
+    calc();
+  });
+</script>

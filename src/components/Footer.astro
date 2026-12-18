@@ -1,0 +1,40 @@
+---
+import { SITE } from '../lib/site';
+const year = new Date().getFullYear();
+const c = SITE.contact;
+---
+<footer class="site-footer mt-20 bg-navy text-slate-300">
+  <div class="container-x grid gap-10 py-14 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <p class="text-lg font-extrabold text-white">BizLab</p>
+      <p class="mt-2 max-w-md text-sm">{SITE.tagline}. Cases, frameworks and tools from Nepal's classrooms, for students, teachers and founders.</p>
+      <p class="mt-4 text-sm">Founded and edited by <a href="/about/" class="text-white underline decoration-white/30 hover:decoration-white">{SITE.founder.name}</a>, {SITE.founder.affiliation}.</p>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-white">Explore</p>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="text-slate-300 hover:text-white" href="/cases/">Mini-case library</a></li>
+        <li><a class="text-slate-300 hover:text-white" href="/academics/">Academics</a></li>
+        <li><a class="text-slate-300 hover:text-white" href="/toolkit/">Founder toolkit</a></li>
+        <li><a class="text-slate-300 hover:text-white" href="/impact/">Impact &amp; pedagogy</a></li>
+        <li><a class="text-slate-300 hover:text-white" href={c.bhm}>BHM textbook portal ↗</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-white">Connect</p>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="text-slate-300 hover:text-white" href={`mailto:${c.email}`}>{c.email}</a></li>
+        <li><a class="text-slate-300 hover:text-white" href={c.linkedin} rel="me">LinkedIn ↗</a></li>
+        <li><a class="text-slate-300 hover:text-white" href={c.scholar}>Google Scholar ↗</a></li>
+        <li><a class="text-slate-300 hover:text-white" href={c.orcid}>ORCID ↗</a></li>
+        <li><a class="text-slate-300 hover:text-white" href="/collaborate/">Collaborate</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="container-x flex flex-col gap-2 py-5 text-xs text-slate-400 sm:flex-row sm:justify-between">
+      <p>© {year} BizLab · Founder &amp; Editor: {SITE.founder.name}</p>
+      <p><a class="text-slate-400 hover:text-white" href="/privacy-policy/">Privacy policy</a> · <a class="text-slate-400 hover:text-white" href="/contact/">Contact</a> · <a class="text-slate-400 hover:text-white" href="/sitemap-index.xml">Sitemap</a></p>
+    </div>
+  </div>
+</footer>

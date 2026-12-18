@@ -1,0 +1,46 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class="tool card p-6" data-tool="runway">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold">Burn Rate &amp; Runway</h3>
+      <p class="meta mt-1">How many months until the money runs out?</p>
+    </div>
+    <span class="chip">NPR</span>
+  </div>
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <label><span class="label">Cash in bank</span><input class="field" type="number" min="0" step="1000" name="cash" value="2500000" /></label>
+    <label><span class="label">Monthly revenue</span><input class="field" type="number" min="0" step="1000" name="revenue" value="150000" /></label>
+    <label><span class="label">Monthly expenses</span><input class="field" type="number" min="0" step="1000" name="expenses" value="400000" /></label>
+    {!compact && <label><span class="label">Monthly revenue growth (%)</span><input class="field" type="number" min="0" max="100" step="0.5" name="growth" value="5" /></label>}
+  </div>
+  <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <div class="rounded-md bg-canvas p-4"><p class="label">Net burn / month</p><p class="text-2xl font-bold text-navy" data-out="burn">–</p></div>
+    <div class="rounded-md bg-canvas p-4"><p class="label">Runway (flat)</p><p class="text-2xl font-bold text-navy" data-out="runway">–</p></div>
+    {!compact && <div class="rounded-md bg-canvas p-4"><p class="label">Runway (with growth)</p><p class="text-2xl font-bold text-emerald" data-out="runwayGrowth">–</p></div>}
+  </div>
+  <p class="meta mt-4" data-out="note"></p>
+</div>
+
+<script>
+  const fmt = (n: number) => 'Rs ' + Math.round(n).toLocaleString('en-IN');
+  document.querySelectorAll<HTMLElement>('[data-tool="runway"]').forEach((root) => {
+    const val = (n: string) => Number((root.querySelector(`[name="${n}"]`) as HTMLInputElement | null)?.value || 0);
+    const out = (k: string, v: string) => { const el = root.querySelector(`[data-out="${k}"]`); if (el) el.textContent = v; };
+    const calc = () => {
+      const cash = val('cash'), rev = val('revenue'), exp = val('expenses'), g = val('growth') / 100;
+      const burn = exp - rev;
+      out('burn', burn > 0 ? fmt(burn) : 'Profitable');
+      out('runway', burn > 0 ? `${(cash / burn).toFixed(1)} months` : '∞');
+      // Month-by-month simulation with revenue growth, expenses flat, capped at 120 months
+      let c = cash, r = rev, m = 0;
+      while (c > 0 && m < 120) { c -= exp - r; r *= 1 + g; m++; if (exp - r <= 0) { m = Infinity; break; } }
+      out('runwayGrowth', m === Infinity ? 'Reaches break-even' : m >= 120 ? '10+ years' : `${m} months`);
+      out('note', burn > 0 && cash / burn < 6 ? 'Under 6 months of runway: start fundraising or cutting costs now. Raising money usually takes 3–6 months.' : 'Rule of thumb: keep 12–18 months of runway after a funding round.');
+    };
+    root.addEventListener('input', calc);
+    calc();
+  });
+</script>

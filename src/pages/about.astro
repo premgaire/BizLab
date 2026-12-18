@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../lib/site';
+const c = SITE.contact;
+const links = [
+  { label: 'Email', value: c.email, href: `mailto:${c.email}` },
+  { label: 'LinkedIn', value: 'linkedin.com/in/premgaire', href: c.linkedin },
+  { label: 'Google Scholar', value: 'Scholar profile', href: c.scholar },
+  { label: 'ORCID', value: '0009-0004-0075-8978', href: c.orcid },
+  { label: 'Book a call', value: 'Free 30-minute intro call', href: c.booking },
+  { label: 'CV', value: 'Download CV (PDF)', href: c.cv },
+  { label: 'Personal site', value: 'premgaire.com.np', href: c.website },
+  { label: 'BHM portal', value: 'bhm.premgaire.com.np', href: c.bhm },
+];
+const roles = [
+  { years: 'Nov 2019 – present', title: 'Lecturer', org: 'Boston International College, Bharatpur', text: 'Teaches entrepreneurship, strategy, operations and the business environment across BBA, BHM and MBA programmes through workshops, cases, projects and simulations.' },
+  { years: '2019 – 2024', title: SITE.founder.bicRole, org: 'Boston International College', text: 'Led five incubation cohorts: 130+ students in 30+ teams generated ideas, built prototypes and pitched. 10+ teams went on to further incubation, and 5 were selected for UGC Nepal funding.' },
+  { years: 'Nov 2019 – present', title: 'Focal Person, Industry Connect Program', org: 'Boston International College', text: 'Links students with industry and government through dialogues, expert sessions, industrial visits, internships and placements. Helped sign 7+ institutional collaboration agreements, including an MoU with NYEF.' },
+];
+const papers = [
+  { cite: 'Gaire, P. N., Dawadi, M. P., Chapagai, R. R., & Dhungana, B. R. (2026). MBA graduates’ perceptions of MVP-based physical startup simulation in entrepreneurship education: Evidence from Nepal. The Lumbini Journal of Business and Economics, 14(1), 21–39.', doi: 'https://doi.org/10.3126/ljbe.v14i1.92490' },
+  { cite: 'Gaire, P. N., & Tiwari, U. (2025). Evolution and distribution of business incubators: A literature review. BIC Journal of Management, 2(1), 120–134.', doi: 'https://doi.org/10.3126/bicjom.v2i1.84331' },
+];
+---
+<Base title="About" description="BizLab is founded and edited by Prem Nath Gaire, lecturer at Boston International College and Assistant Director of BIC Startups (2019–2024).">
+  <PageHeader eyebrow="About BizLab" title="A business classroom from Nepal, open to everyone." lede="BizLab publishes the cases, frameworks, tools and teaching insights developed in Pokhara University classrooms at Boston International College, Bharatpur, so that students, teachers and founders anywhere can use them." />
+
+  <section class="container-x grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div>
+      <p class="eyebrow">Founder &amp; Editor</p>
+      <h2 class="mt-2 text-3xl font-bold">{SITE.founder.name}</h2>
+      <div class="reading mt-5">
+        <p>Prem Nath Gaire is a lecturer and early-career researcher at Boston International College in Bharatpur, Chitwan. Since 2019 he has taught entrepreneurship, strategy, operations and the business environment across BBA, BHM and MBA programmes, reaching more than 1,200 students.</p>
+        <p>From 2019 to 2024 he served as {SITE.founder.bicRole}, the college's business incubation centre, where he led five cohorts and secured USD 40,000 from the University Grants Commission Nepal's Entrepreneurship Support Program. He also leads the college's Industry Connect program and has advised the student-led Boston Center for Entrepreneurship and Leadership.</p>
+        <p>He holds a Master of Management in Entrepreneurship and Innovation from La Trobe University, Melbourne, where he studied on a La Trobe Excellence Scholarship, and a BBA from Boston International College. He writes teaching cases and textbooks for Nepali classrooms, including a free BHM entrepreneurship textbook, and researches entrepreneurship education, business incubation and startup ecosystems.</p>
+      </div>
+
+      <h3 class="mt-12 text-xl font-bold">Roles</h3>
+      <ol class="mt-4 space-y-4">
+        {roles.map((r) => (
+          <li class="card p-5">
+            <p class="meta">{r.years}</p>
+            <p class="mt-1 font-bold text-navy">{r.title}</p>
+            <p class="text-sm text-muted">{r.org}</p>
+            <p class="mt-2 font-serif text-[15px]">{r.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <h3 class="mt-12 text-xl font-bold">Grants</h3>
+      <ul class="mt-4 space-y-2 font-serif">
+        <li><strong>2023/24 · USD 40,000</strong>, UGC Nepal Entrepreneurship Support Program (USD 15,000 for incubation infrastructure and curriculum; USD 25,000 for startup financing).</li>
+        <li><strong>2025 · NPR 300,000</strong>, UGC Nepal Faculty Research Grant (co-investigator): ICT integration in Chitwan's business-school classrooms.</li>
+      </ul>
+
+      <h3 class="mt-12 text-xl font-bold">Selected publications</h3>
+      <ul class="mt-4 space-y-4">
+        {papers.map((p) => <li class="font-serif text-[15px] leading-relaxed">{p.cite} <a href={p.doi}>{p.doi.replace('https://', '')}</a></li>)}
+      </ul>
+
+      <h3 class="mt-12 text-xl font-bold">How BizLab is made</h3>
+      <div class="reading mt-4">
+        <p>Cases are written in plain language around one real decision. Where a case is adapted from published work, BizLab credits the original authors and publisher and links to it. Student data is never published: all impact figures are anonymised aggregates.</p>
+      </div>
+    </div>
+
+    <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+      <div class="card p-5">
+        <p class="label">Contact</p>
+        <ul class="mt-3 space-y-3 text-sm">
+          {links.map((l) => (
+            <li class="flex justify-between gap-3 border-b border-line pb-2">
+              <span class="text-muted">{l.label}</span>
+              <a href={l.href} class="text-right font-semibold no-underline">{l.value}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="card p-5 text-sm">
+        <p class="label">Education</p>
+        <p class="mt-2 font-semibold text-navy">Master of Management (Entrepreneurship and Innovation)</p>
+        <p class="text-muted">La Trobe University, Melbourne · 2015–2017</p>
+        <p class="mt-3 font-semibold text-navy">Bachelor of Business Administration</p>
+        <p class="text-muted">Boston International College (Pokhara University) · 2010–2014</p>
+      </div>
+    </aside>
+  </section>
+</Base>

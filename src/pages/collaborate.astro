@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../lib/site';
+const c = SITE.contact;
+const ways = [
+  { title: 'Guest lectures & workshops', text: 'Interactive sessions on entrepreneurship, innovation, business planning and financial literacy, in English or Nepali, for colleges, NGOs and incubators.' },
+  { title: 'Case writing', text: 'Have a Nepali business decision worth teaching? Co-develop a mini-case with founders, alumni or faculty. Named people always review the case before it is published.' },
+  { title: 'Incubation & program advisory', text: 'Designing incubation programmes, grant proposals and industry–academia links, drawing on five cohorts at BIC Startups.' },
+  { title: 'Startup mentoring', text: 'One-to-one guidance for founders and student teams, from first idea to a funding-ready venture.' },
+  { title: 'Research collaboration', text: 'Joint research on entrepreneurship education, business incubation and startup ecosystems in Nepal.' },
+  { title: 'Content partnerships', text: 'Teachers can use BizLab cases in class with attribution. Get in touch to contribute frameworks, tools or explainers.' },
+];
+---
+<Base title="Collaborate" description="Work with BizLab: guest lectures, case writing, incubation advisory, mentoring and research collaboration.">
+  <PageHeader eyebrow="Collaborate" title="Build Nepal's business classroom with us." lede="BizLab grows through partnerships with colleges, founders, NGOs and researchers." />
+  <section class="container-x grid gap-5 py-12 md:grid-cols-2 lg:grid-cols-3">
+    {ways.map((w) => (
+      <article class="card p-6">
+        <h2 class="text-lg font-bold">{w.title}</h2>
+        <p class="mt-2 font-serif text-ink">{w.text}</p>
+      </article>
+    ))}
+  </section>
+  <section class="container-x">
+    <div class="flex flex-col gap-4 rounded-lg bg-navy p-8 text-white md:flex-row md:items-center md:justify-between">
+      <p class="font-serif text-lg text-slate-200">Say who you are, what you need, your preferred dates and (for workshops) the size of the group.</p>
+      <div class="flex shrink-0 gap-3">
+        <a class="btn-primary" href={`mailto:${c.email}?subject=${encodeURIComponent('BizLab collaboration')}`}>Email</a>
+        <a class="btn border border-white/25 text-white hover:text-white" href={c.booking}>Book a call</a>
+      </div>
+    </div>
+  </section>
+</Base>

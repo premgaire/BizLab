@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getCases, sector, region, modelType } from '../../lib/cases';
+import { bhmLinkedCases } from '../../data/bhm-cases';
+
+const cases = await getCases();
+const uniq = (xs: string[]) => [...new Set(xs)].sort();
+const filters = [
+  { key: 'sector', label: 'Industry', options: uniq(cases.map(sector)) },
+  { key: 'region', label: 'Region', options: uniq(cases.map(region)) },
+  { key: 'programs', label: 'Program', options: ['BBA', 'MBA', 'General'] },
+  { key: 'model', label: 'Business model', options: uniq(cases.map(modelType)) },
+  { key: 'difficulty', label: 'Difficulty', options: ['Introductory', 'Intermediate', 'Advanced'] },
+];
+---
+<Base title="Mini-Case Library" description={`${cases.length} short teaching cases on Nepali and global businesses: entrepreneurship, strategy, operations, international business and hospitality.`}>
+  <PageHeader eyebrow="Mini-Case Library" title="Short cases. Real decisions." lede="Each case is a 2–3 minute read built around one decision a manager or founder actually faced, with discussion questions for class, study groups or your own practice." />
+
+  <section class="container-x py-10">
+    <form id="case-filters" class="card grid gap-4 p-5 md:grid-cols-3 lg:grid-cols-6" role="search" onsubmit="return false">
+      <div class="md:col-span-3 lg:col-span-1">
+        <label class="label" for="q">Search</label>
+        <input id="q" type="search" class="field" placeholder="Company, topic, framework…" />
+      </div>
+      {filters.map((f) => (
+        <div>
+          <label class="label" for={`f-${f.key}`}>{f.label}</label>
+          <select id={`f-${f.key}`} class="field" data-filter={f.key}>
+            <option value="">All</option>
+            {f.options.map((o) => <option value={o}>{o}</option>)}
+          </select>
+        </div>
+      ))}
+    </form>
+    <div class="mt-4 flex items-center justify-between">
+      <p class="meta" aria-live="polite"><span id="count">{cases.length}</span> of {cases.length} cases</p>
+      <button id="reset" class="text-sm font-semibold text-cobalt" type="button">Reset filters</button>
+    </div>
+
+    <div id="case-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {cases.map((c) => <CaseCard c={c} />)}
+    </div>
+    <p id="empty" class="mt-10 hidden text-center text-muted">No cases match these filters. Try removing one.</p>
+  </section>
+
+  <div class="container-x"><AdSlot position="between-sections" /></div>
+
+  <section class="container-x py-10">
+    <div class="card p-6 md:p-8">
+      <p class="eyebrow">Hospitality &amp; tourism</p>
+      <h2 class="mt-2 text-2xl font-bold">More cases on the BHM textbook portal</h2>
+      <p class="mt-2 max-w-3xl font-serif text-muted">These illustrative cases (fictional ventures in real Nepali locations) live in the free <em>Fundamentals of Entrepreneurship: A Hospitality and Tourism Perspective</em> portal.</p>
+      <ul class="mt-6 grid gap-x-8 gap-y-3 md:grid-cols-2">
+        {bhmLinkedCases.map((b) => (
+          <li class="border-b border-line pb-3">
+            <a href={b.url} class="font-semibold no-underline">{b.title} ↗</a>
+            <p class="meta">{b.theme}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.getElementById('case-grid')!;
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('.case-card'));
+  const q = document.getElementById('q') as HTMLInputElement;
+  const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('select[data-filter]'));
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of cards) {
+      let ok = !term || (card.dataset.search ?? '').includes(term);
+      for (const s of selects) {
+        if (!ok || !s.value) continue;
+        const key = s.dataset.filter!;
+        const v = card.dataset[key] ?? '';
+        ok = key === 'programs' ? v.split('|').includes(s.value) : v === s.value;
+      }
+      card.hidden = !ok;
+      if (ok) shown++;
+    }
+    count.textContent = String(shown);
+    empty.classList.toggle('hidden', shown > 0);
+    const params = new URLSearchParams();
+    if (term) params.set('q', term);
+    selects.forEach((s) => s.value && params.set(s.dataset.filter!, s.value));
+    history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname);
+  }
+
+  const init = new URLSearchParams(location.search);
+  q.value = init.get('q') ?? '';
+  selects.forEach((s) => (s.value = init.get(s.dataset.filter!) ?? ''));
+  q.addEventListener('input', apply);
+  selects.forEach((s) => s.addEventListener('change', apply));
+  document.getElementById('reset')!.addEventListener('click', () => {
+    q.value = '';
+    selects.forEach((s) => (s.value = ''));
+    apply();
+  });
+  apply();
+</script>

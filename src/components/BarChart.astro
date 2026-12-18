@@ -1,0 +1,35 @@
+---
+/** Accessible horizontal bar chart in pure CSS/HTML (no JS). */
+interface Props {
+  title: string;
+  data: [string, number][];
+  color?: 'cobalt' | 'emerald' | 'navy' | 'amber';
+  unit?: string;
+  caption?: string;
+}
+const { title, data, color = 'cobalt', unit = '', caption } = Astro.props;
+const max = Math.max(...data.map(([, v]) => v), 1);
+const fill = { cobalt: 'bg-cobalt', emerald: 'bg-emerald', navy: 'bg-navy', amber: 'bg-amber' }[color];
+---
+<figure class="card p-5">
+  <figcaption class="text-base font-bold text-navy">{title}</figcaption>
+  <table class="mt-4 w-full text-sm">
+    <caption class="sr-only">{title}</caption>
+    <tbody>
+      {data.map(([label, v]) => (
+        <tr>
+          <th scope="row" class="w-2/5 py-1.5 pr-3 text-left font-normal text-ink">{label}</th>
+          <td class="py-1.5">
+            <div class="flex items-center gap-2">
+              <div class="h-3 rounded-sm bg-canvas" style="flex:1">
+                <div class={`h-3 rounded-sm ${fill}`} style={`width:${(v / max) * 100}%`}></div>
+              </div>
+              <span class="w-12 text-right font-semibold tabular-nums text-navy">{v}{unit}</span>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {caption && <p class="meta mt-3 text-xs">{caption}</p>}
+</figure>
