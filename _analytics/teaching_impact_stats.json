@@ -1,0 +1,359 @@
+{
+  "meta": {
+    "title": "BizLab: Teaching Impact Statistics (anonymised)",
+    "generated": "2026-12-18",
+    "stage": "Stage 1",
+    "privacy": "Aggregates only. No names, emails, roll numbers or individual marks. Computed locally from _raw_data/ (git-ignored); the intermediate name lists were never written to the project.",
+    "method": [
+      "Learners were counted as unique normalised full names within and across sheets (quiz responses, internal marks, attendance, project rosters and the consolidated MBA master record).",
+      "One 2023 Business & Society quiz sheet had no name column; its 40 respondents were counted by email ID and could not be de-duplicated against other sheets.",
+      "Spelling variants of the same name across Google Forms may be counted twice, so totals are an upper-bound estimate.",
+      "Years are cohort intake year for MBA (from the master record) and teaching year for BBA/BCIS sheets. A learner taught in two years counts in both years, so year rows sum to more than the total."
+    ]
+  },
+  "totals": {
+    "learnerRecordsEstimated": 565,
+    "uniqueByName": 525,
+    "countedByEmailOnly": 40,
+    "estimatedUniqueLearnersRange": [
+      500,
+      565
+    ],
+    "uniqueMbaEntrepreneurshipStudents": 193,
+    "note": "193 unique MBA students is the de-duplicated figure in the consolidated MBA master record (2019-2026)."
+  },
+  "byProgram": {
+    "BBA": 254,
+    "BBA-BI": 105,
+    "MBA": 193,
+    "BCIS": 13
+  },
+  "byYear": {
+    "2018": {
+      "BBA-BI": 33
+    },
+    "2020": {
+      "MBA": 48
+    },
+    "2021": {
+      "BBA-BI": 34,
+      "MBA": 39
+    },
+    "2022": {
+      "MBA": 28,
+      "BCIS": 13
+    },
+    "2023": {
+      "BBA": 40,
+      "BBA-BI": 38,
+      "MBA": 20
+    },
+    "2024": {
+      "BBA": 105,
+      "MBA": 37
+    },
+    "2025": {
+      "BBA": 19,
+      "MBA": 29
+    },
+    "2026": {
+      "BBA": 90,
+      "MBA": 13
+    },
+    "unknown": {
+      "MBA": 17
+    }
+  },
+  "byCourse": {
+    "Business Environment in Nepal": 36,
+    "Business & Society": 160,
+    "Operations Management": 158,
+    "Entrepreneurship & Innovation / BDP (MBA)": 193,
+    "Society & Politics": 26,
+    "Entrepreneurship & Innovation (MGT 548)": 29
+  },
+  "genderEstimate": {
+    "flag": "NAME-HEURISTIC ESTIMATE: first names were matched against lists of common Nepali female and male names, plus suffix rules. This is indicative only, is not self-reported, and must not be presented as an official statistic.",
+    "overall": {
+      "female": 304,
+      "male": 205,
+      "unclassified": 16,
+      "femaleShareOfClassified": 0.597
+    },
+    "byProgram": {
+      "BBA": {
+        "female": 126,
+        "male": 80,
+        "unclassified": 8,
+        "femaleShareOfClassified": 0.612
+      },
+      "BBA-BI": {
+        "female": 71,
+        "male": 31,
+        "unclassified": 3,
+        "femaleShareOfClassified": 0.696
+      },
+      "MBA": {
+        "female": 100,
+        "male": 88,
+        "unclassified": 5,
+        "femaleShareOfClassified": 0.532
+      },
+      "BCIS": {
+        "female": 7,
+        "male": 6,
+        "unclassified": 0,
+        "femaleShareOfClassified": 0.538
+      }
+    }
+  },
+  "mbaEntrepreneurshipOutcomes": {
+    "source": "Master Summary tab of the MBA records workbook (cohort level, internal assessment only). Pass mark 60%.",
+    "cohorts": [
+      {
+        "cohort": "2020 Spring BDP",
+        "type": "BDP/Practicum",
+        "students": 20,
+        "assessedInFull": 17,
+        "averagePct": 83.5,
+        "passRateOfAssessed": 1.0
+      },
+      {
+        "cohort": "2020 Fall BDP",
+        "type": "BDP/Practicum",
+        "students": 28,
+        "assessedInFull": 26,
+        "averagePct": 89.6,
+        "passRateOfAssessed": 1.0
+      },
+      {
+        "cohort": "2022 Fall E&I",
+        "type": "E&I course",
+        "students": 23,
+        "assessedInFull": 21,
+        "averagePct": 93.8,
+        "passRateOfAssessed": 1.0
+      },
+      {
+        "cohort": "2022 Fall BDP",
+        "type": "BDP/Practicum",
+        "students": 25,
+        "assessedInFull": 23,
+        "averagePct": 91.3,
+        "passRateOfAssessed": 1.0
+      },
+      {
+        "cohort": "2024 Fall E&I",
+        "type": "E&I course",
+        "students": 11,
+        "assessedInFull": 0,
+        "averagePct": 80.6,
+        "passRateOfAssessed": null,
+        "note": "Industry Connect not entered; average is out of the 48 recorded marks"
+      },
+      {
+        "cohort": "2024 BDP",
+        "type": "BDP/Practicum",
+        "students": 19,
+        "assessedInFull": 18,
+        "averagePct": 91.6,
+        "passRateOfAssessed": 1.0
+      },
+      {
+        "cohort": "2025 E&I",
+        "type": "E&I course",
+        "students": 37,
+        "assessedInFull": 0,
+        "averagePct": 86.3,
+        "passRateOfAssessed": null,
+        "note": "Industry Connect not entered; average is out of the 48 recorded marks"
+      },
+      {
+        "cohort": "2025 Practicum & BDP",
+        "type": "BDP/Practicum",
+        "students": 37,
+        "assessedInFull": 35,
+        "averagePct": 93.9,
+        "passRateOfAssessed": 1.0
+      }
+    ],
+    "summary": {
+      "recordsWithFullMarks": 140,
+      "passed": 140,
+      "belowPassMark": 0,
+      "notQualified": 6
+    }
+  },
+  "ventureActivity": {
+    "studentVentureIdeasCatalogued": 59,
+    "cohortsWithVentureData": 11,
+    "pitchCompetitions": [
+      "Boston Business Pitch Competition 2.0 (Aug 2021), 4 teams, external jury"
+    ],
+    "see": "startup_ideas_report.json"
+  },
+  "dataQualityFlags": [
+    "Industry Connect marks (12) were never entered for the Fall 2024 and 2025 E&I sheets, so those cohorts have no pass rate.",
+    "Two Fall 2022 Industry Connect marks look swapped in the source (noted in your 17 Dec change log); this does not change any aggregate here.",
+    "No attendance data exists beyond one 2024 Business & Society sheet, so attendance rates are not reported.",
+    "No BBA MGT 115 marks were found; the 2026 MBA Practicum cohort has profiles only."
+  ],
+  "sourcesUsed": [
+    {
+      "course": "Business Environment in Nepal",
+      "program": "BBA",
+      "year": "2025",
+      "uniqueInSheet": 19,
+      "keyType": "name"
+    },
+    {
+      "course": "Business Environment in Nepal",
+      "program": "BBA",
+      "year": "2026",
+      "uniqueInSheet": 17,
+      "keyType": "name"
+    },
+    {
+      "course": "Business & Society",
+      "program": "BBA",
+      "year": "2024",
+      "uniqueInSheet": 68,
+      "keyType": "name"
+    },
+    {
+      "course": "Business & Society",
+      "program": "BBA",
+      "year": "2024",
+      "uniqueInSheet": 68,
+      "keyType": "name"
+    },
+    {
+      "course": "Business & Society",
+      "program": "BBA",
+      "year": "2024",
+      "uniqueInSheet": 32,
+      "keyType": "name"
+    },
+    {
+      "course": "Business & Society",
+      "program": "BBA",
+      "year": "2024",
+      "uniqueInSheet": 19,
+      "keyType": "name"
+    },
+    {
+      "course": "Business & Society",
+      "program": "BBA",
+      "year": "2023",
+      "uniqueInSheet": 40,
+      "keyType": "email"
+    },
+    {
+      "course": "Business & Society",
+      "program": "BBA",
+      "year": "2026",
+      "uniqueInSheet": 47,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BBA",
+      "year": "2024",
+      "uniqueInSheet": 31,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BBA",
+      "year": "2024",
+      "uniqueInSheet": 31,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BBA-BI",
+      "year": "2023",
+      "uniqueInSheet": 39,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BBA-BI",
+      "year": "2021",
+      "uniqueInSheet": 27,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BBA-BI",
+      "year": "2021",
+      "uniqueInSheet": 32,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BCIS",
+      "year": "2022",
+      "uniqueInSheet": 13,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BCIS",
+      "year": "2022",
+      "uniqueInSheet": 13,
+      "keyType": "name"
+    },
+    {
+      "course": "Operations Management",
+      "program": "BBA-BI",
+      "year": "2018",
+      "uniqueInSheet": 33,
+      "keyType": "name"
+    },
+    {
+      "course": "Society & Politics",
+      "program": "BBA",
+      "year": "2026",
+      "uniqueInSheet": 26,
+      "keyType": "name"
+    },
+    {
+      "course": "Entrepreneurship & Innovation (MGT 548)",
+      "program": "MBA",
+      "year": "unknown",
+      "uniqueInSheet": 16,
+      "keyType": "name"
+    },
+    {
+      "course": "Entrepreneurship & Innovation (MGT 548)",
+      "program": "MBA",
+      "year": "2026",
+      "uniqueInSheet": 13,
+      "keyType": "name"
+    },
+    {
+      "course": "E&I + BDP/Practicum (consolidated master)",
+      "program": "MBA",
+      "year": "2019-2026",
+      "uniqueInSheet": 194,
+      "keyType": "name"
+    }
+  ],
+  "publicHeadlineFigures": {
+    "source": "premgaire.com.np (accessed 18 Dec 2026). Use these on the BizLab site, since they cover all teaching, not just the archived files.",
+    "studentsTaughtSince2019": "1,200+",
+    "workshopParticipants": "~600",
+    "incubationCohortsLed": 5,
+    "incubatedStudents": "130+ in 30+ teams (BIC Startups, 2019-2024)",
+    "teamsFurtherIncubated": "10+",
+    "teamsSelectedForUGCFunding": 5,
+    "ugcEntrepreneurshipSupportProgram": "USD 40,000 (2023/24)",
+    "institutionalCollaborationAgreements": "7+"
+  },
+  "relationToArchive": "The archive's 565 learner records (estimated 500-565 unique people) are the documented subset held locally, mostly class rosters and marks files. The gap to 1,200+ comes from terms and sections whose rosters are not in _raw_data/.",
+  "futureDataNotes": [
+    "BBA (MGT 115) students begin venture projects under the updated syllabus, so add BBA venture counts from 2027.",
+    "2023 BDP and 2026 Practicum have no venture records: sections were merged, or students did other activities."
+  ]
+}

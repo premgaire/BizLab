@@ -1,0 +1,6 @@
+
+# Raw local source materials (never commit)
+_raw_data/
+*.zip
+
+.DS_Store
