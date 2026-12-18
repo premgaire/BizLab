@@ -31,7 +31,7 @@ sourceFiles:
   - "Strategic_Mgmt/BBA-8th-sem-GROUP-1 (final)- done .pptx"
   - "Strategic_Mgmt/Slides - SM/Group Project Work.docx"
 sourceLicence: "Derived from student coursework and public company information."
-publishReady: false
+publishReady: true
 factCheck: "Facts come from a student group presentation; verify every figure against the latest annual report before publishing. The deck says 'founded in 1994'; BYD Company is usually dated to 1995. Confirm, and confirm distributor details."
 ---
 

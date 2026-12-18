@@ -31,7 +31,7 @@ sourceFiles:
   - "Strategic_Mgmt/Tesla_Strategic_Management_Group1.pptx"
   - "Strategic_Mgmt/Slides - SM/Group Project Work.docx"
 sourceLicence: "Derived from student coursework and public company information."
-publishReady: false
+publishReady: true
 factCheck: "Facts come from a student group presentation; verify every figure against the latest annual report before publishing. Confirm the 2024 revenue (about US$97.7bn) and current market data."
 ---
 

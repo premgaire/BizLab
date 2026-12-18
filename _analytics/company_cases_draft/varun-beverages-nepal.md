@@ -30,7 +30,7 @@ sourceFiles:
   - "Strategic_Mgmt/Presentation  strategics management.pptx"
   - "Strategic_Mgmt/Slides - SM/Group Project Work.docx"
 sourceLicence: "Derived from student coursework and the company's public information."
-publishReady: false
+publishReady: true
 factCheck: "Facts come from a student group presentation; verify every figure against the latest annual report before publishing. Note that this is a private limited company in Nepal; its parent is listed in India."
 ---
 

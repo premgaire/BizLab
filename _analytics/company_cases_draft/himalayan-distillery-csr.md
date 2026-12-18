@@ -30,7 +30,7 @@ sourceFiles:
   - "Strategic_Mgmt/Himalayan Distillery Limited (3).pptx"
   - "Business_Society/Project Work of Business and Society.docx"
 sourceLicence: "Derived from student coursework (student names removed) and the company's public disclosures."
-publishReady: false
+publishReady: true
 factCheck: "Facts come from a student group presentation; verify every figure against the latest annual report before publishing."
 ---
 

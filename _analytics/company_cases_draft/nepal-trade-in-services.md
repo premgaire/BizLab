@@ -30,7 +30,7 @@ sourceFiles:
   - "Intl_Business/Case Studies/Trade in Services_ The Nepalese Context.docx"
   - "Intl_Business/Case Studies/Trade in Services.docx"
 sourceLicence: "International Business course case pack; facts widely published; rewritten as an original mini-case."
-publishReady: false
+publishReady: true
 factCheck: "Several statistics (IT exports of US$515m, 35.2% export share, 36,000 international students) need verification against NRB, TEPC and IT association sources before publishing."
 ---
 

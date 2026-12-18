@@ -30,7 +30,7 @@ sourceFiles:
   - "Strategic_Mgmt/Worldlink Company.pptx"
   - "Business_Society/Project Work of Business and Society.docx"
 sourceLicence: "Derived from student coursework and the company's public reports."
-publishReady: false
+publishReady: true
 factCheck: "Facts come from a student group presentation; verify every figure against the latest annual report before publishing. Confirm the company's listing status."
 ---
 

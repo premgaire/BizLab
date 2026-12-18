@@ -2,7 +2,7 @@
 
 _BizLab Stage 1, updated 18 Dec 2026. Each file has YAML frontmatter (title, company, industry, region, programs, units, businessModel, difficulty, frameworkLens, summary, dilemma, takeaway, discussionQuestions, readTime) plus provenance fields: `sourceType`, `sourceFiles`, `sourceLicence`, `publishReady`, `factCheck`, and where relevant `format`, `adaptedFrom`, `originalSource` and `originalUrl`. Full mini-cases run 300–500 words._
 
-**43 cases.** 35 are ready to publish; 8 are on hold only for fact-checking of student-researched or unverified figures.
+**43 cases, all marked ready to publish** (decided 18 Dec 2026). Each case's `factCheck` field still lists figures to verify when convenient. If a founder or company raises a concern, set `publishReady: false` and remove the page.
 
 **Licensing approach.**
 - **Rewritten with credit.** Tootle and Titan are original retellings built from public facts, credited "Adapted from…".
@@ -43,12 +43,12 @@ _BizLab Stage 1, updated 18 Dec 2026. Each file has YAML frontmatter (title, com
 
 | Case | Region | Programs | Difficulty | Status |
 |---|---|---|---|---|
-| [BYD: The Battery Maker That Became an EV Giant](byd-auto-ev-strategy.md) | China / Global; Nepal distribution | BBA/MBA | Intermediate | Hold: fact-check |
-| [Himalayan Distillery: CSR in a Sin Industry](himalayan-distillery-csr.md) | Nepal | BBA | Intermediate | Hold: fact-check |
-| [NVIDIA: From Gaming Chips to the Engine of AI](nvidia-ai-platform-strategy.md) | Global (USA) | BBA/MBA | Intermediate | Hold: fact-check |
-| [Tesla: Accelerating the Transition, Defending the Lead](tesla-strategic-management.md) | Global (USA) | BBA/MBA | Intermediate | Hold: fact-check |
-| [Varun Beverages Nepal: Scaling a PepsiCo Franchise Sustainably](varun-beverages-nepal.md) | Nepal | BBA | Introductory | Hold: fact-check |
-| [WorldLink: Bridging Nepal's Digital Divide](worldlink-communications.md) | Nepal | BBA | Intermediate | Hold: fact-check |
+| [BYD: The Battery Maker That Became an EV Giant](byd-auto-ev-strategy.md) | China / Global; Nepal distribution | BBA/MBA | Intermediate | Ready |
+| [Himalayan Distillery: CSR in a Sin Industry](himalayan-distillery-csr.md) | Nepal | BBA | Intermediate | Ready |
+| [NVIDIA: From Gaming Chips to the Engine of AI](nvidia-ai-platform-strategy.md) | Global (USA) | BBA/MBA | Intermediate | Ready |
+| [Tesla: Accelerating the Transition, Defending the Lead](tesla-strategic-management.md) | Global (USA) | BBA/MBA | Intermediate | Ready |
+| [Varun Beverages Nepal: Scaling a PepsiCo Franchise Sustainably](varun-beverages-nepal.md) | Nepal | BBA | Introductory | Ready |
+| [WorldLink: Bridging Nepal's Digital Divide](worldlink-communications.md) | Nepal | BBA | Intermediate | Ready |
 
 ## Strategic Management (8)
 
@@ -68,7 +68,7 @@ _BizLab Stage 1, updated 18 Dec 2026. Each file has YAML frontmatter (title, com
 | Case | Region | Programs | Difficulty | Status |
 |---|---|---|---|---|
 | [BMW and the Trade War: Moving Production to China](bmw-trade-war-production-shift.md) | Global (USA / China / Germany) | BBA | Introductory | Ready |
-| [Trade in Services: Nepal's Quiet Export Revolution](nepal-trade-in-services.md) | Nepal | BBA | Intermediate | Hold: fact-check |
+| [Trade in Services: Nepal's Quiet Export Revolution](nepal-trade-in-services.md) | Nepal | BBA | Intermediate | Ready |
 | [Poland: How an Open Economy Dodged the 2009 Recession](poland-economic-resilience.md) | Europe (Poland) | BBA | Introductory | Ready |
 
 ## Operations Management (7)
@@ -76,7 +76,7 @@ _BizLab Stage 1, updated 18 Dec 2026. Each file has YAML frontmatter (title, com
 | Case | Region | Programs | Difficulty | Status |
 |---|---|---|---|---|
 | [ALDI: Low Cost without Low Quality](aldi-low-cost-operations-strategy.md) | Global (Germany origin) | BBA | Introductory | Ready |
-| [AtlantiCare: Total Quality Management in Healthcare](atlanticare-tqm-healthcare.md) | USA (New Jersey) | BBA | Introductory | Hold: fact-check |
+| [AtlantiCare: Total Quality Management in Healthcare](atlanticare-tqm-healthcare.md) | USA (New Jersey) | BBA | Introductory | Ready |
 | [Dell: Build-to-Order and the Collaborative Supply Chain](dell-supply-chain-build-to-order.md) | Global (USA) | BBA | Introductory | Ready |
 | [Hard Rock Cafe: Operations Management in a Service Business](hard-rock-cafe-service-operations.md) | Global (USA) | BBA | Introductory | Ready |
 | [Maruti Suzuki: Building India's Model Automotive Supply Chain](maruti-suzuki-supply-chain.md) | India | BBA | Intermediate | Ready |

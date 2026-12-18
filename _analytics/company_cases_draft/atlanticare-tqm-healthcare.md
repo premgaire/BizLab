@@ -28,7 +28,7 @@ sourceType: "Course case pack (sourced online mini-case)"
 sourceFiles:
   - "Ops_Mgmt/Case Studies - New Case Development/OM Case Study - Sourced Online (Two Mini Cases).docx"
 sourceLicence: "Operations Management case pack (several adapted from PU exam papers and standard texts); rewritten from public facts as an original mini-case. The original online article is unattributed; find the source and cite it before publishing."
-publishReady: false
+publishReady: true
 factCheck: "Verify the revenue figures (US$280m to US$650m) and AtlantiCare's 2009 Baldrige Award from public sources."
 ---
 

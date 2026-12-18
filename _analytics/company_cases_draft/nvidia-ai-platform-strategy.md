@@ -31,7 +31,7 @@ sourceFiles:
   - "Strategic_Mgmt/NVIDIA.-company-profile (1).pptx"
   - "Strategic_Mgmt/Slides - SM/Group Project Work.docx"
 sourceLicence: "Derived from student coursework and public company information."
-publishReady: false
+publishReady: true
 factCheck: "Facts come from a student group presentation; verify every figure against the latest annual report before publishing. Add the latest fiscal-year revenue and segment mix."
 ---
 
