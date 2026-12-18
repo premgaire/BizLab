@@ -7,6 +7,14 @@ export const SITE = {
   description:
     'BizLab is a business education portal from Nepal: mini-cases, frameworks, calculators and teaching insights on entrepreneurship, innovation, strategy and the business environment.',
   adsenseClient: 'ca-pub-2456507055874040',
+  analytics: {
+    /** GA4 property 565811237. The tag needs the stream's Measurement ID (G-…):
+     *  GA4 → Admin → Data streams → Web → Measurement ID. Paste it here to switch GA4 on. */
+    ga4PropertyId: '565811237',
+    ga4MeasurementId: 'G-Q9W3W65RSK',
+    /** Optional Cloudflare Web Analytics beacon token (dashboard → Analytics & Logs → Web Analytics). */
+    cloudflareBeaconToken: '',
+  },
   founder: {
     name: 'Prem Nath Gaire',
     shortName: 'Prem Gaire',

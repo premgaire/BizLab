@@ -1,8 +1,8 @@
 ---
 title: Operations Management
-code: MGT 311
+code: "MGT 116 / MGT 546"
 program: Courses
-level: BBA · BBA-BI · BCIS
+level: BBA (MGT 116) · MBA (MGT 546) · also taught in BBA-BI and BCIS
 description: Operations strategy, quality, supply chains and lean systems, from ALDI and Toyota to a Chitwan dairy.
 order: 7
 credit: "3 credit hours"

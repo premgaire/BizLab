@@ -1,8 +1,8 @@
 ---
 title: Entrepreneurship & Innovation
-code: MGT 115
+code: "MGT 115"
 program: BBA
-level: BBA · Pokhara University · BBA, BBA (Finance), BBA (TT)
+level: Bachelor level · 3 credit hours · 48 teaching hours
 description: Learn entrepreneurship as a method. Start with a Nepali problem, test ideas cheaply, build a Lean Canvas and pitch it. Under the updated syllabus, every BBA team now carries a venture through the course.
 order: 2
 credit: "3 credit hours"

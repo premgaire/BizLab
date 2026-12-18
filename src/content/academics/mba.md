@@ -1,13 +1,13 @@
 ---
 title: Entrepreneurship & Innovation
-code: MGT 548
+code: "MGT 548 + MGT 549"
 program: MBA
-level: MBA · Pokhara University · Year 1, Trimester III
-description: A build-sell-pitch course. Teams move from opportunity to a live MVP sale and a jury pitch, with founders, investors and policy makers in the room. Continued in the E&I Practicum (MGT 549) and New Venture Creation (NVC 670).
+level: "MGT 548 in Year 1, Trimester III · MGT 549 Practicum follows"
+description: A build-sell-pitch course. Teams move from opportunity to a live MVP sale and a jury pitch, with founders, investors and policy makers in the room. Paired with the Entrepreneurship & Innovation Practicum (MGT 549), then New Venture Creation (NVC 670).
 order: 1
 credit: "2 credit hours"
 hours: 24
-syllabusSource: Pokhara University MBA syllabus (MGT 548, 24 hours, four units). Unit V and the social entrepreneurship supplement follow the course plan, using the faculty autonomy the PU trimester regulations allow.
+syllabusSource: Pokhara University MBA syllabus (MGT 548, 24 hours, four units), with the MGT 549 Practicum. Unit V and the social entrepreneurship supplement follow the course plan, using the faculty autonomy the PU trimester regulations allow.
 objectives:
   - Contrast effectual reasoning with the causal logic managers usually rely on.
   - Describe the entrepreneurial mindset and how it differs from a managerial one.
@@ -122,6 +122,6 @@ status: complete
 
 One idea, carried all term: problem inventory → SCAMPER → opportunity screening → persona → Value Proposition Canvas → Lean Canvas → Business Model Canvas → shareholders' agreement → pitch deck → prototype → **MVP launch** → pitch.
 
-## Practicum
+## Practicum (MGT 549)
 
 In the E&I Practicum, teams sell their MVP to real customers with price tags, QR payment and feedback slips, then reflect on what sold, what did not, and what surprised them.

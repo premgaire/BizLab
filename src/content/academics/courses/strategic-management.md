@@ -1,13 +1,13 @@
 ---
 title: Strategic Management
-code: MGT 412
+code: "MGT 119 / MGT 550"
 program: Courses
-level: BBA · 8th semester
+level: BBA (MGT 119) · MBA (MGT 550)
 description: From vision and environment analysis to strategic choice, implementation and control, with Nepali and global cases for every unit.
 order: 4
 credit: "3 credit hours"
 hours: 48
-syllabusSource: Pokhara University BBA syllabus, MGT 412 Strategic Management, seven units. Unit-level objectives are still to be written.
+syllabusSource: Outline from the Pokhara University BBA syllabus (then MGT 412), seven units; now MGT 119 (BBA) and MGT 550 (MBA). Unit-level objectives are still to be written.
 objectives:
   - Set and evaluate a mission, vision, long-term objectives and short-term plans.
   - Analyse the external and internal environment and formulate strategy from it.

@@ -2,13 +2,18 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import ProgramBadges from '../../components/ProgramBadges.astro';
+import { courseById } from '../../lib/courses';
 import CourseDetail from '../../components/CourseDetail.astro';
 const entry = (await getEntry('academics', 'bba'))!;
 const d = entry.data;
+const programmes = courseById(entry.id)?.programmes ?? [];
 ---
 <Base title={`${d.code}: ${d.title} (${d.program})`} description={d.description}>
-  <PageHeader eyebrow={`${d.level} · ${d.code}`} title={d.title} lede={d.description}>
-    <p class="mt-4 text-sm"><a href="/academics/" class="no-underline">← All courses</a></p>
+  <PageHeader eyebrow={`Pokhara University · ${d.code}`} title={d.title} lede={d.description}>
+    <ProgramBadges programmes={programmes} size="md" class="mt-4" />
+    <p class="mt-1 text-sm text-muted">{d.level}</p>
+    <p class="mt-3 text-sm"><a href="/academics/" class="no-underline">← All courses</a></p>
   </PageHeader>
   <CourseDetail entry={entry} />
 </Base>

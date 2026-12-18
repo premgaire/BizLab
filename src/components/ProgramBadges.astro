@@ -1,0 +1,10 @@
+---
+// Pokhara University programmes a course applies to.
+interface Props { programmes: string[]; size?: 'sm' | 'md'; class?: string }
+const { programmes, size = 'sm', class: cls } = Astro.props;
+---
+<ul class:list={['flex flex-wrap gap-1.5', cls]} aria-label="Programmes">
+  {programmes.map((p) => (
+    <li class:list={['rounded-full border border-indigo/20 bg-indigo-soft font-semibold text-indigo', size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs']}>{p}</li>
+  ))}
+</ul>

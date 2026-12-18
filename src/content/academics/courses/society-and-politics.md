@@ -1,12 +1,12 @@
 ---
 title: Society & Politics
-code: NBE 391
+code: "NBE 259"
 program: Courses
-level: BBA · Elective
+level: BBA
 description: Nepal's political institutions and social issues, learned through a full parliament and Supreme Court simulation.
 order: 6
 credit: "3 credit hours"
-syllabusSource: Pokhara University syllabus NBE 391 Society and Politics (2013) lists 14 themes; the units below follow the course plan. Hours and unit-level objectives are still to be filled in.
+syllabusSource: Pokhara University syllabus for Society and Politics (2013, then NBE 391; now NBE 259) lists 14 themes; the units below follow the course plan. Hours and unit-level objectives are still to be filled in.
 objectives:
   - Understand the social systems people act within, locally, nationally and more widely.
   - Know key facts, concepts and theories about Nepali society, government and politics.

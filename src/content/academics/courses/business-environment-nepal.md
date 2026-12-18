@@ -1,13 +1,13 @@
 ---
 title: Business Environment of Nepal
-code: MGT 411
+code: "MGT 120 / MGT 550"
 program: Courses
-level: BBA · BBA-BI 8th semester
+level: BBA (MGT 120) · MBA (MGT 550)
 description: How politics, law, the economy and society shape business in Nepal, taught through live policy data and multi-stakeholder debates.
 order: 3
 credit: "3 credit hours"
 hours: 48
-syllabusSource: Pokhara University BBA-BI syllabus, MGT 411 Business Environment in Nepal, nine units. Unit-level objectives are still to be written.
+syllabusSource: Outline from the Pokhara University BBA-BI syllabus (then MGT 411), nine units; now MGT 120 (BBA) and MGT 550 (MBA). Unit-level objectives are still to be written.
 objectives:
   - Analyse the opportunities, limitations and constraints of business in Nepal.
   - Pinpoint changes in the environment and their impact on Nepali businesses.

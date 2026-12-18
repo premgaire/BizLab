@@ -28,7 +28,7 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
 <section class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
   <div class="min-w-0">
     <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="card px-4 py-3"><dt class="meta">Course code</dt><dd class="font-semibold text-navy">{d.code}</dd></div>
+      <div class="card px-4 py-3"><dt class="meta">PU course code</dt><dd class="font-semibold text-navy">{d.code}</dd></div>
       {d.credit && <div class="card px-4 py-3"><dt class="meta">Credit</dt><dd class="font-semibold text-navy">{d.credit}</dd></div>}
       {totalHours > 0 && <div class="card px-4 py-3"><dt class="meta">Teaching hours</dt><dd class="font-semibold text-navy">{totalHours}</dd></div>}
       <div class="card px-4 py-3"><dt class="meta">Units</dt><dd class="font-semibold text-navy">{units.length}</dd></div>

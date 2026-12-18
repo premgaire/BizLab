@@ -1,6 +1,6 @@
 ---
 title: Business & Society
-code: MGT 113
+code: "MGT 113"
 program: Courses
 level: BBA · Year 2, Semester IV
 description: Ethics, CSR and stakeholder management, and where purpose ends and public relations begins.

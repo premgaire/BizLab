@@ -15,6 +15,9 @@ const { title, description = SITE.description, type = 'website', noindex = false
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const isProd = import.meta.env.PROD;
+const { ga4MeasurementId, cloudflareBeaconToken } = SITE.analytics;
+const ga4 = isProd && /^G-[A-Z0-9]+$/.test(ga4MeasurementId) ? ga4MeasurementId : '';
+const cfBeacon = isProd && cloudflareBeaconToken ? JSON.stringify({ token: cloudflareBeaconToken }) : '';
 ---
 <!doctype html>
 <html lang="en">
@@ -48,6 +51,19 @@ const isProd = import.meta.env.PROD;
         />
       )
     }
+    {/* Analytics: rendered only in production builds, and only once an ID is set in src/lib/site.ts */}
+    {ga4 && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} />}
+    {
+      ga4 && (
+        <script is:inline define:vars={{ ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', ga4, { anonymize_ip: true });
+        </script>
+      )
+    }
+    {cfBeacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cfBeacon} />}
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">

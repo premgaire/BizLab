@@ -4,6 +4,8 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { COURSES } from '../../lib/courses';
 import { getDownloads } from '../../lib/downloads';
+import ProgramBadges from '../../components/ProgramBadges.astro';
+import BhmCard from '../../components/BhmCard.astro';
 const academics = await getCollection('academics');
 const cards = COURSES.map((c) => {
   const e = academics.find((a) => a.id === c.id);
@@ -19,9 +21,10 @@ const cards = COURSES.map((c) => {
       <article class:list={['card grid gap-5 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]', c.flagship && 'border-indigo/30 bg-indigo-soft']}>
         <div>
           <p class="text-sm font-semibold text-cobalt">
-            {i + 1}. {c.programme} · {c.code}
+            {i + 1}. {c.code}
             {c.flagship && <span class="ml-2 rounded-full bg-gold/15 px-2 py-0.5 text-xs text-amber">Flagship</span>}
           </p>
+          <ProgramBadges programmes={c.programmes} class="mt-2" />
           <h2 class="mt-1 text-xl font-bold"><a href={c.href} class="text-navy no-underline hover:text-cobalt">{c.title}</a></h2>
           <p class="mt-2 font-serif text-ink">{c.entry?.data.description ?? c.blurb}</p>
           <div class="mt-4 flex flex-wrap gap-2">
@@ -38,11 +41,6 @@ const cards = COURSES.map((c) => {
     ))}
   </section>
   <section class="container-x">
-    <div class="card p-6">
-      <p class="eyebrow">BHM · MGT 312</p>
-      <h2 class="mt-2 text-xl font-bold">Fundamentals of Entrepreneurship: A Hospitality and Tourism Perspective</h2>
-      <p class="mt-2 font-serif text-muted">A free online textbook with Nepal hospitality cases, PU past questions with answers, quizzes and venture tools.</p>
-      <a class="btn-ghost mt-4" href="https://bhm.premgaire.com.np">Open the BHM portal ↗</a>
-    </div>
+    <BhmCard />
   </section>
 </Base>

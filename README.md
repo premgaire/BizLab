@@ -48,3 +48,9 @@ Course slugs: `mba-mgt-548`, `bba-mgt-115`, `business-environment-nepal`, `strat
 - Deploy command: `npx wrangler deploy` (uses `wrangler.jsonc`: `worker/index.ts` + `dist/` assets)
 - AI Study Assistant: add the `GEMINI_API_KEY` secret. See `CHATBOT_SETUP.md`.
 - Icons: edit `public/favicon.svg`, then `node scripts/make-icons.mjs` regenerates the PNG icons.
+
+## Ads and analytics
+
+- AdSense: `SITE.adsenseClient` in `src/lib/site.ts`. The script loads in production builds only. `public/ads.txt` holds the seller line.
+- GA4 (property 565811237): paste the web stream's **Measurement ID** (`G-…`, from GA4 → Admin → Data streams → Web) into `SITE.analytics.ga4MeasurementId`. The tag and the privacy-policy paragraph appear on the next build.
+- Cloudflare Web Analytics (optional): paste the beacon token into `SITE.analytics.cloudflareBeaconToken`.

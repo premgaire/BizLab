@@ -11,6 +11,8 @@ import { SITE } from '../lib/site';
 import { COURSES } from '../lib/courses';
 import { getCollection } from 'astro:content';
 import LogoMark from '../components/LogoMark.astro';
+import ProgramBadges from '../components/ProgramBadges.astro';
+import BhmCard from '../components/BhmCard.astro';
 
 const FEATURED = ['hamro-bhandari-restaurant-naudanda', 'esewa-f1soft-biswas-dhakal', 'tootle-ride-sharing', 'jimbu-thakali-goes-global', 'daraz-nepal-strategic-intent', 'toyota-aisin-fire-jit'];
 const cases = await getCases();
@@ -53,7 +55,7 @@ const [flagship, ...otherCourses] = courseCards;
           <p class="text-xs font-semibold uppercase tracking-widest text-gold">Flagship course</p>
           <LogoMark class="h-8 w-8 opacity-90" />
         </div>
-        <p class="mt-3 text-sm text-blue-200">{flagship.programme} · {flagship.code}</p>
+        <p class="mt-3 text-sm text-blue-200">{flagship.code} · {flagship.programmes.join(' · ')}</p>
         <p class="mt-1 text-2xl font-bold leading-snug">{flagship.title}</p>
         <p class="mt-3 font-serif text-slate-200">{flagship.blurb}</p>
         <p class="mt-5 flex items-center justify-between text-sm">
@@ -87,15 +89,17 @@ const [flagship, ...otherCourses] = courseCards;
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <a href={flagship.href} class="course-card card group flex flex-col border-indigo/30 bg-indigo-soft p-5 no-underline sm:col-span-2 lg:col-span-1 lg:row-span-3">
         <span class="w-fit rounded-full bg-gold/15 px-2.5 py-0.5 text-xs font-semibold text-amber">Flagship</span>
-        <p class="mt-3 text-sm font-semibold text-cobalt">{flagship.programme} · {flagship.code}</p>
+        <p class="mt-3 text-sm font-semibold text-cobalt">{flagship.code}</p>
+        <ProgramBadges programmes={flagship.programmes} class="mt-2" />
         <h3 class="mt-1 text-2xl font-bold leading-snug text-navy">{flagship.title}</h3>
-        <p class="mt-2 flex-1 font-serif text-ink">{flagship.blurb} Continued in the E&amp;I Practicum and New Venture Creation.</p>
+        <p class="mt-2 flex-1 font-serif text-ink">{flagship.blurb} New Venture Creation (NVC 670) follows.</p>
         <p class="mt-4 text-sm text-muted">{flagship.units} units · {flagship.hours} hours</p>
         <span class="mt-2 text-sm font-semibold text-cobalt group-hover:underline">Outline &amp; downloads →</span>
       </a>
       {otherCourses.map((c) => (
         <a href={c.href} class="course-card card group flex flex-col p-5 no-underline">
-          <p class="text-sm font-semibold text-cobalt">{c.programme} · {c.code}</p>
+          <p class="text-sm font-semibold text-cobalt">{c.code}</p>
+          <ProgramBadges programmes={c.programmes} class="mt-1.5" />
           <h3 class="mt-1 text-lg font-bold leading-snug text-navy">{c.title}</h3>
           <p class="mt-2 flex-1 text-[15px] text-ink">{c.blurb}</p>
           <p class="mt-3 flex items-center justify-between text-sm">
@@ -105,6 +109,7 @@ const [flagship, ...otherCourses] = courseCards;
         </a>
       ))}
     </div>
+    <BhmCard class="mt-4" />
   </section>
 
   <section class="border-y border-line bg-white py-12">
