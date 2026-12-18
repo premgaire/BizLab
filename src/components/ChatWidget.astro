@@ -1,0 +1,328 @@
+---
+// Floating "BizLab AI Study Assistant". Talks to POST /api/chat (worker/index.ts).
+const suggestions = [
+  'Effectuation vs causation, in simple words?',
+  'How do I fill a Lean Canvas?',
+  "Which cases cover Porter's five forces?",
+];
+---
+<div id="bz-chat" class="bz-chat print:hidden" data-state="closed">
+  <section
+    id="bz-chat-panel"
+    class="bz-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="bz-chat-title"
+    hidden
+  >
+    <header class="flex items-start justify-between gap-3 bg-indigo px-4 py-3 text-white">
+      <div>
+        <p id="bz-chat-title" class="text-[15px] font-semibold leading-tight">BizLab AI Study Assistant</p>
+        <p class="mt-0.5 text-xs text-blue-200">Answers from BizLab courses &amp; cases</p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" id="bz-chat-clear" class="rounded p-1.5 text-blue-200 hover:bg-white/10 hover:text-white" title="Clear conversation" aria-label="Clear conversation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg>
+        </button>
+        <button type="button" id="bz-chat-close" class="rounded p-1.5 text-blue-200 hover:bg-white/10 hover:text-white" aria-label="Close assistant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="bz-chat-log" class="bz-log" aria-live="polite">
+      <div class="bz-msg bz-bot">
+        <p>Namaste! Ask me about any BizLab course unit or case: concepts, frameworks, or how to structure an exam answer.</p>
+      </div>
+      <div id="bz-chat-suggest" class="flex flex-wrap gap-1.5 px-1">
+        {suggestions.map((s) => <button type="button" class="bz-suggest">{s}</button>)}
+      </div>
+    </div>
+
+    <form id="bz-chat-form" class="border-t border-line bg-white p-3">
+      <label for="bz-chat-input" class="sr-only">Your question</label>
+      <div class="flex items-end gap-2">
+        <textarea
+          id="bz-chat-input"
+          rows="1"
+          maxlength="600"
+          placeholder="Ask a study question…"
+          class="max-h-28 min-h-[2.5rem] flex-1 resize-none rounded-md border border-line bg-canvas px-3 py-2 text-sm text-navy outline-none focus:border-cobalt focus:bg-white"
+        ></textarea>
+        <button type="submit" id="bz-chat-send" class="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-indigo text-white hover:bg-navy disabled:opacity-50" aria-label="Send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+      <p class="mt-2 text-[11px] leading-snug text-muted">AI answers can be wrong: check them against your course notes. Don't share personal details. Questions are processed by Google Gemini. <a href="/privacy-policy/#ai-assistant" class="text-muted underline">Privacy</a></p>
+    </form>
+  </section>
+
+  <button type="button" id="bz-chat-toggle" class="bz-fab" aria-controls="bz-chat-panel" aria-expanded="false">
+    <svg class="bz-ico-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12Z" /><path d="M8.5 11h7M8.5 14h4" /></svg>
+    <svg class="bz-ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    <span class="bz-fab-label">Study Assistant</span>
+  </button>
+</div>
+
+<style>
+  .bz-chat {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .bz-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100vw - 2rem));
+    height: min(560px, calc(100dvh - 6.5rem));
+    overflow: hidden;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-canvas);
+    box-shadow: 0 24px 48px -16px rgb(30 41 59 / 0.35);
+  }
+  .bz-panel[hidden] { display: none; }
+  .bz-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .bz-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3.25rem;
+    padding: 0 1.1rem 0 0.95rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 10px 24px -8px rgb(30 58 95 / 0.55);
+    border: 2px solid rgb(255 255 255 / 0.9);
+    transition: background-color 0.15s, transform 0.15s;
+  }
+  .bz-fab:hover { background: var(--color-navy); transform: translateY(-1px); }
+  .bz-ico-close { display: none; }
+  .bz-chat[data-state='open'] .bz-ico-open,
+  .bz-chat[data-state='open'] .bz-fab-label { display: none; }
+  .bz-chat[data-state='open'] .bz-ico-close { display: block; }
+  .bz-chat[data-state='open'] .bz-fab { width: 3.25rem; padding: 0; justify-content: center; }
+  @media (max-width: 640px) {
+    .bz-fab-label { display: none; }
+    .bz-fab { width: 3.25rem; padding: 0; justify-content: center; }
+  }
+  :global(.bz-msg) { max-width: 92%; border-radius: 0.75rem; padding: 0.6rem 0.8rem; }
+  :global(.bz-bot) { align-self: flex-start; background: #fff; border: 1px solid var(--color-line); color: var(--color-ink); }
+  :global(.bz-user) { align-self: flex-end; background: var(--color-indigo); color: #fff; white-space: pre-wrap; }
+  :global(.bz-msg p + p), :global(.bz-msg p + ul), :global(.bz-msg ul + p) { margin-top: 0.45rem; }
+  :global(.bz-msg ul) { list-style: disc; padding-left: 1.1rem; }
+  :global(.bz-msg li + li) { margin-top: 0.2rem; }
+  :global(.bz-msg strong) { color: var(--color-navy); }
+  :global(.bz-sources) { margin-top: 0.55rem; border-top: 1px solid var(--color-line); padding-top: 0.45rem; font-size: 0.8rem; }
+  :global(.bz-sources a) { display: block; color: var(--color-cobalt); text-decoration: none; padding: 0.1rem 0; }
+  :global(.bz-sources a:hover) { text-decoration: underline; }
+  :global(.bz-typing) { color: var(--color-muted); font-style: italic; }
+  :global(.bz-suggest) {
+    border: 1px solid var(--color-line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    color: var(--color-navy);
+  }
+  :global(.bz-suggest:hover) { border-color: var(--color-cobalt); color: var(--color-cobalt); }
+</style>
+
+<script>
+  type Turn = { role: 'user' | 'model'; text: string };
+  type Source = { title: string; url: string };
+  type Stored = { turns: Turn[]; sources: (Source[] | null)[] };
+  const KEY = 'bizlab:chat:v1';
+
+  const root = document.getElementById('bz-chat')!;
+  const panel = document.getElementById('bz-chat-panel')!;
+  const toggle = document.getElementById('bz-chat-toggle')!;
+  const closeBtn = document.getElementById('bz-chat-close')!;
+  const clearBtn = document.getElementById('bz-chat-clear')!;
+  const log = document.getElementById('bz-chat-log')!;
+  const suggest = document.getElementById('bz-chat-suggest');
+  const form = document.getElementById('bz-chat-form') as HTMLFormElement;
+  const input = document.getElementById('bz-chat-input') as HTMLTextAreaElement;
+  const send = document.getElementById('bz-chat-send') as HTMLButtonElement;
+
+  let state: Stored = { turns: [], sources: [] };
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    if (raw) state = JSON.parse(raw) as Stored;
+  } catch {
+    /* storage unavailable */
+  }
+  const save = () => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+
+  // Minimal, safe Markdown: paragraphs, "- " / "* " / "1. " lists, **bold**, *italic*. All text is escaped first.
+  function renderMarkdown(md: string): string {
+    const out: string[] = [];
+    let list: string[] = [];
+    const flush = () => {
+      if (list.length) out.push(`<ul>${list.map((li) => `<li>${inline(li)}</li>`).join('')}</ul>`);
+      list = [];
+    };
+    for (const raw of md.replace(/\r/g, '').split('\n')) {
+      const line = raw.trim();
+      const m = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (m) {
+        list.push(m[1]);
+        continue;
+      }
+      flush();
+      if (line) out.push(`<p>${inline(line.replace(/^#+\s*/, ''))}</p>`);
+    }
+    flush();
+    return out.join('');
+  }
+
+  function addMessage(role: Turn['role'], text: string, sources?: Source[] | null) {
+    const el = document.createElement('div');
+    el.className = `bz-msg ${role === 'user' ? 'bz-user' : 'bz-bot'}`;
+    if (role === 'user') el.textContent = text;
+    else el.innerHTML = renderMarkdown(text);
+    if (sources && sources.length) {
+      const box = document.createElement('div');
+      box.className = 'bz-sources';
+      const label = document.createElement('p');
+      label.textContent = 'On BizLab:';
+      label.style.color = 'var(--color-muted)';
+      box.append(label);
+      for (const s of sources) {
+        if (!s.url.startsWith('/')) continue; // only same-site links
+        const a = document.createElement('a');
+        a.href = s.url;
+        a.textContent = `→ ${s.title}`;
+        box.append(a);
+      }
+      el.append(box);
+    }
+    log.append(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  }
+
+  function restore() {
+    if (state.turns.length) suggest?.remove();
+    state.turns.forEach((t, i) => addMessage(t.role, t.text, state.sources[i]));
+  }
+  restore();
+
+  function setOpen(open: boolean) {
+    root.dataset.state = open ? 'open' : 'closed';
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close study assistant' : 'Open study assistant');
+    if (open) {
+      log.scrollTop = log.scrollHeight;
+      input.focus();
+    }
+  }
+  toggle.addEventListener('click', () => setOpen(root.dataset.state !== 'open'));
+  closeBtn.addEventListener('click', () => {
+    setOpen(false);
+    toggle.focus();
+  });
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  clearBtn.addEventListener('click', () => {
+    state = { turns: [], sources: [] };
+    save();
+    log.querySelectorAll('.bz-msg').forEach((m, i) => i > 0 && m.remove());
+  });
+
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  suggest?.querySelectorAll('button').forEach((b) =>
+    b.addEventListener('click', () => {
+      input.value = b.textContent ?? '';
+      form.requestSubmit();
+    }),
+  );
+
+  let busy = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const question = input.value.trim();
+    if (!question || busy) return;
+    busy = true;
+    send.disabled = true;
+    suggest?.remove();
+    input.value = '';
+    input.style.height = 'auto';
+
+    const history = state.turns.slice(-6);
+    addMessage('user', question);
+    state.turns.push({ role: 'user', text: question });
+    state.sources.push(null);
+    const typing = addMessage('model', '');
+    typing.classList.add('bz-typing');
+    typing.textContent = 'Thinking…';
+
+    let answer = '';
+    let sources: Source[] | null = null;
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question, history, page: location.pathname }),
+      });
+      const ct = res.headers.get('content-type') ?? '';
+      if (!ct.includes('application/json')) throw new Error('unavailable');
+      const data = (await res.json()) as { answer?: string; error?: string; sources?: Source[] };
+      answer = data.answer ?? data.error ?? 'Something went wrong. Please try again.';
+      sources = data.sources ?? null;
+    } catch {
+      answer = 'The study assistant is not reachable from this preview. It runs on the live site (or locally with `npx wrangler dev`).';
+    }
+    typing.remove();
+    addMessage('model', answer, sources);
+    state.turns.push({ role: 'model', text: answer });
+    state.sources.push(sources);
+    if (state.turns.length > 30) {
+      state.turns = state.turns.slice(-30);
+      state.sources = state.sources.slice(-30);
+    }
+    save();
+    busy = false;
+    send.disabled = false;
+    input.focus();
+  });
+</script>

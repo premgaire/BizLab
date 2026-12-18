@@ -1,49 +1,127 @@
 ---
 import { SITE } from '../lib/site';
+import { COURSES } from '../lib/courses';
+import LogoMark from './LogoMark.astro';
 const path = Astro.url.pathname;
 const active = (href: string) => path === href || path.startsWith(href);
 ---
-<header class="site-header sticky top-0 z-40 border-b border-white/10 bg-navy text-white">
+<header class="site-header sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
   <div class="container-x flex h-16 items-center justify-between gap-6">
-    <a href="/" class="flex items-center gap-2.5 text-white no-underline hover:text-white" aria-label="BizLab home">
-      <span class="grid h-8 w-8 place-items-center rounded-md bg-cobalt text-sm font-extrabold">B</span>
-      <span class="text-lg font-extrabold tracking-tight">BizLab</span>
+    <a href="/" class="flex items-center gap-2.5 text-navy no-underline hover:text-navy" aria-label="BizLab home">
+      <LogoMark class="h-8 w-8" />
+      <span class="leading-none">
+        <span class="block text-lg font-bold tracking-tight">BizLab</span>
+        <span class="hidden text-[11px] font-medium text-muted lg:block">{SITE.tagline}</span>
+      </span>
     </a>
     <nav aria-label="Main" class="hidden md:block">
-      <ul class="flex items-center gap-1">
-        {SITE.nav.map((n) => (
-          <li>
-            <a
-              href={n.href}
-              class:list={[
-                'rounded-md px-3 py-2 text-sm font-medium no-underline transition',
-                active(n.href) ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white',
-              ]}
-              aria-current={active(n.href) ? 'page' : undefined}
-            >{n.label}</a>
-          </li>
-        ))}
+      <ul class="flex items-center gap-0.5">
+        {SITE.nav.map((n) =>
+          n.label === 'Courses' ? (
+            <li class="nav-dd relative">
+              <button
+                type="button"
+                class:list={['nav-link flex items-center gap-1', active(n.href) && 'is-active']}
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-controls="courses-menu"
+              >
+                Courses
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <div id="courses-menu" class="nav-menu absolute left-1/2 top-full w-[22rem] -translate-x-1/2 pt-2">
+                <ul class="rounded-lg border border-line bg-white p-2 shadow-lg shadow-slate-900/5">
+                  {COURSES.map((c) => (
+                    <li>
+                      <a href={c.href} class:list={['flex items-baseline justify-between gap-3 rounded-md px-3 py-2 no-underline hover:bg-canvas', c.flagship && 'bg-indigo-soft']}>
+                        <span class="text-sm font-semibold text-navy">{c.title}</span>
+                        <span class="shrink-0 text-xs text-muted">{c.code}</span>
+                      </a>
+                    </li>
+                  ))}
+                  <li class="mt-1 border-t border-line pt-1">
+                    <a href="/academics/" class="block rounded-md px-3 py-2 text-sm font-semibold text-cobalt no-underline hover:bg-canvas">All courses &amp; downloads →</a>
+                  </li>
+                </ul>
+              </div>
+            </li>
+          ) : (
+            <li>
+              <a href={n.href} class:list={['nav-link', active(n.href) && 'is-active']} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
+            </li>
+          ),
+        )}
       </ul>
     </nav>
     <div class="flex items-center gap-2">
-      <a href="/contact/" class="hidden rounded-md bg-cobalt px-3.5 py-2 text-sm font-semibold text-white no-underline hover:bg-cobalt-dark hover:text-white sm:inline-flex">Contact</a>
-      <button id="nav-toggle" class="rounded-md p-2 text-slate-200 md:hidden" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu">
+      <a href="/contact/" class="hidden rounded-md bg-indigo px-3.5 py-2 text-sm font-semibold text-white no-underline hover:bg-navy hover:text-white sm:inline-flex">Contact</a>
+      <button id="nav-toggle" class="rounded-md p-2 text-navy md:hidden" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
     </div>
   </div>
-  <nav id="mobile-nav" aria-label="Mobile" class="hidden border-t border-white/10 md:hidden">
+  <nav id="mobile-nav" aria-label="Mobile" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-white md:hidden">
     <ul class="container-x flex flex-col py-3">
-      {SITE.nav.map((n) => <li><a href={n.href} class="block py-2 text-slate-200 no-underline hover:text-white">{n.label}</a></li>)}
-      <li><a href="/contact/" class="block py-2 text-slate-200 no-underline hover:text-white">Contact</a></li>
+      {SITE.nav.map((n) =>
+        n.label === 'Courses' ? (
+          <li class="py-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Courses</p>
+            <ul class="mt-1 border-l-2 border-line pl-3">
+              {COURSES.map((c) => <li><a href={c.href} class="block py-1.5 text-navy no-underline">{c.title} <span class="text-xs text-muted">{c.code}</span></a></li>)}
+              <li><a href="/academics/" class="block py-1.5 font-semibold text-cobalt no-underline">All courses →</a></li>
+            </ul>
+          </li>
+        ) : (
+          <li><a href={n.href} class="block py-2 text-navy no-underline">{n.label}</a></li>
+        ),
+      )}
+      <li><a href="/contact/" class="block py-2 text-navy no-underline">Contact</a></li>
     </ul>
   </nav>
 </header>
+
+<style>
+  .nav-link {
+    display: block;
+    border-radius: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .nav-dd > .nav-link { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+  .nav-link:hover { background: var(--color-canvas); color: var(--color-navy); }
+  .nav-link.is-active { color: var(--color-cobalt); background: var(--color-indigo-soft); }
+  .nav-menu { display: none; }
+  .nav-dd[data-open] .nav-menu { display: block; }
+  @media (hover: hover) {
+    .nav-dd:hover .nav-menu { display: block; }
+  }
+</style>
+
 <script>
   const btn = document.getElementById('nav-toggle');
   const nav = document.getElementById('mobile-nav');
   btn?.addEventListener('click', () => {
     const open = nav?.classList.toggle('hidden') === false;
     btn.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelectorAll<HTMLElement>('.nav-dd').forEach((dd) => {
+    const b = dd.querySelector('button');
+    b?.addEventListener('click', () => {
+      const open = !dd.hasAttribute('data-open');
+      dd.toggleAttribute('data-open', open);
+      b.setAttribute('aria-expanded', String(open));
+    });
+    dd.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { dd.removeAttribute('data-open'); b?.setAttribute('aria-expanded', 'false'); b?.focus(); }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll<HTMLElement>('.nav-dd[data-open]').forEach((dd) => {
+      if (!dd.contains(e.target as Node)) { dd.removeAttribute('data-open'); dd.querySelector('button')?.setAttribute('aria-expanded', 'false'); }
+    });
   });
 </script>

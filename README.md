@@ -3,7 +3,7 @@
 **Entrepreneurship, Innovation, Strategy & Business Environment**: https://biz.premgaire.com.np
 Founder & Editor: Prem Nath Gaire.
 
-Astro + TypeScript + Tailwind CSS static site, deployed on Cloudflare Pages.
+Astro + TypeScript + Tailwind CSS static site, deployed on Cloudflare Workers (static assets + one API route).
 
 ## Commands
 
@@ -28,8 +28,23 @@ Astro + TypeScript + Tailwind CSS static site, deployed on Cloudflare Pages.
 - `_raw_data/` is local only and git-ignored. Never commit it.
 - `/impact/` reads the anonymised aggregates in `_analytics/` at build time.
 
-## Cloudflare Pages
+## Course downloads
+
+Student files go in `public/downloads/<course-slug>/` and appear on the course page at the next build:
+
+| File name | Shows as |
+|---|---|
+| `unit-01-notes.pdf` (or `.md`) | Unit 1 → Notes |
+| `unit-01-slides.pptx` (or `.pdf`) | Unit 1 → Slides |
+| `unit-01-past-papers.pdf` | Unit 1 → Past papers |
+| `unit-01-examples.pdf` | Unit 1 → Example work |
+| anything else, e.g. `syllabus.pdf` | Course files (sidebar) |
+
+Course slugs: `mba-mgt-548`, `bba-mgt-115`, `business-environment-nepal`, `strategic-management`, `business-and-society`, `society-and-politics`, `operations-management`. The shortlist of existing files to review before upload is in `_analytics/downloads_candidates.md`. Never upload marked scripts, lecturer answer keys, student work or colleagues' slides without permission.
+
+## Cloudflare (Workers with static assets)
 
 - Build command: `npm run build`
-- Output directory: `dist`
-- `functions/` is a placeholder for a future AI study chatbot (see its README).
+- Deploy command: `npx wrangler deploy` (uses `wrangler.jsonc`: `worker/index.ts` + `dist/` assets)
+- AI Study Assistant: add the `GEMINI_API_KEY` secret. See `CHATBOT_SETUP.md`.
+- Icons: edit `public/favicon.svg`, then `node scripts/make-icons.mjs` regenerates the PNG icons.

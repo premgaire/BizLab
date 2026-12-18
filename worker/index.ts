@@ -1,0 +1,264 @@
+/**
+ * BizLab Worker: serves the static site from ./dist and one API route,
+ * POST /api/chat, for the AI Study Assistant (src/components/ChatWidget.astro).
+ *
+ * Static files are served by Cloudflare before this script runs, so the Worker
+ * only sees /api/chat and requests that match no file.
+ *
+ * Environment (Cloudflare dashboard → Workers & Pages → bizlab → Settings → Variables and Secrets):
+ *   GEMINI_API_KEY  secret, required for AI answers. Without it the route still
+ *                   answers, with links to the most relevant BizLab pages.
+ *   GEMINI_MODEL    optional text variable. Default: gemini-flash-latest.
+ * See CHATBOT_SETUP.md.
+ */
+
+interface AssetsBinding {
+  fetch(input: Request | string | URL, init?: RequestInit): Promise<Response>;
+}
+interface Env {
+  ASSETS: AssetsBinding;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+}
+interface ChatDoc {
+  id: string;
+  kind: 'case' | 'course' | 'unit';
+  title: string;
+  url: string;
+  text: string;
+}
+interface IndexedDoc extends ChatDoc {
+  titleTerms: Set<string>;
+  termCounts: Map<string, number>;
+  bigrams: Set<string>;
+}
+interface Turn {
+  role: 'user' | 'model';
+  text: string;
+}
+
+const DEFAULT_MODEL = 'gemini-flash-latest';
+const MAX_QUESTION = 600;
+const MAX_BODY = 8_000;
+const MAX_HISTORY = 6;
+const RATE_LIMIT = 12; // requests per IP per minute, per Worker instance (best effort)
+
+const SYSTEM_PROMPT = `You are the BizLab AI Study Assistant on biz.premgaire.com.np, a business education portal from Nepal edited by Prem Nath Gaire (Boston International College, Pokhara University).
+You help students with: MBA and BBA Entrepreneurship & Innovation, Business Environment of Nepal, Strategic Management, Business & Society, Society & Politics, and Operations Management, plus the BizLab mini-cases.
+
+Rules:
+- Be concise: about 60 to 180 words unless the student asks for more. Use short paragraphs or bullet points.
+- Base your answer on the BizLab context supplied with the question. When you use it, name the case or unit so the student can open it. If the context does not cover the question, answer from general management knowledge and say so in one short phrase.
+- For exam-style questions, give a clear structure and the key points the student should develop in their own words.
+- Prefer Nepali examples where the context has them.
+- Never invent statistics, dates, laws, quotes or case facts. If unsure, say so.
+- Politely decline requests unrelated to business studies. Never ask for personal information.
+- Format with simple Markdown only: **bold** and "- " bullet lists. No headings, tables or links.`;
+
+const STOP = new Set(
+  'the a an and or of to in on for with by is are was were be been it its this that these those what which who whom how why when where do does did can could should would will shall may might i me my we our you your they their he she his her them as at from into about than then there here not no yes if so but also any all some more most very just get give explain tell describe define meaning difference between example examples please bizlab'.split(' '),
+);
+
+function stem(w: string) {
+  return w.replace(/(ations?|ings?|ments?|ness|ities|ity|ies|ied|ed|es|s)$/, '') || w;
+}
+function terms(text: string): string[] {
+  return (text.toLowerCase().normalize('NFKD').match(/[a-z0-9]+/g) ?? [])
+    .filter((w) => w.length > 2 && !STOP.has(w))
+    .map(stem);
+}
+
+function bigramsOf(seq: string[]): Set<string> {
+  const out = new Set<string>();
+  for (let i = 1; i < seq.length; i++) out.add(`${seq[i - 1]} ${seq[i]}`);
+  return out;
+}
+
+let INDEX: IndexedDoc[] | null = null;
+
+async function loadIndex(env: Env, origin: string): Promise<IndexedDoc[]> {
+  if (INDEX) return INDEX;
+  const res = await env.ASSETS.fetch(new URL('/chat-context.json', origin));
+  if (!res.ok) return [];
+  const data = (await res.json()) as { docs: ChatDoc[] };
+  INDEX = data.docs.map((d) => {
+    const termCounts = new Map<string, number>();
+    const seq = terms(`${d.title} ${d.text}`);
+    for (const t of seq) termCounts.set(t, (termCounts.get(t) ?? 0) + 1);
+    return { ...d, titleTerms: new Set(terms(d.title)), termCounts, bigrams: bigramsOf(seq) };
+  });
+  return INDEX;
+}
+
+function retrieve(index: IndexedDoc[], query: string, page: string, k = 6): IndexedDoc[] {
+  const seq = terms(query);
+  const q = [...new Set(seq)];
+  if (q.length === 0) return [];
+  const qBigrams = [...bigramsOf(seq)];
+  const df = new Map<string, number>();
+  for (const t of q) df.set(t, index.filter((d) => d.termCounts.has(t)).length);
+  const n = index.length || 1;
+  return index
+    .map((d) => {
+      let score = 0;
+      for (const t of q) {
+        const tf = d.termCounts.get(t) ?? 0;
+        if (!tf) continue;
+        const idf = Math.log(1 + n / (1 + (df.get(t) ?? 0)));
+        score += idf * (1 + Math.log(tf)) + (d.titleTerms.has(t) ? 2 * idf : 0);
+      }
+      // Phrases matter: "build measure learn" should beat three separate hits.
+      for (const b of qBigrams) if (d.bigrams.has(b)) score += 4;
+      if (score > 0 && page && page !== '/' && d.url.split('#')[0] === page) score *= 1.5;
+      return { d, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k)
+    .map((x) => x.d);
+}
+
+const hits = new Map<string, number[]>();
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5_000) hits.clear();
+  return recent.length > RATE_LIMIT;
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    },
+  });
+}
+
+function sourcesOf(docs: ChatDoc[], max = 3) {
+  return docs.slice(0, max).map((d) => ({ title: d.title, url: d.url }));
+}
+
+function cleanHistory(raw: unknown): Turn[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (t): t is Turn =>
+        !!t && typeof t === 'object' && (t.role === 'user' || t.role === 'model') && typeof t.text === 'string',
+    )
+    .slice(-MAX_HISTORY)
+    .map((t) => ({ role: t.role, text: t.text.slice(0, 1_500) }))
+    .filter((t, i, arr) => !(i === 0 && t.role === 'model') && !(i > 0 && arr[i - 1].role === t.role));
+}
+
+async function askGemini(env: Env, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
+  const model = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
+  const context = docs.length
+    ? docs.map((d, i) => `[${i + 1}] ${d.title} (${d.url})\n${d.text}`).join('\n\n')
+    : 'No matching BizLab page was found for this question.';
+  const contents = [
+    ...history.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
+    { role: 'user', parts: [{ text: `BizLab context:\n${context}\n\nStudent question: ${question}` }] },
+  ];
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY ?? '' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
+      }),
+    },
+  );
+  if (!res.ok) {
+    // Log status only: never the question or the key.
+    console.error(`Gemini error ${res.status}`);
+    throw new Error(`gemini_${res.status}`);
+  }
+  const data = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  };
+  const text = (data.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? '')
+    .join('')
+    .trim();
+  return text || "I couldn't produce an answer to that. Try rephrasing it as a business studies question.";
+}
+
+async function handleChat(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.method === 'GET') {
+    return json({ ok: true, ai: Boolean(env.GEMINI_API_KEY), model: env.GEMINI_API_KEY ? env.GEMINI_MODEL || DEFAULT_MODEL : null });
+  }
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+
+  const origin = request.headers.get('origin');
+  if (origin) {
+    let sameHost = false;
+    try {
+      sameHost = new URL(origin).host === url.host;
+    } catch {
+      sameHost = false;
+    }
+    if (!sameHost) return json({ error: 'Forbidden' }, 403);
+  }
+
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  if (rateLimited(ip)) return json({ error: 'Too many questions in a minute. Please wait a moment and try again.' }, 429);
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ error: 'Request too large.' }, 413);
+  let body: { question?: unknown; history?: unknown; page?: unknown };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: 'Invalid request.' }, 400);
+  }
+  const question = typeof body.question === 'string' ? body.question.trim() : '';
+  if (!question) return json({ error: 'Please type a question.' }, 400);
+  if (question.length > MAX_QUESTION) return json({ error: `Please keep questions under ${MAX_QUESTION} characters.` }, 400);
+  const page = typeof body.page === 'string' ? body.page.slice(0, 200) : '';
+
+  const index = await loadIndex(env, url.origin);
+  const docs = retrieve(index, question, page);
+
+  if (!env.GEMINI_API_KEY) {
+    return json({
+      mode: 'offline',
+      answer: docs.length
+        ? 'The AI assistant is not switched on yet, but these BizLab pages match your question:'
+        : 'The AI assistant is not switched on yet. Try the course pages or the case library.',
+      sources: docs.length ? sourcesOf(docs, 4) : [{ title: 'All courses', url: '/academics/' }, { title: 'Case library', url: '/cases/' }],
+    });
+  }
+
+  try {
+    const answer = await askGemini(env, question, cleanHistory(body.history), docs);
+    return json({ mode: 'ai', answer, sources: sourcesOf(docs) });
+  } catch {
+    return json(
+      {
+        mode: 'offline',
+        error: 'The assistant is busy right now.',
+        answer: 'The assistant could not answer just now. These BizLab pages may help:',
+        sources: docs.length ? sourcesOf(docs, 4) : [{ title: 'All courses', url: '/academics/' }],
+      },
+      200,
+    );
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/chat' || url.pathname === '/api/chat/') return handleChat(request, env);
+    return env.ASSETS.fetch(request);
+  },
+};

@@ -1,25 +1,32 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
-@import '@fontsource-variable/plus-jakarta-sans';
-@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/lora';
 
 @theme {
-  --color-navy: #0f172a;
+  /* Dark accents: soft slate for text/footer, deep indigo-blue for bands and CTAs */
+  --color-navy: #1e293b;
+  --color-indigo: #1e3a5f;
+  --color-indigo-soft: #eef2f8;
   --color-cobalt: #1d4ed8;
   --color-cobalt-dark: #1e40af;
-  --color-canvas: #f8fafc;
+  --color-gold: #f59e0b;
+  --color-canvas: #fafaf9;
   --color-line: #e2e8f0;
-  --color-ink: #1e293b;
+  --color-ink: #334155;
   --color-muted: #64748b;
   --color-emerald: #059669;
   --color-amber: #d97706;
 
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Lora Variable', ui-serif, Georgia, serif;
 }
 
 @layer base {
-  html { @apply bg-canvas text-ink font-sans antialiased; scroll-behavior: smooth; }
+  html { @apply bg-canvas text-ink font-sans antialiased; scroll-behavior: smooth; font-size: 16.5px; }
+  body { line-height: 1.6; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
   a { @apply text-cobalt; }
   a:hover { @apply text-cobalt-dark; }
   :focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
@@ -51,7 +58,7 @@
 }
 
 @utility btn-dark {
-  @apply btn bg-navy text-white hover:bg-slate-800 hover:text-white;
+  @apply btn bg-indigo text-white hover:bg-navy hover:text-white;
 }
 
 @utility btn-ghost {
@@ -81,6 +88,7 @@
 @utility reading {
   @apply prose prose-slate font-serif;
   max-width: 68ch;
+  font-size: 17px;
   line-height: 1.7;
   --tw-prose-body: var(--color-ink);
   --tw-prose-headings: var(--color-navy);

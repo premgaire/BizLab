@@ -1,6 +1,8 @@
 export const SITE = {
   name: 'BizLab',
-  tagline: 'Entrepreneurship, Innovation, Strategy & Business Environment',
+  tagline: 'Entrepreneurship, Innovation & Strategy',
+  /** The tagline split for two balanced lines in the hero. */
+  taglineLines: ['Entrepreneurship,', 'Innovation & Strategy'],
   url: 'https://biz.premgaire.com.np',
   description:
     'BizLab is a business education portal from Nepal: mini-cases, frameworks, calculators and teaching insights on entrepreneurship, innovation, strategy and the business environment.',
@@ -25,7 +27,7 @@ export const SITE = {
   },
   nav: [
     { href: '/cases/', label: 'Cases' },
-    { href: '/academics/', label: 'Academics' },
+    { href: '/academics/', label: 'Courses' },
     { href: '/toolkit/', label: 'Toolkit' },
     { href: '/insights/', label: 'Insights' },
     { href: '/impact/', label: 'Impact' },

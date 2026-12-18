@@ -63,10 +63,25 @@ const academics = defineCollection({
     description: z.string(),
     order: z.number().default(0),
     credit: z.string().optional(),
+    hours: z.number().optional(),
+    /** Where the outline comes from, shown under the outline. */
+    syllabusSource: z.string().optional(),
+    objectives: z.array(z.string()).default([]),
     units: z
-      .array(z.object({ title: z.string(), hours: z.number().optional(), topics: z.array(z.string()).default([]) }))
+      .array(
+        z.object({
+          title: z.string(),
+          hours: z.number().optional(),
+          note: z.string().optional(),
+          objectives: z.array(z.string()).default([]),
+          topics: z.array(z.string()).default([]),
+          /** Published mini-case slugs to show inside this unit. */
+          cases: z.array(z.string()).default([]),
+        }),
+      )
       .default([]),
     assessment: z.array(z.object({ component: z.string(), weight: z.string() })).default([]),
+    readings: z.array(z.string()).default([]),
     relatedCases: z.array(z.string()).default([]),
     status: z.enum(['skeleton', 'complete']).default('skeleton'),
   }),

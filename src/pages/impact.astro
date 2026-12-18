@@ -48,7 +48,7 @@ const pedagogy = pedagogyHighlights();
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
       {kpis.map((k) => (
         <div class="card p-5">
-          <p class="text-3xl font-extrabold text-emerald">{k.value}</p>
+          <p class="text-3xl font-bold text-emerald">{k.value}</p>
           <p class="mt-1 text-sm text-muted">{k.label}</p>
         </div>
       ))}
@@ -100,7 +100,7 @@ const pedagogy = pedagogyHighlights();
       <BarChart title="Archived learner records by programme" data={byProgram} color="navy" caption={`${impact.totals.learnerRecordsEstimated} records (an estimated ${impact.totals.estimatedUniqueLearnersRange[0]}–${impact.totals.estimatedUniqueLearnersRange[1]} unique learners), including ${impact.totals.uniqueMbaEntrepreneurshipStudents} unique MBA entrepreneurship students.`} />
       <div class="card p-5">
         <h3 class="text-base font-bold text-navy">MBA venture course outcomes</h3>
-        <p class="mt-3 text-4xl font-extrabold text-emerald">{Math.min(...avgs).toFixed(0)}–{Math.max(...avgs).toFixed(0)}%</p>
+        <p class="mt-3 text-4xl font-bold text-emerald">{Math.min(...avgs).toFixed(0)}–{Math.max(...avgs).toFixed(0)}%</p>
         <p class="meta">Cohort average range across BDP and Practicum cohorts (internal assessment). Every fully assessed student passed.</p>
         <div class="callout-amber mt-5 text-sm">
           <p class="font-semibold text-navy">About these numbers</p>

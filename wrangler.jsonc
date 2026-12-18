@@ -1,7 +1,13 @@
 {
   "name": "bizlab",
   "compatibility_date": "2026-12-18",
+  // Worker script: handles /api/chat (AI Study Assistant) and hands everything else to the static assets.
+  "main": "./worker/index.ts",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  // Keep variables set in the Cloudflare dashboard (e.g. GEMINI_MODEL) on every deploy.
+  // GEMINI_API_KEY is a secret and is never stored in this file. See CHATBOT_SETUP.md.
+  "keep_vars": true
 }

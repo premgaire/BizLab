@@ -13,7 +13,7 @@ const embed = youtubeEmbed(d.videoUrl);
 <Base title={d.title} description={d.description} type="article" noindex={d.draft}>
   <article class="container-x py-12">
     <nav class="meta"><a href="/insights/" class="no-underline">Insights</a> / {d.kind === 'video' ? 'Videos' : 'Articles'}</nav>
-    <h1 class="mt-3 max-w-4xl text-3xl font-extrabold leading-tight md:text-5xl">{d.title}</h1>
+    <h1 class="mt-3 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">{d.title}</h1>
     <p class="mt-4 max-w-3xl font-serif text-lg text-muted md:text-xl">{d.description}</p>
     <p class="meta mt-5">By <a href="/about/" class="font-semibold no-underline">{d.author}</a>{d.author === SITE.founder.name && `, ${SITE.founder.role}`} · {fmtDate(d.date)}{d.readTime && ` · ${d.readTime} read`}{d.duration && ` · ${d.duration}`}</p>
     {d.kind === 'video' && d.videoUrl && (

@@ -3,33 +3,147 @@ import { render, type CollectionEntry } from 'astro:content';
 import CaseCard from './CaseCard.astro';
 import AdSlot from './AdSlot.astro';
 import { getCases } from '../lib/cases';
+import { courseById } from '../lib/courses';
+import { getDownloads, RESOURCE_KINDS } from '../lib/downloads';
 interface Props { entry: CollectionEntry<'academics'> }
 const { entry } = Astro.props;
 const d = entry.data;
 const { Content } = await render(entry);
-const cases = (await getCases()).filter((c) => d.relatedCases.includes(c.id));
+const course = courseById(entry.id);
+const published = await getCases();
+const bySlug = new Map(published.map((c) => [c.id, c]));
+const dl = getDownloads(course?.slug ?? entry.id.replace(/^courses\//, ''));
+const units = d.units.map((u, i) => ({
+  ...u,
+  n: i + 1,
+  anchor: `unit-${i + 1}`,
+  caseEntries: u.cases.map((s) => bySlug.get(s)).filter((c) => c !== undefined),
+  files: dl.units.get(i + 1) ?? {},
+}));
+const allSlugs = [...new Set([...units.flatMap((u) => u.cases), ...d.relatedCases])];
+const courseCases = allSlugs.map((s) => bySlug.get(s)).filter((c) => c !== undefined);
+const totalHours = d.hours ?? units.reduce((a, u) => a + (u.hours ?? 0), 0);
+const anyFiles = dl.course.length > 0 || dl.units.size > 0;
 ---
-<section class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-  <div>
-    <div class="reading"><Content /></div>
-    <h2 class="mt-10 text-2xl font-bold">Course outline</h2>
-    {d.status === 'skeleton' && <p class="meta mt-1">Draft outline. The full Pokhara University syllabus mapping will be added.</p>}
-    <ol class="mt-5 space-y-3">
-      {d.units.map((u) => (
-        <li class="card p-4">
-          <p class="font-semibold text-navy">{u.title}{u.hours && <span class="meta font-normal"> · {u.hours} hrs</span>}</p>
-          {u.topics.length > 0 && <ul class="mt-2 flex flex-wrap gap-2">{u.topics.map((t) => <li class="chip">{t}</li>)}</ul>}
+<section class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+  <div class="min-w-0">
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="card px-4 py-3"><dt class="meta">Course code</dt><dd class="font-semibold text-navy">{d.code}</dd></div>
+      {d.credit && <div class="card px-4 py-3"><dt class="meta">Credit</dt><dd class="font-semibold text-navy">{d.credit}</dd></div>}
+      {totalHours > 0 && <div class="card px-4 py-3"><dt class="meta">Teaching hours</dt><dd class="font-semibold text-navy">{totalHours}</dd></div>}
+      <div class="card px-4 py-3"><dt class="meta">Units</dt><dd class="font-semibold text-navy">{units.length}</dd></div>
+    </dl>
+
+    <div class="reading mt-8"><Content /></div>
+
+    {d.objectives.length > 0 && (
+      <div class="mt-8 rounded-lg border border-line bg-indigo-soft p-6">
+        <h2 class="text-lg font-bold text-indigo">Course objectives</h2>
+        <ul class="mt-3 space-y-2 text-[15.5px]">
+          {d.objectives.map((o) => <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />{o}</li>)}
+        </ul>
+      </div>
+    )}
+
+    <h2 class="mt-12 text-2xl font-bold">Syllabus outline</h2>
+    {d.syllabusSource && <p class="meta mt-1">{d.syllabusSource}</p>}
+
+    <ol class="mt-6 space-y-5">
+      {units.map((u) => (
+        <li id={u.anchor} class="card scroll-mt-24 overflow-hidden">
+          <div class="flex items-start gap-4 border-b border-line bg-white px-5 py-4">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-indigo text-sm font-bold text-white">{u.n}</span>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-lg font-bold leading-snug text-navy">{u.title}</h3>
+              <p class="meta mt-0.5">
+                {u.hours ? `${u.hours} teaching hours` : 'Hours to be confirmed'}
+                {u.note && <span> · {u.note}</span>}
+              </p>
+            </div>
+          </div>
+          <div class="grid gap-6 px-5 py-5 md:grid-cols-2">
+            <div>
+              <p class="label">Learning objectives</p>
+              {u.objectives.length > 0 ? (
+                <ul class="mt-2 space-y-1.5 text-[15px]">
+                  {u.objectives.map((o) => <li class="flex gap-2"><span class="text-emerald" aria-hidden="true">✓</span><span>{o}</span></li>)}
+                </ul>
+              ) : (
+                <p class="mt-2 text-sm italic text-muted">To be added.</p>
+              )}
+            </div>
+            <div>
+              <p class="label">Key topics</p>
+              {u.topics.length > 0 ? (
+                <ul class="mt-2 space-y-1 text-[15px]">
+                  {u.topics.map((t) => <li class="flex gap-2"><span class="text-cobalt" aria-hidden="true">›</span><span>{t}</span></li>)}
+                </ul>
+              ) : (
+                <p class="mt-2 text-sm italic text-muted">To be added.</p>
+              )}
+            </div>
+          </div>
+          <div class="border-t border-line bg-canvas px-5 py-4">
+            <p class="label">Study resources</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {RESOURCE_KINDS.map((k) => {
+                const files = u.files[k.key] ?? [];
+                return files.length > 0 ? (
+                  files.map((f) => (
+                    <a href={f.href} download class="res-btn res-on" title={`${f.name} · ${f.size}`}>
+                      <span>{k.label}</span><span class="res-ext">{f.ext}</span>
+                    </a>
+                  ))
+                ) : (
+                  <span class="res-btn res-off" aria-disabled="true" title="Not uploaded yet">{k.label}<span class="res-ext">Soon</span></span>
+                );
+              })}
+            </div>
+            {u.caseEntries.length > 0 && (
+              <div class="mt-4">
+                <p class="label">Cases for this unit</p>
+                <ul class="mt-2 flex flex-wrap gap-2">
+                  {u.caseEntries.map((c) => (
+                    <li><a href={`/cases/${c.id}/`} class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-navy no-underline hover:border-cobalt hover:text-cobalt">{c.data.company}<span aria-hidden="true">→</span></a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </li>
       ))}
     </ol>
   </div>
+
   <aside class="space-y-5">
+    <nav aria-label="Units" class="card p-5 text-sm">
+      <p class="label">Contents</p>
+      <ol class="mt-2 space-y-1.5">
+        {units.map((u) => <li><a href={`#${u.anchor}`} class="flex gap-2 text-ink no-underline hover:text-cobalt"><span class="w-5 shrink-0 font-semibold text-muted">{u.n}</span><span>{u.title.replace(/^(Unit|Chapter)\s+[\dIVX]+:\s*/i, '').replace(/^Supplement:\s*/i, 'Supplement: ')}</span></a></li>)}
+      </ol>
+    </nav>
     {d.assessment.length > 0 && (
       <div class="card p-5 text-sm">
         <p class="label">Assessment</p>
         <table class="mt-2 w-full">
-          <tbody>{d.assessment.map((a) => <tr class="border-b border-line"><td class="py-2 pr-2">{a.component}</td><td class="py-2 text-right font-semibold text-navy">{a.weight}</td></tr>)}</tbody>
+          <tbody>{d.assessment.map((a) => <tr class="border-b border-line last:border-0"><td class="py-1.5 pr-2">{a.component}</td><td class="py-1.5 text-right font-semibold text-navy">{a.weight}</td></tr>)}</tbody>
         </table>
+      </div>
+    )}
+    <div class="card p-5 text-sm">
+      <p class="label">Course files</p>
+      {dl.course.length > 0 ? (
+        <ul class="mt-2 space-y-2">
+          {dl.course.map((f) => <li><a href={f.href} download class="font-medium no-underline">{f.label}</a> <span class="meta">{f.ext} · {f.size}</span></li>)}
+        </ul>
+      ) : (
+        <p class="mt-2 text-muted">{anyFiles ? 'Unit files are listed in each unit.' : 'Notes, slides and past papers are being prepared for upload.'}</p>
+      )}
+    </div>
+    {d.readings.length > 0 && (
+      <div class="card p-5 text-sm">
+        <p class="label">Core readings</p>
+        <ul class="mt-2 space-y-2 font-serif text-[14.5px] leading-snug text-ink">{d.readings.map((r) => <li>{r}</li>)}</ul>
       </div>
     )}
     <a href="/toolkit/" class="card block p-5 text-sm no-underline hover:border-cobalt">
@@ -38,10 +152,36 @@ const cases = (await getCases()).filter((c) => d.relatedCases.includes(c.id));
     </a>
   </aside>
 </section>
-{cases.length > 0 && (
+{courseCases.length > 0 && (
   <section class="container-x pb-4">
-    <h2 class="text-2xl font-bold">Cases for this course</h2>
-    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{cases.map((c) => <CaseCard c={c} />)}</div>
+    <h2 class="text-2xl font-bold">All cases for this course</h2>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{courseCases.map((c) => <CaseCard c={c} />)}</div>
   </section>
 )}
 <div class="container-x"><AdSlot position="between-sections" /></div>
+
+<style>
+  .res-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--color-line);
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .res-on { background: #fff; color: var(--color-cobalt); }
+  .res-on:hover { border-color: var(--color-cobalt); }
+  .res-off { background: transparent; color: var(--color-muted); cursor: not-allowed; border-style: dashed; }
+  .res-ext {
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 0.25rem;
+    padding: 0.05rem 0.3rem;
+    background: var(--color-canvas);
+    color: var(--color-muted);
+  }
+</style>
