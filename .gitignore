@@ -16,3 +16,4 @@ dist/
 
 # Sanitized files waiting to be published (e.g. exam papers before the exam)
 _held/
+.Rhistory
