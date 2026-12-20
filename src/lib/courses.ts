@@ -23,7 +23,7 @@ export interface CourseLink {
 export const COURSES: CourseLink[] = [
   {
     id: 'mba',
-    slug: 'mba-mgt-548',
+    slug: 'mba-mgt548',
     href: '/academics/mba/',
     code: 'MGT 548 + MGT 549',
     programme: 'MBA',

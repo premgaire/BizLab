@@ -98,7 +98,7 @@ const kindLabel = (k: DownloadFile['kind']) =>
             <div class="min-w-0 flex-1">
               <h3 class="text-lg font-bold leading-snug text-navy">{u.title}</h3>
               <p class="meta mt-0.5">
-                {u.hours ? `${u.hours} teaching hours` : 'Hours to be confirmed'}
+                {u.hours ? `${u.hours} teaching hours` : u.links.length > 0 ? 'Additional resource' : 'Hours to be confirmed'}
                 {u.note && <span> · {u.note}</span>}
               </p>
             </div>
@@ -127,23 +127,28 @@ const kindLabel = (k: DownloadFile['kind']) =>
           </div>
 
           <div class="space-y-4 border-t border-line bg-canvas px-5 py-4">
-            <div>
+            {(u.chapter || u.slides.length + u.notes.length + u.templates.length + u.papers.length + u.examples.length > 0 || u.quiz || u.links.length === 0) && <div>
               <p class="label">Study resources</p>
               <div class="mt-2 flex flex-wrap gap-2">
+                {u.chapter && (
+                  <a href={u.chapter} class="res-btn res-on res-read">
+                    <span>Read the chapter</span><span class="res-ext">Online</span>
+                  </a>
+                )}
                 {u.slides.length > 0
                   ? u.slides.map((f, i) => (
                       <a href={f.href} download class="res-btn res-on" title={f.name}>
                         <span>{i === 0 ? 'Slides' : f.label}</span><span class="res-ext">{f.ext} · {f.size}</span>
                       </a>
                     ))
-                  : <span class="res-btn res-off" aria-disabled="true">Slides<span class="res-ext">Coming soon</span></span>}
+                  : u.links.length === 0 && <span class="res-btn res-off" aria-disabled="true">Slides<span class="res-ext">Coming soon</span></span>}
                 {u.notes.length > 0
                   ? u.notes.map((f) => (
                       <a href={f.href} download class="res-btn res-on" title={f.name}>
                         <span>Chapter notes</span><span class="res-ext">{f.ext} · {f.size}</span>
                       </a>
                     ))
-                  : <span class="res-btn res-off" aria-disabled="true">Chapter notes<span class="res-ext">Coming soon</span></span>}
+                  : !u.chapter && u.links.length === 0 && <span class="res-btn res-off" aria-disabled="true">Chapter notes<span class="res-ext">Coming soon</span></span>}
                 {[...u.templates, ...u.papers, ...u.examples].map((f) => (
                   <a href={f.href} download class="res-btn res-on" title={f.name}>
                     <span>{f.label}</span><span class="res-ext">{f.ext} · {f.size}</span>
@@ -155,7 +160,20 @@ const kindLabel = (k: DownloadFile['kind']) =>
                   </a>
                 )}
               </div>
-            </div>
+            </div>}
+            {u.links.length > 0 && (
+              <div>
+                <p class="label">Additional resources</p>
+                <ul class="mt-2 space-y-2">
+                  {u.links.map((l) => (
+                    <li class="rounded-lg border border-cobalt/25 bg-white px-4 py-3">
+                      <a href={l.href} class="font-semibold no-underline">{l.label} →</a>
+                      {l.note && <p class="mt-1 text-sm text-muted">{l.note}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {u.tools.length > 0 && (
               <div>
                 <p class="label">Practise with the toolkit</p>
@@ -180,6 +198,33 @@ const kindLabel = (k: DownloadFile['kind']) =>
         </li>
       ))}
     </ol>
+
+    {d.practicum && (
+      <section id="practicum" class="mt-12 scroll-mt-24 overflow-hidden rounded-xl border border-indigo/20 bg-indigo-soft">
+        <div class="px-6 py-6">
+          <p class="eyebrow">Practicum</p>
+          <h2 class="mt-1 text-2xl font-bold">{d.practicum.title}</h2>
+          <p class="mt-2 max-w-3xl font-serif text-ink">{d.practicum.summary}</p>
+          {d.practicum.steps.length > 0 && (
+            <ol class="mt-5 grid gap-3 md:grid-cols-3">
+              {d.practicum.steps.map((st, i) => (
+                <li class="rounded-lg border border-line bg-white p-4">
+                  <p class="text-sm font-bold text-cobalt">{i + 1}. {st.label}</p>
+                  <p class="mt-1 text-sm text-ink">{st.detail}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          {d.practicum.links.length > 0 && (
+            <ul class="mt-5 flex flex-wrap gap-2">
+              {d.practicum.links.map((l) => (
+                <li><a href={l.href} class="inline-flex items-center gap-1.5 rounded-full border border-cobalt/30 bg-white px-3 py-1 text-sm font-medium text-navy no-underline hover:border-cobalt hover:text-cobalt">{l.label} →</a></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    )}
 
     {(pastPapers.length > 0 || allTemplates.length > 0 || otherFiles.length > 0) && (
       <section id="downloads" class="mt-12 scroll-mt-24">
@@ -235,7 +280,8 @@ const kindLabel = (k: DownloadFile['kind']) =>
       <p class="label">Contents</p>
       <ol class="mt-2 space-y-1.5">
         {units.map((u) => <li><a href={`#${u.anchor}`} class="flex gap-2 text-ink no-underline hover:text-cobalt"><span class="w-5 shrink-0 font-semibold text-muted">{u.n}</span><span>{u.title.replace(/^(Unit|Chapter)\s+[\dIVX]+:\s*/i, '').replace(/^Supplement:\s*/i, 'Supplement: ')}</span></a></li>)}
-        {dl.all.length > 0 && <li><a href="#downloads" class="flex gap-2 font-semibold text-cobalt no-underline"><span class="w-5 shrink-0" aria-hidden="true">↓</span><span>Past papers &amp; templates</span></a></li>}
+        {d.practicum && <li><a href="#practicum" class="flex gap-2 font-semibold text-cobalt no-underline"><span class="w-5 shrink-0" aria-hidden="true">★</span><span>Practicum</span></a></li>}
+        {(pastPapers.length > 0 || allTemplates.length > 0 || otherFiles.length > 0) && <li><a href="#downloads" class="flex gap-2 font-semibold text-cobalt no-underline"><span class="w-5 shrink-0" aria-hidden="true">↓</span><span>Past papers &amp; templates</span></a></li>}
       </ol>
     </nav>
     {d.assessment.length > 0 && (
@@ -260,7 +306,7 @@ const kindLabel = (k: DownloadFile['kind']) =>
     )}
     <a href="/toolkit/" class="card block p-5 text-sm no-underline hover:border-cobalt">
       <p class="font-semibold text-navy">Course toolkit →</p>
-      <p class="mt-1 text-muted">Value Proposition Canvas, break-even, unit economics and more.</p>
+      <p class="mt-1 text-muted">Canvases, self-assessment, break-even, unit economics and more.</p>
     </a>
   </aside>
 </section>
@@ -286,6 +332,9 @@ const kindLabel = (k: DownloadFile['kind']) =>
   }
   .res-on { background: #fff; color: var(--color-cobalt); }
   .res-on:hover { border-color: var(--color-cobalt); }
+  .res-read { background: var(--color-cobalt); border-color: var(--color-cobalt); color: #fff; }
+  .res-read:hover { background: var(--color-cobalt-dark); color: #fff; }
+  .res-read .res-ext { background: rgb(255 255 255 / 0.18); color: #fff; }
   .res-off { background: transparent; color: var(--color-muted); cursor: default; border-style: dashed; font-weight: 500; }
   .res-ext {
     font-size: 0.68rem;

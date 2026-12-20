@@ -40,7 +40,7 @@ Student files go in `public/downloads/<course-slug>/<kind>/` and appear on the c
 | `past-papers/mid-term-2026-fall-set-b.pdf` | Course Past papers list |
 | `examples/unit-03-sample-lean-canvas.pdf` | Unit 3 → Example work |
 
-A file in a kind folder without the `unit-NN-` prefix is listed at course level. An optional `_labels.json` in the course folder sets display names (key: `kind/filename`). Slides named `*reference*` or `*supplement*` list after the main deck. Course slugs: `mba-mgt-548`, `bba-mgt115`, `business-environment-nepal`, `strategic-management`, `business-and-society`, `society-and-politics`, `operations-management`.
+A file in a kind folder without the `unit-NN-` prefix is listed at course level. An optional `_labels.json` in the course folder sets display names (key: `kind/filename`). Slides named `*reference*` or `*supplement*` list after the main deck. Course slugs: `mba-mgt548`, `bba-mgt115`, `business-environment-nepal`, `strategic-management`, `business-and-society`, `society-and-politics`, `operations-management`.
 
 Publish PDFs for slides and papers: PDF export drops speaker notes. Never upload marked scripts, lecturer answer keys, student work, publishers' decks or colleagues' slides. The review shortlist is in `_analytics/downloads_candidates.md`, and the MGT 115 audit is in `_analytics/bba_mgt115_audit.md`.
 

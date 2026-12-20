@@ -83,14 +83,41 @@ const academics = defineCollection({
           tools: z.array(z.enum(['runway', 'unit-economics', 'break-even', 'dilution', 'value-proposition', 'self-assessment', 'business-model-canvas', 'lean-canvas', 'value-proposition-canvas', 'empathy-map', 'customer-persona', 'brand-canvas', 'social-impact-canvas', 'experiment-card'])).default([]),
           /** Optional interactive quiz (e.g. a Google Form) for this unit. */
           quiz: z.url().optional(),
+          /** Online textbook chapter for this unit (path on this site). */
+          chapter: z.string().optional(),
+          /** Extra resources shown in the unit card (e.g. a shared chapter from another course). */
+          links: z.array(z.object({ label: z.string(), href: z.string(), note: z.string().optional() })).default([]),
         }),
       )
       .default([]),
     assessment: z.array(z.object({ component: z.string(), weight: z.string() })).default([]),
     readings: z.array(z.string()).default([]),
     relatedCases: z.array(z.string()).default([]),
+    /** Optional practicum block (e.g. MBA MGT 549). */
+    practicum: z
+      .object({
+        title: z.string(),
+        summary: z.string(),
+        steps: z.array(z.object({ label: z.string(), detail: z.string() })).default([]),
+        links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+      })
+      .optional(),
     status: z.enum(['skeleton', 'complete']).default('skeleton'),
   }),
 });
 
-export const collections = { cases, insights, academics };
+/** MBA textbook chapters: Markdown lives in _analytics/mba_textbook/ (single source). */
+const mbaTextbook = defineCollection({
+  loader: glob({ pattern: 'unit-*.md', base: './_analytics/mba_textbook' }),
+  schema: z.object({
+    title: z.string(),
+    unit: z.number(),
+    syllabusTitle: z.string(),
+    hours: z.number(),
+    summary: z.string(),
+    slides: z.string().optional(),
+    cases: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { cases, insights, academics, mbaTextbook };

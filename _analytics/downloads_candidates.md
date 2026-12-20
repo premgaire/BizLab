@@ -11,7 +11,7 @@ Naming convention: `unit-01-notes.pdf`, `unit-01-slides.pdf`, `unit-01-past-pape
 
 **Totals:** 157 candidates, 12 to decide, 29 on hold (International Business files are not listed because IB is not one of the seven courses).
 
-## MBA Entrepreneurship & Innovation (MGT 548): `public/downloads/mba-mgt-548/`
+## MBA Entrepreneurship & Innovation (MGT 548): `public/downloads/mba-mgt548/`
 
 | Status | Type | Source file (in `_raw_data/`) | Suggested name | Note |
 |---|---|---|---|---|
