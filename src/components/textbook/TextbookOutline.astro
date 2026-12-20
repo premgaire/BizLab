@@ -1,0 +1,42 @@
+---
+/** Course outline tree: units with their pages, the active page highlighted. */
+import { pageHref, type TextbookUnit } from '../../lib/textbook';
+interface Props { units: TextbookUnit[]; currentId?: string; courseHref: string; courseTitle: string }
+const { units, currentId, courseHref, courseTitle } = Astro.props;
+---
+<nav aria-label="Course outline" class="tb-outline text-sm">
+  <a href={courseHref} class="block font-bold leading-snug text-navy no-underline hover:text-cobalt">{courseTitle}</a>
+  <p class="meta mt-0.5"><a href={courseHref} class="no-underline">Syllabus and contents</a></p>
+  <ol class="mt-4 space-y-1">
+    {units.filter((u) => u.pages.length > 0).map((u) => {
+      const active = u.pages.some((p) => p.id === currentId);
+      return (
+        <li>
+          <details open={active} class="group">
+            <summary class:list={['flex cursor-pointer list-none items-start gap-2 rounded-md px-2 py-1.5 hover:bg-canvas', active && 'bg-indigo-soft']}>
+              <span class="mt-0.5 text-muted transition group-open:rotate-90" aria-hidden="true">›</span>
+              <span>
+                <span class="block text-[11px] font-bold uppercase tracking-wide text-cobalt">{u.label}</span>
+                <span class="block font-semibold leading-snug text-navy">{u.title}</span>
+              </span>
+            </summary>
+            <ol class="mb-2 ml-4 mt-1 space-y-0.5 border-l border-line pl-3">
+              {u.pages.map((p) => (
+                <li>
+                  <a
+                    href={pageHref(p)}
+                    aria-current={p.id === currentId ? 'page' : undefined}
+                    class:list={[
+                      'block rounded px-2 py-1 leading-snug no-underline',
+                      p.id === currentId ? 'bg-cobalt font-semibold text-white hover:text-white' : 'text-ink hover:bg-canvas hover:text-cobalt',
+                    ]}
+                  >{p.data.title}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </li>
+      );
+    })}
+  </ol>
+</nav>

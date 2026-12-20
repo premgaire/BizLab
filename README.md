@@ -44,12 +44,31 @@ A file in a kind folder without the `unit-NN-` prefix is listed at course level.
 
 Publish PDFs for slides and papers: PDF export drops speaker notes. Never upload marked scripts, lecturer answer keys, student work, publishers' decks or colleagues' slides. The review shortlist is in `_analytics/downloads_candidates.md`, and the MGT 115 audit is in `_analytics/bba_mgt115_audit.md`.
 
+## Online textbooks
+
+Entrepreneurship & Innovation has a multi-page textbook for each programme:
+
+- MBA (MGT 548 + 549): `/academics/courses/entrepreneurship-innovation-mba/`
+- BBA (MGT 115): `/academics/courses/entrepreneurship-innovation-bba/`
+
+Sources are whole chapters in `_analytics/mba_textbook/` and `_analytics/bba_textbook/`. The BBA chapters were converted from the MGT 115 manuscript, leaving out the model question paper, the teacher's answer key and the blank templates. `python3 scripts/split_textbooks.py` splits them into pages of about 300 to 1,000 words in `src/content/textbooks/<course>/` (add `--plan` to preview). Page titles and URL slugs are set in `scripts/textbook_pages.json`. Rerun the script after editing a chapter.
+
+Every page uses `src/layouts/TextbookLayout.astro`, which has three columns:
+
+- left: the course outline
+- centre: the reading pane, with Prev/Next links at the bottom
+- right: the unit's downloads, tools and published cases
+
+To give another course a textbook, add pages under `src/content/textbooks/<route-slug>/` and set `textbook: true` on the course in `src/lib/courses.ts`.
+
+Old `/academics/mba/` and `/academics/bba/` URLs return a 301 redirect through `public/_redirects`, with a fallback in `worker/index.ts`.
+
 ## Toolkit
 
 - `/toolkit/`: runway, unit economics, break-even and dilution calculators.
 - `/toolkit/canvas/`: printable canvas builder (A4 landscape). Canvases are defined in `src/lib/canvases.ts`; add one there and it appears automatically. Link to one with `/toolkit/canvas/#<id>`.
 - `/toolkit/entrepreneurial-self-assessment/`: the 18-trait self-assessment from MGT 115 Workshop 1.1, for any programme.
-- Course units link tools through `tools:` in `src/content/academics/*.md` (ids are in `src/content.config.ts`).
+- Course units and textbook pages link tools through `tools:` (ids are in `src/lib/tools.ts`).
 - All tools save to `localStorage` only; nothing is sent to a server.
 
 ## Cloudflare (Workers with static assets)

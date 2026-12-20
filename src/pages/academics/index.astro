@@ -34,7 +34,7 @@ const cards = COURSES.map((c) => {
         </div>
         <ol class="grid content-start gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
           {c.units.map((u, j) => (
-            <li><a href={`${c.href}#unit-${j + 1}`} class="flex gap-2 py-0.5 text-ink no-underline hover:text-cobalt"><span class="w-5 shrink-0 font-semibold text-muted">{j + 1}</span><span>{u.title.replace(/^(Unit|Chapter)\s+[\dIVX]+:\s*/i, '')}</span></a></li>
+            <li><a href={`${c.href}#unit-${j + 1}`} class="flex gap-2 py-0.5 text-ink no-underline hover:text-cobalt"><span class="w-5 shrink-0 font-semibold text-muted">{j + 1}</span><span>{u.title.replace(/^(Unit|Chapter)\s+[\dIVX]+(\s*\([^)]*\))?:\s*/i, '')}</span></a></li>
           ))}
         </ol>
       </article>

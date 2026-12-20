@@ -8,6 +8,8 @@ export interface CourseLink {
   id: string;
   slug: string;
   href: string;
+  /** Set when the course has a multi-page online textbook (src/content/textbooks/<route slug>/). */
+  textbook?: boolean;
   /** All PU course codes this page covers, e.g. "MGT 548 + MGT 549". */
   code: string;
   /** Short label for compact places (first programme). */
@@ -24,7 +26,8 @@ export const COURSES: CourseLink[] = [
   {
     id: 'mba',
     slug: 'mba-mgt548',
-    href: '/academics/mba/',
+    href: '/academics/courses/entrepreneurship-innovation-mba/',
+    textbook: true,
     code: 'MGT 548 + MGT 549',
     programme: 'MBA',
     programmes: ['MBA', 'MBA-Finance', 'EMBA'],
@@ -36,7 +39,8 @@ export const COURSES: CourseLink[] = [
   {
     id: 'bba',
     slug: 'bba-mgt115',
-    href: '/academics/bba/',
+    href: '/academics/courses/entrepreneurship-innovation-bba/',
+    textbook: true,
     code: 'MGT 115',
     programme: 'BBA',
     programmes: ['BBA', 'BBA-Finance', 'BBA-TT', 'BCSIT'],
@@ -102,3 +106,7 @@ export const COURSES: CourseLink[] = [
 ];
 
 export const courseById = (id: string) => COURSES.find((c) => c.id === id);
+
+/** The URL segment under /academics/courses/ for a course, e.g. "entrepreneurship-innovation-mba". */
+export const routeSlug = (c: CourseLink) => c.href.replace(/\/$/, '').split('/').pop()!;
+export const courseByRoute = (slug: string) => COURSES.find((c) => routeSlug(c) === slug);

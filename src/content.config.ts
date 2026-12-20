@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { TOOL_IDS } from './lib/tools';
 
 const cases = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/cases', generateId: ({ data }) => String(data.slug) }),
@@ -80,7 +81,7 @@ const academics = defineCollection({
           /** Published mini-case slugs to show inside this unit. */
           cases: z.array(z.string()).default([]),
           /** BizLab Toolkit tools for this unit (anchors on /toolkit/). */
-          tools: z.array(z.enum(['runway', 'unit-economics', 'break-even', 'dilution', 'value-proposition', 'self-assessment', 'business-model-canvas', 'lean-canvas', 'value-proposition-canvas', 'empathy-map', 'customer-persona', 'brand-canvas', 'social-impact-canvas', 'experiment-card'])).default([]),
+          tools: z.array(z.enum(TOOL_IDS)).default([]),
           /** Optional interactive quiz (e.g. a Google Form) for this unit. */
           quiz: z.url().optional(),
           /** Online textbook chapter for this unit (path on this site). */
@@ -106,18 +107,29 @@ const academics = defineCollection({
   }),
 });
 
-/** MBA textbook chapters: Markdown lives in _analytics/mba_textbook/ (single source). */
-const mbaTextbook = defineCollection({
-  loader: glob({ pattern: 'unit-*.md', base: './_analytics/mba_textbook' }),
+/**
+ * Textbook pages: short web pages (about 300 to 1,000 words) split from the course manuscripts by
+ * scripts/split_textbooks.py. Files live in src/content/textbooks/<course-slug>/NNN-<slug>.md.
+ * Ids keep the course folder, so two courses can share a page slug.
+ */
+const textbookPages = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/textbooks',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
   schema: z.object({
     title: z.string(),
+    slug: z.string(),
+    course: z.string(),
     unit: z.number(),
-    syllabusTitle: z.string(),
-    hours: z.number(),
-    summary: z.string(),
-    slides: z.string().optional(),
+    unitTitle: z.string(),
+    syllabusTitle: z.string().default(''),
+    order: z.number(),
+    words: z.number(),
+    tools: z.array(z.enum(TOOL_IDS)).default([]),
     cases: z.array(z.string()).default([]),
   }),
 });
 
-export const collections = { cases, insights, academics, mbaTextbook };
+export const collections = { cases, insights, academics, textbookPages };

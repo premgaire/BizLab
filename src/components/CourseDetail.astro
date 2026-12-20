@@ -5,6 +5,7 @@ import AdSlot from './AdSlot.astro';
 import { getCases } from '../lib/cases';
 import { courseById } from '../lib/courses';
 import { getDownloads, type DownloadFile } from '../lib/downloads';
+import { TOOLS } from '../lib/tools';
 interface Props { entry: CollectionEntry<'academics'> }
 const { entry } = Astro.props;
 const d = entry.data;
@@ -14,22 +15,6 @@ const published = await getCases();
 const bySlug = new Map(published.map((c) => [c.id, c]));
 const dl = getDownloads(course?.slug ?? entry.id.replace(/^courses\//, ''));
 
-const TOOLS: Record<string, { label: string; href: string; icon: string }> = {
-  runway: { label: 'Burn rate & runway', href: '/toolkit/#runway', icon: '🧮' },
-  'unit-economics': { label: 'Unit economics (CAC vs LTV)', href: '/toolkit/#unit-economics', icon: '🧮' },
-  'break-even': { label: 'Break-even calculator', href: '/toolkit/#break-even', icon: '🧮' },
-  dilution: { label: 'Equity dilution simulator', href: '/toolkit/#dilution', icon: '🧮' },
-  'value-proposition': { label: 'Value Proposition Canvas', href: '/toolkit/canvas/#value-proposition-canvas', icon: '🧩' },
-  'self-assessment': { label: 'Entrepreneurial self-assessment', href: '/toolkit/entrepreneurial-self-assessment/', icon: '📝' },
-  'business-model-canvas': { label: 'Business Model Canvas', href: '/toolkit/canvas/#business-model-canvas', icon: '🧩' },
-  'lean-canvas': { label: 'Lean Canvas', href: '/toolkit/canvas/#lean-canvas', icon: '🧩' },
-  'value-proposition-canvas': { label: 'Value Proposition Canvas', href: '/toolkit/canvas/#value-proposition-canvas', icon: '🧩' },
-  'empathy-map': { label: 'Empathy Map', href: '/toolkit/canvas/#empathy-map', icon: '🧩' },
-  'customer-persona': { label: 'Customer Persona', href: '/toolkit/canvas/#customer-persona', icon: '🧩' },
-  'brand-canvas': { label: 'Brand Canvas', href: '/toolkit/canvas/#brand-canvas', icon: '🧩' },
-  'social-impact-canvas': { label: 'Social Impact Canvas', href: '/toolkit/canvas/#social-impact-canvas', icon: '🧩' },
-  'experiment-card': { label: 'Experiment Card', href: '/toolkit/canvas/#experiment-card', icon: '🧩' },
-};
 
 const units = d.units.map((u, i) => {
   const files = dl.units.get(i + 1) ?? {};

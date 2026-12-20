@@ -288,4 +288,4 @@ Tool: biz.premgaire.com.np/toolkit/canvas/
 4. 4Ps map of all three ideas
 5. Evidence plan: five interviews, Empathy Map and VPC
 
-**Speaker notes.** Return to the innovations listed at the start of class and classify two of them together. Assign chapter reading at /academics/mba/unit-2/.
+**Speaker notes.** Return to the innovations listed at the start of class and classify two of them together. Assign chapter reading at biz.premgaire.com.np/academics/courses/entrepreneurship-innovation-mba/meaning-of-innovation/.

@@ -1,0 +1,14 @@
+# Stage 7: Entrepreneurship & Innovation moved under /academics/courses/ (301, permanent).
+# Specific rules come first; Cloudflare uses the first match.
+/academics/mba/unit-1/ /academics/courses/entrepreneurship-innovation-mba/entrepreneurship-overview/ 301
+/academics/mba/unit-1 /academics/courses/entrepreneurship-innovation-mba/entrepreneurship-overview/ 301
+/academics/mba/unit-2/ /academics/courses/entrepreneurship-innovation-mba/meaning-of-innovation/ 301
+/academics/mba/unit-2 /academics/courses/entrepreneurship-innovation-mba/meaning-of-innovation/ 301
+/academics/mba/unit-3/ /academics/courses/entrepreneurship-innovation-mba/startup-vs-new-business/ 301
+/academics/mba/unit-3 /academics/courses/entrepreneurship-innovation-mba/startup-vs-new-business/ 301
+/academics/mba/unit-4/ /academics/courses/entrepreneurship-innovation-mba/startup-challenges-overview/ 301
+/academics/mba/unit-4 /academics/courses/entrepreneurship-innovation-mba/startup-challenges-overview/ 301
+/academics/mba /academics/courses/entrepreneurship-innovation-mba/ 301
+/academics/bba /academics/courses/entrepreneurship-innovation-bba/ 301
+/academics/mba/* /academics/courses/entrepreneurship-innovation-mba/:splat 301
+/academics/bba/* /academics/courses/entrepreneurship-innovation-bba/:splat 301

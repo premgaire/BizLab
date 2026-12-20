@@ -290,4 +290,4 @@ Tool: biz.premgaire.com.np/toolkit/entrepreneurial-self-assessment/
 4. Affordable loss statement for the preferred option
 5. Team charter: roles, decisions, rhythm, exits
 
-**Speaker notes.** Close by returning to the opening question about eSewa. Ask for a show of hands: plan or built as he went? Assign the chapter reading on BizLab (/academics/mba/unit-1/) and the Practicum deliverables, due before the Unit 2 workshop.
+**Speaker notes.** Close by returning to the opening question about eSewa. Ask for a show of hands: plan or built as he went? Assign the chapter reading on BizLab (biz.premgaire.com.np/academics/courses/entrepreneurship-innovation-mba/entrepreneurship-overview/) and the Practicum deliverables, due before the Unit 2 workshop.

@@ -37,6 +37,26 @@ interface Turn {
   text: string;
 }
 
+/**
+ * Stage 7 URL move. public/_redirects does the same job at the asset layer; this fallback covers
+ * any request for an old URL that reaches the Worker (old paths match no static file).
+ */
+const MBA = '/academics/courses/entrepreneurship-innovation-mba/';
+const BBA = '/academics/courses/entrepreneurship-innovation-bba/';
+const MBA_UNITS: Record<string, string> = {
+  'unit-1': 'entrepreneurship-overview/',
+  'unit-2': 'meaning-of-innovation/',
+  'unit-3': 'startup-vs-new-business/',
+  'unit-4': 'startup-challenges-overview/',
+};
+function legacyRedirect(path: string): string | null {
+  const m = path.match(/^\/academics\/(mba|bba)(?:\/(.*))?$/);
+  if (!m) return null;
+  const rest = (m[2] ?? '').replace(/\/$/, '');
+  if (m[1] === 'mba') return MBA + (MBA_UNITS[rest] ?? (rest ? rest + '/' : ''));
+  return BBA + (rest ? rest + '/' : '');
+}
+
 const DEFAULT_MODEL = 'gemini-flash-latest';
 const MAX_QUESTION = 600;
 const MAX_BODY = 8_000;
@@ -259,6 +279,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/chat' || url.pathname === '/api/chat/') return handleChat(request, env);
+    const moved = legacyRedirect(url.pathname);
+    if (moved) return Response.redirect(new URL(moved + url.search, url.origin).toString(), 301);
     return env.ASSETS.fetch(request);
   },
 };

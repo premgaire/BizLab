@@ -323,4 +323,4 @@ Case: biz.premgaire.com.np/cases/kaffeine-cafe-kathmandu/
 5. Experiment Card: your Practicum MVP
 6. Unit economics sheet with sources
 
-**Speaker notes.** Work question 3 on the board with the class using the tiffin example as the model, then ask what the founders should change before scaling. Assign the chapter at /academics/mba/unit-3/ and the Practicum deliverables, due before the Unit 4 session.
+**Speaker notes.** Work question 3 on the board with the class using the tiffin example as the model, then ask what the founders should change before scaling. Assign the chapter at biz.premgaire.com.np/academics/courses/entrepreneurship-innovation-mba/startup-vs-new-business/ and the Practicum deliverables, due before the Unit 4 session.

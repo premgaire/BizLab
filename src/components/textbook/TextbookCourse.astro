@@ -1,0 +1,189 @@
+---
+/** Course landing for a course with an online textbook: overview, syllabus contents, quick links. */
+import { render } from 'astro:content';
+import PageHeader from '../PageHeader.astro';
+import ProgramBadges from '../ProgramBadges.astro';
+import { getAllTextbooks, pageHref, readMinutes, type Textbook } from '../../lib/textbook';
+import { getDownloads } from '../../lib/downloads';
+interface Props { tb: Textbook }
+const { tb } = Astro.props;
+const d = tb.entry.data;
+const { Content } = await render(tb.entry);
+const dl = getDownloads(tb.course.slug);
+const papers = dl.course['past-papers'] ?? [];
+const books = await getAllTextbooks();
+const allPages = books.flatMap((b) => b.pages.map((p) => ({ b, p })));
+// Links that point at another textbook's page list that page's whole unit (e.g. MBA Unit 5 → BBA Chapter 5).
+const linkedUnit = (href: string) => {
+  const hit = allPages.find(({ p }) => pageHref(p) === href);
+  if (!hit) return undefined;
+  const unit = hit.b.units.find((u) => u.n === hit.p.data.unit)!;
+  return { book: hit.b, unit };
+};
+const firstPage = tb.units.find((u) => u.inSyllabus && u.pages.length)?.pages[0] ?? tb.pages[0];
+const syllabusUnits = tb.units.filter((u) => u.inSyllabus && u.pages.length > 0);
+const totalWords = tb.pages.reduce((a, p) => a + p.data.words, 0);
+const unitFiles = (n: number) => {
+  const m = dl.units.get(n) ?? {};
+  const kinds = [m.slides?.length && 'slides', m.notes?.length && 'notes', m.templates?.length && 'templates'].filter(Boolean);
+  return kinds as string[];
+};
+---
+<PageHeader eyebrow={`Pokhara University · ${d.code}`} title={tb.course.title} lede={d.description}>
+  <ProgramBadges programmes={tb.course.programmes} size="md" class="mt-4" />
+  <p class="mt-2 text-sm text-muted">{d.level}</p>
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+    {firstPage && <a href={pageHref(firstPage)} class="btn-primary no-underline">Start reading →</a>}
+    <a href="#contents" class="btn-ghost no-underline">Syllabus and contents</a>
+    <span class="chip">{syllabusUnits.length} units · {tb.pages.length} pages · about {Math.round(totalWords / 1000)}k words</span>
+  </div>
+  <p class="mt-4 text-sm"><a href="/academics/courses/" class="no-underline">← All courses</a></p>
+</PageHeader>
+
+<section class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+  <div class="min-w-0">
+    <h2 id="contents" class="scroll-mt-24 text-2xl font-bold">Syllabus and contents</h2>
+    <p class="mt-1 text-muted">Each unit opens into short pages of 300 to 1,000 words. Slides, notes, tools and cases for a unit sit beside its pages.</p>
+    <ol class="mt-6 space-y-4">
+      {tb.units.map((u) => {
+        const su = u.inSyllabus ? d.units[u.n - 1] : undefined;
+        const files = u.inSyllabus ? unitFiles(u.n) : [];
+        return (
+          <li id={u.anchor} class="card scroll-mt-24 overflow-hidden">
+            <details open={u.inSyllabus} class="group">
+              <summary class="flex cursor-pointer list-none items-start gap-4 px-5 py-4 hover:bg-canvas">
+                <span class:list={['grid h-9 w-9 shrink-0 place-items-center rounded-md text-sm font-bold', u.inSyllabus ? 'bg-indigo text-white' : 'bg-canvas text-muted']}>{u.n === 0 ? 'i' : u.inSyllabus ? u.n : 'A'}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-xs font-bold uppercase tracking-wide text-cobalt">{u.label}</span>
+                  <span class="block text-lg font-bold leading-snug text-navy">{u.title}</span>
+                  <span class="meta mt-0.5 block">
+                    {[u.hours ? `${u.hours} teaching hours` : '', u.pages.length ? `${u.pages.length} pages` : '', su?.note ?? ''].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <span class="mt-2 text-muted transition group-open:rotate-90" aria-hidden="true">›</span>
+              </summary>
+              <div class="grid gap-6 border-t border-line px-5 py-5 md:grid-cols-2">
+                {u.topics.length > 0 && (
+                  <div>
+                    <p class="label">Syllabus topics</p>
+                    <ul class="mt-2 space-y-1 text-[15px]">
+                      {u.topics.map((t) => <li class="flex gap-2"><span class="text-cobalt" aria-hidden="true">›</span><span>{t}</span></li>)}
+                    </ul>
+                  </div>
+                )}
+                {u.pages.length > 0 && (
+                  <div>
+                    <p class="label">Read online</p>
+                    <ol class="mt-2 space-y-1 text-[15px]">
+                      {u.pages.map((p, i) => (
+                        <li class="flex gap-2">
+                          <span class="w-5 shrink-0 text-right text-sm font-semibold text-muted">{i + 1}.</span>
+                          <a href={pageHref(p)} class="no-underline">{p.data.title}</a>
+                          <span class="ml-auto shrink-0 text-xs text-muted">{readMinutes(p.data.words)} min</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {files.length > 0 && <p class="meta mt-3">Unit {u.n} {files.join(', ')} are in the sidebar of each page.</p>}
+                  </div>
+                )}
+                {su && su.links.length > 0 && (
+                  <div class="md:col-span-2">
+                    <p class="label">Additional resource</p>
+                    <ul class="mt-2 space-y-3">
+                      {su.links.map((l) => {
+                        const lu = linkedUnit(l.href);
+                        return (
+                          <li class="rounded-lg border border-cobalt/25 bg-white px-4 py-3">
+                            <a href={l.href} class="font-semibold no-underline">{l.label} →</a>
+                            {l.note && <p class="mt-1 text-sm text-muted">{l.note}</p>}
+                            {lu && (
+                              <ol class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                                {lu.unit.pages.map((p) => <li><a href={pageHref(p)} class="no-underline">{p.data.title}</a></li>)}
+                              </ol>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </details>
+          </li>
+        );
+      })}
+    </ol>
+
+    {d.practicum && (
+      <section id="practicum" class="mt-10 scroll-mt-24 rounded-2xl border border-indigo/20 bg-indigo-soft p-6">
+        <p class="eyebrow">Practicum</p>
+        <h2 class="mt-1 text-2xl font-bold">{d.practicum.title}</h2>
+        <p class="mt-2 font-serif text-ink">{d.practicum.summary}</p>
+        <ol class="mt-5 grid gap-4 md:grid-cols-3">
+          {d.practicum.steps.map((s) => (
+            <li class="rounded-xl bg-white p-4"><p class="font-bold text-navy">{s.label}</p><p class="mt-1 text-sm">{s.detail}</p></li>
+          ))}
+        </ol>
+        <ul class="mt-5 flex flex-wrap gap-2">
+          {d.practicum.links.map((l) => <li><a href={l.href} class="chip no-underline">{l.label} →</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="mt-10">
+      <h2 class="text-2xl font-bold">About the course</h2>
+      {d.syllabusSource && <p class="meta mt-1">{d.syllabusSource}</p>}
+      {d.objectives.length > 0 && (
+        <ul class="mt-4 space-y-1.5">
+          {d.objectives.map((o) => <li class="flex gap-2"><span class="text-emerald" aria-hidden="true">✓</span><span>{o}</span></li>)}
+        </ul>
+      )}
+      <div class="reading mt-6"><Content /></div>
+    </section>
+  </div>
+
+  <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+    <section class="card p-5">
+      <h2 class="label">Quick links</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        {firstPage && <li><a href={pageHref(firstPage)} class="no-underline">Start reading: {firstPage.data.title} →</a></li>}
+        {d.practicum && <li><a href="#practicum" class="no-underline">MGT 549 Practicum →</a></li>}
+        <li><a href="/toolkit/canvas/" class="no-underline">Canvas builder →</a></li>
+        <li><a href="/toolkit/entrepreneurial-self-assessment/" class="no-underline">Entrepreneurial self-assessment →</a></li>
+        <li><a href="/toolkit/" class="no-underline">All tools and calculators →</a></li>
+      </ul>
+    </section>
+    {papers.length > 0 && (
+      <section class="card p-5">
+        <h2 class="label">Model questions</h2>
+        <ul class="mt-3 space-y-1.5">
+          {papers.map((f) => (
+            <li>
+              <a href={f.href} download class="flex items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm no-underline hover:border-cobalt">
+                <span class="font-medium text-navy">{f.label}</span>
+                <span class="shrink-0 rounded bg-canvas px-1.5 py-0.5 text-[11px] font-semibold text-muted">{f.ext} · {f.size}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="meta mt-2">Question papers only. Answer keys are never published.</p>
+      </section>
+    )}
+    {d.assessment.length > 0 && (
+      <section class="card p-5">
+        <h2 class="label">Assessment</h2>
+        <table class="mt-2 w-full text-sm">
+          <tbody>
+            {d.assessment.map((a) => <tr class="border-b border-line last:border-0"><td class="py-1.5 pr-2">{a.component}</td><td class="py-1.5 text-right font-semibold">{a.weight}</td></tr>)}
+          </tbody>
+        </table>
+      </section>
+    )}
+    {d.readings.length > 0 && (
+      <section class="card p-5">
+        <h2 class="label">Key readings</h2>
+        <ul class="mt-2 space-y-1.5 text-sm">{d.readings.map((r) => <li>{r}</li>)}</ul>
+      </section>
+    )}
+  </aside>
+</section>

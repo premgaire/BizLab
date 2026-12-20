@@ -19,7 +19,6 @@ objectives:
 units:
   - title: "Unit 1: Entrepreneurship, entrepreneurial mindset and method"
     hours: 5
-    chapter: /academics/mba/unit-1/
     objectives:
       - Define entrepreneurship through three classic lenses and explain its importance for Nepal.
       - Describe the entrepreneurial mindset, thought process and qualities.
@@ -36,7 +35,6 @@ units:
     tools: [self-assessment]
   - title: "Unit 2: Innovation and innovation management"
     hours: 7
-    chapter: /academics/mba/unit-2/
     objectives:
       - Distinguish creativity, invention and innovation, and explain why innovation matters.
       - Use the principles and seven sources of innovative opportunity, and screen ideas with customer jobs.
@@ -55,7 +53,6 @@ units:
     tools: [value-proposition-canvas, empathy-map]
   - title: "Unit 3: Starting a new venture / startup"
     hours: 9
-    chapter: /academics/mba/unit-3/
     note: The printed syllabus numbers these topics 3.4 to 3.11; they are shown here as 3.1 to 3.8 in the same order.
     objectives:
       - Differentiate startups from new businesses and the management approach each needs.
@@ -75,7 +72,6 @@ units:
     tools: [customer-persona, value-proposition-canvas, lean-canvas, business-model-canvas, experiment-card, unit-economics, break-even]
   - title: "Unit 4: Startup challenges and reasons for failure"
     hours: 3
-    chapter: /academics/mba/unit-4/
     objectives:
       - Identify the challenges facing new start-ups in Nepal and emerging markets.
       - Explain growth and scale-up challenges, including premature scaling.
@@ -99,7 +95,7 @@ units:
       - "Course-plan session: entrepreneurial finance, angel and venture capital, soft loans, grants and pitching"
     links:
       - label: "BBA MGT 115, Chapter 5: Scaling, ethics and the future of innovation"
-        href: /academics/bba/#unit-5
+        href: /academics/courses/entrepreneurship-innovation-bba/scaling-and-growth/
         note: MGT 548 has four syllabus units. This BBA chapter covers concepts MBA students share and need for the Practicum, so read it as an extension of Units 3 and 4, at MBA depth. Use the executive dilemmas in Units 1 to 4 as your lens.
       - label: Chapter 5 notes (PDF)
         href: /downloads/bba-mgt115/notes/unit-05-scaling-ethics-and-future-of-innovation-notes.pdf
@@ -159,4 +155,4 @@ One idea, carried all term: problem inventory → SCAMPER → opportunity screen
 
 ## Textbook and slides
 
-Each of Units 1 to 4 has an online textbook chapter written for MBA students. Chapters cover strategic frameworks, venture economics, Nepal's institutional context and executive dilemmas, and end with an executive summary, key frameworks, discussion questions and a Practicum deliverable. Each unit also has a slide deck you can download (.pptx, opens in PowerPoint or Google Slides).
+Units 1 to 4 have an online textbook written for MBA students, split into short pages you can read in a few minutes each. Chapters cover strategic frameworks, venture economics, Nepal's institutional context and executive dilemmas, and end with an executive summary, key frameworks, discussion questions and a Practicum deliverable. Each unit's slide deck (.pptx, opens in PowerPoint or Google Slides) is in the sidebar of its pages.

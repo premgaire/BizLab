@@ -1,0 +1,161 @@
+---
+/**
+ * Reusable three-column textbook layout.
+ * Left: course outline (units and pages; a drawer on mobile). Centre: breadcrumb, reading pane,
+ * previous/next. Right (sticky on wide screens): downloads, tools and cases for this page's unit.
+ * Any course with pages in src/content/textbooks/<slug>/ uses it via academics/courses/[slug]/[page].astro.
+ */
+import Base from './Base.astro';
+import TextbookOutline from '../components/textbook/TextbookOutline.astro';
+import type { TextbookUnit } from '../lib/textbook';
+import type { DownloadFile } from '../lib/downloads';
+import type { ToolLink } from '../lib/tools';
+
+interface Crumb { label: string; href?: string }
+interface NavLink { title: string; href: string; label?: string }
+interface Props {
+  title: string;
+  description: string;
+  courseTitle: string;
+  courseHref: string;
+  eyebrow: string;
+  meta: string;
+  units: TextbookUnit[];
+  currentId: string;
+  breadcrumbs: Crumb[];
+  prev?: NavLink;
+  next?: NavLink;
+  downloads: { label: string; file: DownloadFile }[];
+  downloadsHeading?: string;
+  tools: ToolLink[];
+  cases: { href: string; title: string; company: string }[];
+}
+const p = Astro.props;
+---
+<Base title={p.title} description={p.description} type="article">
+  <div class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:py-10">
+    <details class="tb-drawer mb-6 rounded-xl border border-line bg-white lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-navy">
+        <span>☰ Course outline</span><span class="meta">{p.eyebrow}</span>
+      </summary>
+      <div class="max-h-[70vh] overflow-y-auto border-t border-line px-3 py-4">
+        <TextbookOutline units={p.units} currentId={p.currentId} courseHref={p.courseHref} courseTitle={p.courseTitle} />
+      </div>
+    </details>
+
+    <div class="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_270px] xl:gap-10">
+      <aside class="hidden lg:block">
+        <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
+          <TextbookOutline units={p.units} currentId={p.currentId} courseHref={p.courseHref} courseTitle={p.courseTitle} />
+        </div>
+      </aside>
+
+      <div class="min-w-0">
+        <nav aria-label="Breadcrumb" class="text-xs text-muted">
+          <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            {p.breadcrumbs.map((c, i) => (
+              <li class="flex items-center gap-1.5">
+                {i > 0 && <span aria-hidden="true">→</span>}
+                {c.href ? <a href={c.href} class="text-muted no-underline hover:text-cobalt">{c.label}</a> : <span aria-current="page" class="text-ink">{c.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <header class="mt-5 max-w-[68ch]">
+          <p class="eyebrow">{p.eyebrow}</p>
+          <h1 class="mt-2 text-3xl font-bold leading-tight md:text-4xl">{p.title}</h1>
+          <p class="meta mt-2">{p.meta}</p>
+        </header>
+        <article class="tb-content reading mt-6">
+          <slot />
+        </article>
+
+        <nav aria-label="Previous and next page" class="mt-12 grid max-w-[68ch] gap-3 sm:grid-cols-2">
+          {p.prev ? (
+            <a href={p.prev.href} rel="prev" class="card block p-4 no-underline hover:border-cobalt">
+              <span class="meta">← {p.prev.label ?? 'Previous'}</span>
+              <span class="mt-1 block font-semibold leading-snug text-navy">{p.prev.title}</span>
+            </a>
+          ) : (
+            <a href={p.courseHref} class="card block p-4 no-underline hover:border-cobalt">
+              <span class="meta">← Course contents</span>
+              <span class="mt-1 block font-semibold leading-snug text-navy">{p.courseTitle}</span>
+            </a>
+          )}
+          {p.next ? (
+            <a href={p.next.href} rel="next" class="card block p-4 text-right no-underline hover:border-cobalt">
+              <span class="meta">{p.next.label ?? 'Next'} →</span>
+              <span class="mt-1 block font-semibold leading-snug text-navy">{p.next.title}</span>
+            </a>
+          ) : (
+            <a href={p.courseHref} class="card block p-4 text-right no-underline hover:border-cobalt">
+              <span class="meta">Course contents →</span>
+              <span class="mt-1 block font-semibold leading-snug text-navy">{p.courseTitle}</span>
+            </a>
+          )}
+        </nav>
+      </div>
+
+      <aside class="space-y-5 lg:col-start-2 xl:col-start-auto" aria-label="Resources for this page">
+        <div class="space-y-5 xl:sticky xl:top-24">
+          {p.downloads.length > 0 && (
+            <section class="card p-4">
+              <h2 class="label">{p.downloadsHeading ?? 'Downloads for this unit'}</h2>
+              <ul class="mt-2 space-y-1.5">
+                {p.downloads.map((d) => (
+                  <li>
+                    <a href={d.file.href} download class="flex items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm no-underline hover:border-cobalt" title={d.file.name}>
+                      <span class="font-medium text-navy">{d.label}</span>
+                      <span class="shrink-0 rounded bg-canvas px-1.5 py-0.5 text-[11px] font-semibold text-muted">{d.file.ext} · {d.file.size}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {p.tools.length > 0 && (
+            <section class="card p-4">
+              <h2 class="label">Practise with the toolkit</h2>
+              <ul class="mt-2 space-y-1.5">
+                {p.tools.map((t) => (
+                  <li><a href={t.href} class="flex items-center gap-2 rounded-md border border-gold/40 px-3 py-2 text-sm font-medium text-navy no-underline hover:border-amber"><span aria-hidden="true">{t.icon}</span>{t.label}</a></li>
+                ))}
+              </ul>
+              <p class="mt-2 text-xs"><a href="/toolkit/" class="no-underline">All tools and canvases →</a></p>
+            </section>
+          )}
+          {p.cases.length > 0 && (
+            <section class="card p-4">
+              <h2 class="label">Related mini-cases</h2>
+              <ul class="mt-2 space-y-2">
+                {p.cases.map((c) => (
+                  <li>
+                    <a href={c.href} class="block rounded-md border border-line px-3 py-2 no-underline hover:border-cobalt">
+                      <span class="block text-sm font-semibold leading-snug text-navy">{c.title}</span>
+                      <span class="meta">{c.company}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  .tb-content { max-width: 68ch; line-height: 1.7; }
+  .tb-content h2 { scroll-margin-top: 6rem; margin-top: 2.2em; }
+  .tb-content h3 { scroll-margin-top: 6rem; }
+  .tb-content > :first-child { margin-top: 0; }
+  .tb-content table { display: block; overflow-x: auto; font-family: var(--font-sans); font-size: 0.84em; line-height: 1.45; }
+  .tb-content thead th { background: var(--color-indigo-soft); color: var(--color-indigo); padding: 0.45rem 0.6rem; vertical-align: bottom; }
+  .tb-content tbody td { padding: 0.45rem 0.6rem; vertical-align: top; }
+  .tb-content blockquote { border-left-color: var(--color-gold); background: #fffbeb; padding: 0.6rem 1rem; font-style: normal; border-radius: 0 0.5rem 0.5rem 0; }
+  .tb-content blockquote p:first-of-type::before, .tb-content blockquote p:last-of-type::after { content: none; }
+  .tb-content pre { background: #f8fafc !important; color: var(--color-ink) !important; border: 1px solid var(--color-line); font-size: 0.74em; line-height: 1.45; }
+  .tb-content pre span { color: inherit !important; }
+  .tb-drawer summary::-webkit-details-marker, .tb-outline summary::-webkit-details-marker { display: none; }
+</style>

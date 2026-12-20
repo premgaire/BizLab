@@ -1,0 +1,85 @@
+---
+/** One textbook page, e.g. /academics/courses/entrepreneurship-innovation-mba/effectuation/ */
+import { render } from 'astro:content';
+import TextbookLayout from '../../../../layouts/TextbookLayout.astro';
+import { getAllTextbooks, pageHref, readMinutes, type Textbook, type TextbookPage } from '../../../../lib/textbook';
+import { getDownloads, type DownloadFile } from '../../../../lib/downloads';
+import { getCases } from '../../../../lib/cases';
+import { TOOLS } from '../../../../lib/tools';
+
+export async function getStaticPaths() {
+  const books = await getAllTextbooks();
+  return books.flatMap((tb) =>
+    tb.pages.map((page, i) => ({
+      params: { slug: tb.slug, page: page.data.slug },
+      props: { tb, page, prev: tb.pages[i - 1], next: tb.pages[i + 1] },
+    })),
+  );
+}
+interface Props { tb: Textbook; page: TextbookPage; prev?: TextbookPage; next?: TextbookPage }
+const { tb, page, prev, next } = Astro.props;
+const d = page.data;
+const { Content } = await render(page);
+const unit = tb.units.find((u) => u.n === d.unit)!;
+const courseTitle = `${tb.course.title} (${tb.course.code})`;
+
+// Downloads: only this unit's files; exam papers on review, summary and appendix pages.
+const dl = getDownloads(tb.course.slug);
+const uf = dl.units.get(d.unit) ?? {};
+const ch = unit.inSyllabus ? d.unit : null;
+const downloads: { label: string; file: DownloadFile }[] = [
+  ...(uf.slides ?? []).map((f, i) => ({ label: i === 0 ? `Unit ${ch} slides` : f.label, file: f })),
+  ...(uf.notes ?? []).map((f) => ({ label: `Chapter ${ch} notes`, file: f })),
+  ...(uf.templates ?? []).map((f) => ({ label: f.label, file: f })),
+  ...(uf.examples ?? []).map((f) => ({ label: f.label, file: f })),
+];
+const examPage = /review-questions|summary|appendices|references/.test(d.slug);
+if (examPage) for (const f of dl.course['past-papers'] ?? []) downloads.push({ label: f.label, file: f });
+
+// Tools: the page's own, else the unit's.
+const toolIds = (d.tools.length ? d.tools : unit.inSyllabus ? unit.tools : []).slice(0, 4);
+const tools = toolIds.map((t) => TOOLS[t]).filter(Boolean);
+
+// Cases: published only, the page's own first, then the unit's.
+const published = new Map((await getCases()).map((c) => [c.id, c]));
+const caseIds = [...new Set([...d.cases, ...(unit.inSyllabus ? unit.cases : [])])].filter((s) => published.has(s)).slice(0, 3);
+const cases = caseIds.map((s) => {
+  const c = published.get(s)!;
+  return { href: `/cases/${s}/`, title: c.data.title, company: c.data.company };
+});
+
+// After the last page, point to the course's additional-resource unit if it has one (MBA → BBA Chapter 5).
+const extra = tb.entry.data.units.find((u) => u.links.length > 0 && u.links[0].href.startsWith('/academics/courses/'));
+const nextLink = next
+  ? { title: next.data.title, href: pageHref(next), label: next.data.unit !== d.unit ? `Next: ${tb.units.find((u) => u.n === next.data.unit)?.label}` : undefined }
+  : extra ? { title: extra.links[0].label, href: extra.links[0].href, label: 'Additional resource' } : undefined;
+const prevLink = prev ? { title: prev.data.title, href: pageHref(prev) } : undefined;
+
+const unitCrumb = unit.inSyllabus ? `${unit.label}: ${unit.title}` : unit.label;
+const description = `${d.title}: ${unit.label} of ${tb.course.title} (${tb.course.code}), Pokhara University. Free online textbook page with downloads, tools and Nepali cases.`;
+---
+<TextbookLayout
+  title={d.title}
+  description={description}
+  courseTitle={courseTitle}
+  courseHref={tb.course.href}
+  eyebrow={`${tb.course.code} · ${unit.inSyllabus ? `${unit.label}: ${unit.title}` : unit.title}`}
+  meta={`${readMinutes(d.words)} min read · ${d.words.toLocaleString('en')} words`}
+  units={tb.units}
+  currentId={page.id}
+  breadcrumbs={[
+    { label: 'Academics', href: '/academics/' },
+    { label: 'Courses', href: '/academics/courses/' },
+    { label: tb.course.title, href: tb.course.href },
+    { label: unitCrumb, href: `${tb.course.href}#${unit.anchor}` },
+    { label: d.title },
+  ]}
+  prev={prevLink}
+  next={nextLink}
+  downloads={downloads}
+  downloadsHeading={unit.inSyllabus ? `Downloads for Unit ${d.unit}` : 'Downloads'}
+  tools={tools}
+  cases={cases}
+>
+  <Content />
+</TextbookLayout>

@@ -258,4 +258,4 @@ Tool: biz.premgaire.com.np/toolkit/#runway
 4. Pre-mortem: top three reasons and actions
 5. Scale-readiness check against Unit 3 milestones
 
-**Speaker notes.** This completes the four syllabus units. Point students to the Unit 5 additional resource on the course page (shared BBA chapter on scaling, ethics and the future of innovation) and to the Practicum: Day 1 plan, Day 2 MVP launch, Day 3 pitch. Chapter at /academics/mba/unit-4/.
+**Speaker notes.** This completes the four syllabus units. Point students to the Unit 5 additional resource on the course page (shared BBA chapter on scaling, ethics and the future of innovation) and to the Practicum: Day 1 plan, Day 2 MVP launch, Day 3 pitch. Chapter at biz.premgaire.com.np/academics/courses/entrepreneurship-innovation-mba/startup-challenges-overview/.
