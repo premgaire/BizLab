@@ -67,6 +67,8 @@ const academics = defineCollection({
     /** Where the outline comes from, shown under the outline. */
     syllabusSource: z.string().optional(),
     objectives: z.array(z.string()).default([]),
+    /** Course learning outcomes (from the course plan). */
+    outcomes: z.array(z.string()).default([]),
     units: z
       .array(
         z.object({
@@ -77,6 +79,10 @@ const academics = defineCollection({
           topics: z.array(z.string()).default([]),
           /** Published mini-case slugs to show inside this unit. */
           cases: z.array(z.string()).default([]),
+          /** BizLab Toolkit tools for this unit (anchors on /toolkit/). */
+          tools: z.array(z.enum(['runway', 'unit-economics', 'break-even', 'dilution', 'value-proposition', 'self-assessment', 'business-model-canvas', 'lean-canvas', 'value-proposition-canvas', 'empathy-map', 'customer-persona', 'brand-canvas', 'social-impact-canvas', 'experiment-card'])).default([]),
+          /** Optional interactive quiz (e.g. a Google Form) for this unit. */
+          quiz: z.url().optional(),
         }),
       )
       .default([]),

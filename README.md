@@ -30,17 +30,27 @@ Astro + TypeScript + Tailwind CSS static site, deployed on Cloudflare Workers (s
 
 ## Course downloads
 
-Student files go in `public/downloads/<course-slug>/` and appear on the course page at the next build:
+Student files go in `public/downloads/<course-slug>/<kind>/` and appear on the course page at the next build. Only files that exist are linked; missing slides or notes show a "Coming soon" badge.
 
-| File name | Shows as |
+| Path | Shows as |
 |---|---|
-| `unit-01-notes.pdf` (or `.md`) | Unit 1 → Notes |
-| `unit-01-slides.pptx` (or `.pdf`) | Unit 1 → Slides |
-| `unit-01-past-papers.pdf` | Unit 1 → Past papers |
-| `unit-01-examples.pdf` | Unit 1 → Example work |
-| anything else, e.g. `syllabus.pdf` | Course files (sidebar) |
+| `slides/unit-01-foundations.pdf` | Unit 1 → Slides (a second file in the same unit shows under its own name) |
+| `notes/unit-01-chapter-notes.pdf` | Unit 1 → Chapter notes |
+| `templates/unit-02-value-proposition-canvas.docx` | Unit 2 button, plus the course Templates list |
+| `past-papers/mid-term-2026-fall-set-b.pdf` | Course Past papers list |
+| `examples/unit-03-sample-lean-canvas.pdf` | Unit 3 → Example work |
 
-Course slugs: `mba-mgt-548`, `bba-mgt-115`, `business-environment-nepal`, `strategic-management`, `business-and-society`, `society-and-politics`, `operations-management`. The shortlist of existing files to review before upload is in `_analytics/downloads_candidates.md`. Never upload marked scripts, lecturer answer keys, student work or colleagues' slides without permission.
+A file in a kind folder without the `unit-NN-` prefix is listed at course level. An optional `_labels.json` in the course folder sets display names (key: `kind/filename`). Slides named `*reference*` or `*supplement*` list after the main deck. Course slugs: `mba-mgt-548`, `bba-mgt115`, `business-environment-nepal`, `strategic-management`, `business-and-society`, `society-and-politics`, `operations-management`.
+
+Publish PDFs for slides and papers: PDF export drops speaker notes. Never upload marked scripts, lecturer answer keys, student work, publishers' decks or colleagues' slides. The review shortlist is in `_analytics/downloads_candidates.md`, and the MGT 115 audit is in `_analytics/bba_mgt115_audit.md`.
+
+## Toolkit
+
+- `/toolkit/`: runway, unit economics, break-even and dilution calculators.
+- `/toolkit/canvas/`: printable canvas builder (A4 landscape). Canvases are defined in `src/lib/canvases.ts`; add one there and it appears automatically. Link to one with `/toolkit/canvas/#<id>`.
+- `/toolkit/entrepreneurial-self-assessment/`: the 18-trait self-assessment from MGT 115 Workshop 1.1, for any programme.
+- Course units link tools through `tools:` in `src/content/academics/*.md` (ids are in `src/content.config.ts`).
+- All tools save to `localStorage` only; nothing is sent to a server.
 
 ## Cloudflare (Workers with static assets)
 

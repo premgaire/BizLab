@@ -35,7 +35,7 @@ export const COURSES: CourseLink[] = [
   },
   {
     id: 'bba',
-    slug: 'bba-mgt-115',
+    slug: 'bba-mgt115',
     href: '/academics/bba/',
     code: 'MGT 115',
     programme: 'BBA',

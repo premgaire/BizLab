@@ -33,6 +33,7 @@ units:
       - Corporate entrepreneurship
       - Myths and mistakes of entrepreneurship
     cases: [hamro-bhandari-restaurant-naudanda, esewa-f1soft-biswas-dhakal, nepal-startup-ecosystem-vs-global, nyef-startup-chair-dilemma]
+    tools: [self-assessment]
   - title: "Unit II: Innovation and innovation management"
     hours: 7
     objectives:
@@ -69,6 +70,7 @@ units:
       - Milestones to cross before scaling
       - Identifying risks in startups
     cases: [kaffeine-cafe-kathmandu, upaya-city-cargo, drivers420-transporters-india]
+    tools: [lean-canvas, business-model-canvas, value-proposition-canvas, experiment-card, unit-economics]
   - title: "Unit IV: Startup challenges and reasons for failure"
     hours: 3
     objectives:
@@ -79,6 +81,7 @@ units:
       - Growth and scale-up challenges
       - Reasons for startup failure and ways to avoid them
     cases: [tootle-ride-sharing]
+    tools: [runway]
   - title: "Unit V: Entrepreneurial finance and pitching"
     note: Course-plan unit, taught alongside the syllabus units.
     objectives:
@@ -91,12 +94,14 @@ units:
       - Soft loans and government grants for startups
       - Pitch deck anatomy
     cases: [joshee-herbs-pitch-deck, upaya-city-cargo, india-tech-startup-ecosystem]
+    tools: [runway, break-even, dilution]
   - title: "Supplement: Social entrepreneurship"
     note: Supplementary session in the 2026 slides.
     topics:
       - Social value and sustainable business models
       - Social enterprise in Nepal
     cases: [kapurikant-karki-social-enterprise, three-sisters-adventure-trekking]
+    tools: [social-impact-canvas, brand-canvas]
 assessment:
   - { component: "Classroom engagement", weight: "5" }
   - { component: "Preparation (pre- and post-reading)", weight: "5" }

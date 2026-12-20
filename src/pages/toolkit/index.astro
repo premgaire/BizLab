@@ -6,18 +6,19 @@ import RunwayCalc from '../../components/tools/RunwayCalc.astro';
 import UnitEconomicsCalc from '../../components/tools/UnitEconomicsCalc.astro';
 import BreakEvenCalc from '../../components/tools/BreakEvenCalc.astro';
 import DilutionCalc from '../../components/tools/DilutionCalc.astro';
-import ValuePropCanvas from '../../components/tools/ValuePropCanvas.astro';
+import { CANVASES } from '../../lib/canvases';
 
 const tools = [
   { id: 'runway', label: 'Burn rate & runway' },
   { id: 'unit-economics', label: 'Unit economics' },
   { id: 'break-even', label: 'Break-even' },
   { id: 'dilution', label: 'Equity dilution' },
-  { id: 'value-proposition', label: 'Value Proposition Canvas' },
+  { id: 'canvases', label: 'Canvas builder' },
+  { id: 'self-assessment', label: 'Self-assessment' },
 ];
 ---
-<Base title="Founder Toolkit" description="Free calculators for founders and students: burn rate and runway, CAC vs LTV, break-even, equity dilution, and a fillable Value Proposition Canvas.">
-  <PageHeader eyebrow="Founder Toolkit" title="Do the maths before the pitch." lede="Five working tools from the BizLab classroom. Everything runs in your browser: nothing you type is sent anywhere.">
+<Base title="Founder Toolkit" description="Free tools for founders and students: burn rate and runway, CAC vs LTV, break-even and equity dilution calculators, a printable canvas builder (Business Model, Lean, Value Proposition and more) and an entrepreneurial self-assessment.">
+  <PageHeader eyebrow="Founder Toolkit" title="Do the maths before the pitch." lede="Working tools from the BizLab classroom: four calculators, eight printable canvases and a self-assessment. Everything runs in your browser: nothing you type is sent anywhere.">
     <nav class="mt-6 flex flex-wrap gap-2" aria-label="Tools">
       {tools.map((t) => <a href={`#${t.id}`} class="chip no-underline hover:border-cobalt hover:text-cobalt">{t.label}</a>)}
     </nav>
@@ -30,11 +31,36 @@ const tools = [
     <section id="break-even" class="scroll-mt-24"><BreakEvenCalc /></section>
     <section id="dilution" class="scroll-mt-24"><DilutionCalc /></section>
     <AdSlot position="below-tool" />
+
+    <section id="canvases" class="card scroll-mt-24 p-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold">Canvas builder</h2>
+          <p class="mt-1 font-serif text-muted">Type into the blocks of a real canvas layout, then print it or save it as a PDF for class.</p>
+        </div>
+        <a href="/toolkit/canvas/" class="btn-primary no-underline">Open the canvas builder</a>
+      </div>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {CANVASES.map((c) => (
+          <li><a href={`/toolkit/canvas/#${c.id}`} class="block h-full rounded-lg border border-line bg-white p-4 no-underline hover:border-cobalt">
+            <span class="font-semibold text-navy">{c.name}</span>
+            <span class="meta mt-1 block">{c.unit}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="self-assessment" class="card scroll-mt-24 p-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <h2 class="text-xl font-bold">Entrepreneurial self-assessment</h2>
+          <p class="mt-1 font-serif text-muted">Rate yourself on the eighteen traits of successful entrepreneurs, see your profile in five clusters and plan two traits to develop. For BBA, BHM, BCSIT and MBA classes.</p>
+        </div>
+        <a href="/toolkit/entrepreneurial-self-assessment/" class="btn-primary no-underline">Take the self-assessment</a>
+      </div>
+    </section>
   </div>
-  <section id="value-proposition" class="print-keep container-x scroll-mt-24 pb-10">
-    <div id="vpc-wrap"><ValuePropCanvas /></div>
-  </section>
-  <section class="container-x no-print">
+  <section class="container-x no-print pb-10">
     <div class="card p-6">
       <h2 class="text-lg font-bold">Use these with a case</h2>
       <p class="mt-1 font-serif text-muted">Try break-even on <a href="/cases/hamro-bhandari-restaurant-naudanda/">Hamro Bhandari</a>, unit economics on <a href="/cases/upaya-city-cargo/">Upaya City Cargo</a>, or runway on <a href="/cases/tootle-ride-sharing/">Tootle</a>.</p>

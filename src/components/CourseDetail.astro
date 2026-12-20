@@ -4,7 +4,7 @@ import CaseCard from './CaseCard.astro';
 import AdSlot from './AdSlot.astro';
 import { getCases } from '../lib/cases';
 import { courseById } from '../lib/courses';
-import { getDownloads, RESOURCE_KINDS } from '../lib/downloads';
+import { getDownloads, type DownloadFile } from '../lib/downloads';
 interface Props { entry: CollectionEntry<'academics'> }
 const { entry } = Astro.props;
 const d = entry.data;
@@ -13,17 +13,47 @@ const course = courseById(entry.id);
 const published = await getCases();
 const bySlug = new Map(published.map((c) => [c.id, c]));
 const dl = getDownloads(course?.slug ?? entry.id.replace(/^courses\//, ''));
-const units = d.units.map((u, i) => ({
-  ...u,
-  n: i + 1,
-  anchor: `unit-${i + 1}`,
-  caseEntries: u.cases.map((s) => bySlug.get(s)).filter((c) => c !== undefined),
-  files: dl.units.get(i + 1) ?? {},
-}));
+
+const TOOLS: Record<string, { label: string; href: string; icon: string }> = {
+  runway: { label: 'Burn rate & runway', href: '/toolkit/#runway', icon: '🧮' },
+  'unit-economics': { label: 'Unit economics (CAC vs LTV)', href: '/toolkit/#unit-economics', icon: '🧮' },
+  'break-even': { label: 'Break-even calculator', href: '/toolkit/#break-even', icon: '🧮' },
+  dilution: { label: 'Equity dilution simulator', href: '/toolkit/#dilution', icon: '🧮' },
+  'value-proposition': { label: 'Value Proposition Canvas', href: '/toolkit/canvas/#value-proposition-canvas', icon: '🧩' },
+  'self-assessment': { label: 'Entrepreneurial self-assessment', href: '/toolkit/entrepreneurial-self-assessment/', icon: '📝' },
+  'business-model-canvas': { label: 'Business Model Canvas', href: '/toolkit/canvas/#business-model-canvas', icon: '🧩' },
+  'lean-canvas': { label: 'Lean Canvas', href: '/toolkit/canvas/#lean-canvas', icon: '🧩' },
+  'value-proposition-canvas': { label: 'Value Proposition Canvas', href: '/toolkit/canvas/#value-proposition-canvas', icon: '🧩' },
+  'empathy-map': { label: 'Empathy Map', href: '/toolkit/canvas/#empathy-map', icon: '🧩' },
+  'customer-persona': { label: 'Customer Persona', href: '/toolkit/canvas/#customer-persona', icon: '🧩' },
+  'brand-canvas': { label: 'Brand Canvas', href: '/toolkit/canvas/#brand-canvas', icon: '🧩' },
+  'social-impact-canvas': { label: 'Social Impact Canvas', href: '/toolkit/canvas/#social-impact-canvas', icon: '🧩' },
+  'experiment-card': { label: 'Experiment Card', href: '/toolkit/canvas/#experiment-card', icon: '🧩' },
+};
+
+const units = d.units.map((u, i) => {
+  const files = dl.units.get(i + 1) ?? {};
+  return {
+    ...u,
+    n: i + 1,
+    anchor: `unit-${i + 1}`,
+    caseEntries: u.cases.map((s) => bySlug.get(s)).filter((c) => c !== undefined),
+    slides: files.slides ?? [],
+    notes: files.notes ?? [],
+    templates: files.templates ?? [],
+    papers: files['past-papers'] ?? [],
+    examples: files.examples ?? [],
+  };
+});
 const allSlugs = [...new Set([...units.flatMap((u) => u.cases), ...d.relatedCases])];
 const courseCases = allSlugs.map((s) => bySlug.get(s)).filter((c) => c !== undefined);
 const totalHours = d.hours ?? units.reduce((a, u) => a + (u.hours ?? 0), 0);
-const anyFiles = dl.course.length > 0 || dl.units.size > 0;
+const allTemplates = dl.all.filter((f) => f.kind === 'templates');
+const pastPapers = dl.all.filter((f) => f.kind === 'past-papers');
+const otherFiles = [...dl.other, ...(dl.course.slides ?? []), ...(dl.course.notes ?? []), ...(dl.course.examples ?? [])];
+const unitName = (n: number | null) => (n ? `Unit ${n}` : '');
+const kindLabel = (k: DownloadFile['kind']) =>
+  ({ slides: 'Slides', notes: 'Notes', templates: 'Template', 'past-papers': 'Past paper', examples: 'Example', other: 'File' })[k];
 ---
 <section class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
   <div class="min-w-0">
@@ -31,17 +61,29 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
       <div class="card px-4 py-3"><dt class="meta">PU course code</dt><dd class="font-semibold text-navy">{d.code}</dd></div>
       {d.credit && <div class="card px-4 py-3"><dt class="meta">Credit</dt><dd class="font-semibold text-navy">{d.credit}</dd></div>}
       {totalHours > 0 && <div class="card px-4 py-3"><dt class="meta">Teaching hours</dt><dd class="font-semibold text-navy">{totalHours}</dd></div>}
-      <div class="card px-4 py-3"><dt class="meta">Units</dt><dd class="font-semibold text-navy">{units.length}</dd></div>
+      <div class="card px-4 py-3"><dt class="meta">Downloads</dt><dd class="font-semibold text-navy">{dl.all.length > 0 ? `${dl.all.length} files` : 'Coming soon'}</dd></div>
     </dl>
 
     <div class="reading mt-8"><Content /></div>
 
-    {d.objectives.length > 0 && (
-      <div class="mt-8 rounded-lg border border-line bg-indigo-soft p-6">
-        <h2 class="text-lg font-bold text-indigo">Course objectives</h2>
-        <ul class="mt-3 space-y-2 text-[15.5px]">
-          {d.objectives.map((o) => <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />{o}</li>)}
-        </ul>
+    {(d.objectives.length > 0 || d.outcomes.length > 0) && (
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        {d.objectives.length > 0 && (
+          <div class="rounded-lg border border-line bg-indigo-soft p-5">
+            <h2 class="text-base font-bold text-indigo">Course objectives</h2>
+            <ul class="mt-3 space-y-2 text-[15px]">
+              {d.objectives.map((o) => <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />{o}</li>)}
+            </ul>
+          </div>
+        )}
+        {d.outcomes.length > 0 && (
+          <div class="rounded-lg border border-line bg-white p-5">
+            <h2 class="text-base font-bold text-indigo">By the end, you can</h2>
+            <ol class="mt-3 list-decimal space-y-2 pl-5 text-[15px] marker:font-semibold marker:text-muted">
+              {d.outcomes.map((o) => <li>{o}</li>)}
+            </ol>
+          </div>
+        )}
       </div>
     )}
 
@@ -83,24 +125,49 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
               )}
             </div>
           </div>
-          <div class="border-t border-line bg-canvas px-5 py-4">
-            <p class="label">Study resources</p>
-            <div class="mt-2 flex flex-wrap gap-2">
-              {RESOURCE_KINDS.map((k) => {
-                const files = u.files[k.key] ?? [];
-                return files.length > 0 ? (
-                  files.map((f) => (
-                    <a href={f.href} download class="res-btn res-on" title={`${f.name} · ${f.size}`}>
-                      <span>{k.label}</span><span class="res-ext">{f.ext}</span>
-                    </a>
-                  ))
-                ) : (
-                  <span class="res-btn res-off" aria-disabled="true" title="Not uploaded yet">{k.label}<span class="res-ext">Soon</span></span>
-                );
-              })}
+
+          <div class="space-y-4 border-t border-line bg-canvas px-5 py-4">
+            <div>
+              <p class="label">Study resources</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                {u.slides.length > 0
+                  ? u.slides.map((f, i) => (
+                      <a href={f.href} download class="res-btn res-on" title={f.name}>
+                        <span>{i === 0 ? 'Slides' : f.label}</span><span class="res-ext">{f.ext} · {f.size}</span>
+                      </a>
+                    ))
+                  : <span class="res-btn res-off" aria-disabled="true">Slides<span class="res-ext">Coming soon</span></span>}
+                {u.notes.length > 0
+                  ? u.notes.map((f) => (
+                      <a href={f.href} download class="res-btn res-on" title={f.name}>
+                        <span>Chapter notes</span><span class="res-ext">{f.ext} · {f.size}</span>
+                      </a>
+                    ))
+                  : <span class="res-btn res-off" aria-disabled="true">Chapter notes<span class="res-ext">Coming soon</span></span>}
+                {[...u.templates, ...u.papers, ...u.examples].map((f) => (
+                  <a href={f.href} download class="res-btn res-on" title={f.name}>
+                    <span>{f.label}</span><span class="res-ext">{f.ext} · {f.size}</span>
+                  </a>
+                ))}
+                {u.quiz && (
+                  <a href={u.quiz} target="_blank" rel="noopener" class="res-btn res-on">
+                    <span>Unit quiz ↗</span><span class="res-ext">Online</span>
+                  </a>
+                )}
+              </div>
             </div>
+            {u.tools.length > 0 && (
+              <div>
+                <p class="label">Practise with the toolkit</p>
+                <ul class="mt-2 flex flex-wrap gap-2">
+                  {u.tools.map((t) => (
+                    <li><a href={TOOLS[t].href} class="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-white px-3 py-1 text-sm font-medium text-navy no-underline hover:border-amber hover:text-navy"><span aria-hidden="true">{TOOLS[t].icon}</span>{TOOLS[t].label}</a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {u.caseEntries.length > 0 && (
-              <div class="mt-4">
+              <div>
                 <p class="label">Cases for this unit</p>
                 <ul class="mt-2 flex flex-wrap gap-2">
                   {u.caseEntries.map((c) => (
@@ -113,6 +180,54 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
         </li>
       ))}
     </ol>
+
+    {(pastPapers.length > 0 || allTemplates.length > 0 || otherFiles.length > 0) && (
+      <section id="downloads" class="mt-12 scroll-mt-24">
+        <h2 class="text-2xl font-bold">Past papers &amp; templates</h2>
+        <p class="meta mt-1">Question papers only: answer keys are never published. Templates open in Word, Excel or PowerPoint (or Google Docs, Sheets and Slides).</p>
+        <div class="mt-5 grid gap-5 md:grid-cols-2">
+          {pastPapers.length > 0 && (
+            <div class="card p-5">
+              <p class="label">Past papers</p>
+              <ul class="mt-3 divide-y divide-line">
+                {pastPapers.map((f) => (
+                  <li class="flex items-center justify-between gap-3 py-2.5">
+                    <a href={f.href} download class="font-medium no-underline">{f.label}</a>
+                    <span class="res-ext shrink-0">{f.ext} · {f.size}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {allTemplates.length > 0 && (
+            <div class="card p-5">
+              <p class="label">Templates</p>
+              <ul class="mt-3 divide-y divide-line">
+                {allTemplates.map((f) => (
+                  <li class="flex items-center justify-between gap-3 py-2.5">
+                    <span><a href={f.href} download class="font-medium no-underline">{f.label}</a>{f.unit && <span class="meta"> · {unitName(f.unit)}</span>}</span>
+                    <span class="res-ext shrink-0">{f.ext} · {f.size}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {otherFiles.length > 0 && (
+            <div class="card p-5">
+              <p class="label">Other course files</p>
+              <ul class="mt-3 divide-y divide-line">
+                {otherFiles.map((f) => (
+                  <li class="flex items-center justify-between gap-3 py-2.5">
+                    <span><a href={f.href} download class="font-medium no-underline">{f.label}</a> <span class="meta">· {kindLabel(f.kind)}</span></span>
+                    <span class="res-ext shrink-0">{f.ext} · {f.size}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
   </div>
 
   <aside class="space-y-5">
@@ -120,6 +235,7 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
       <p class="label">Contents</p>
       <ol class="mt-2 space-y-1.5">
         {units.map((u) => <li><a href={`#${u.anchor}`} class="flex gap-2 text-ink no-underline hover:text-cobalt"><span class="w-5 shrink-0 font-semibold text-muted">{u.n}</span><span>{u.title.replace(/^(Unit|Chapter)\s+[\dIVX]+:\s*/i, '').replace(/^Supplement:\s*/i, 'Supplement: ')}</span></a></li>)}
+        {dl.all.length > 0 && <li><a href="#downloads" class="flex gap-2 font-semibold text-cobalt no-underline"><span class="w-5 shrink-0" aria-hidden="true">↓</span><span>Past papers &amp; templates</span></a></li>}
       </ol>
     </nav>
     {d.assessment.length > 0 && (
@@ -130,16 +246,12 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
         </table>
       </div>
     )}
-    <div class="card p-5 text-sm">
-      <p class="label">Course files</p>
-      {dl.course.length > 0 ? (
-        <ul class="mt-2 space-y-2">
-          {dl.course.map((f) => <li><a href={f.href} download class="font-medium no-underline">{f.label}</a> <span class="meta">{f.ext} · {f.size}</span></li>)}
-        </ul>
-      ) : (
-        <p class="mt-2 text-muted">{anyFiles ? 'Unit files are listed in each unit.' : 'Notes, slides and past papers are being prepared for upload.'}</p>
-      )}
-    </div>
+    {dl.all.length === 0 && (
+      <div class="card p-5 text-sm">
+        <p class="label">Downloads</p>
+        <p class="mt-2 text-muted">Slides, notes and past papers are being prepared for upload.</p>
+      </div>
+    )}
     {d.readings.length > 0 && (
       <div class="card p-5 text-sm">
         <p class="label">Core readings</p>
@@ -174,14 +286,16 @@ const anyFiles = dl.course.length > 0 || dl.units.size > 0;
   }
   .res-on { background: #fff; color: var(--color-cobalt); }
   .res-on:hover { border-color: var(--color-cobalt); }
-  .res-off { background: transparent; color: var(--color-muted); cursor: not-allowed; border-style: dashed; }
+  .res-off { background: transparent; color: var(--color-muted); cursor: default; border-style: dashed; font-weight: 500; }
   .res-ext {
     font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.03em;
     border-radius: 0.25rem;
-    padding: 0.05rem 0.3rem;
+    padding: 0.05rem 0.35rem;
     background: var(--color-canvas);
     color: var(--color-muted);
+    white-space: nowrap;
   }
+  .res-off .res-ext { background: #fff; }
 </style>

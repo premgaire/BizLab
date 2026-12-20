@@ -57,7 +57,9 @@ Naming convention: `unit-01-notes.pdf`, `unit-01-slides.pdf`, `unit-01-past-pape
 | Candidate | exam/past paper | `Ent_Innovation/MBA/08_Past_Papers/Winter 2025 - E&I Exam Question.docx` | `past-papers-*.pdf (export to PDF)` | check authorship, then student names/marks |
 | Candidate | slides/deck | `Ent_Innovation/MBA/09_Archive_BDP_and_Practicum/BDP Session/Future Career Opportunities - Prem Gaire.pptx` | `(course file)` | check authorship, then student names/marks |
 
-## BBA Entrepreneurship & Innovation (MGT 115): `public/downloads/bba-mgt-115/`
+## BBA Entrepreneurship & Innovation (MGT 115): `public/downloads/bba-mgt115/`
+
+> **Done (2026-12-20):** the MGT 115 files have been reviewed and published. See `bba_mgt115_audit.md` for what went live and what was held back.
 
 | Status | Type | Source file (in `_raw_data/`) | Suggested name | Note |
 |---|---|---|---|---|

@@ -10,7 +10,7 @@ const academics = await getCollection('academics');
 const cards = COURSES.map((c) => {
   const e = academics.find((a) => a.id === c.id);
   const dl = getDownloads(c.slug);
-  const files = dl.course.length + [...dl.units.values()].reduce((a, u) => a + Object.values(u).flat().length, 0);
+  const files = dl.all.length;
   return { ...c, entry: e, units: e?.data.units ?? [], files };
 });
 ---

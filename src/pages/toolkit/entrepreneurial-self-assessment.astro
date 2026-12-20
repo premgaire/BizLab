@@ -1,0 +1,241 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+
+// The eighteen traits of successful entrepreneurs (Barringer & Ireland), as listed in the
+// MGT 115 textbook, Section 1.2.5 and Classroom Workshop 1.1. Grouped into five clusters.
+const CLUSTERS = [
+  {
+    id: 'drive',
+    name: 'Drive & persistence',
+    develop: 'Set one stretching weekly goal and track it publicly with a classmate. Finish a small project end to end, even when it gets boring.',
+    traits: [
+      ['Achievement-motivated', 'I set challenging goals for myself and feel satisfied when I reach them.'],
+      ['Energetic', 'I have the energy to work on my own projects even after classes or a job.'],
+      ['Strong work ethic', 'I keep working hard on something I care about even when nobody is checking.'],
+      ['Tenacious', 'When an idea or plan fails, I try again in a different way instead of giving up.'],
+      ['Long attention span', 'I can stay focused on one problem for weeks or months until it is solved.'],
+    ],
+  },
+  {
+    id: 'opportunity',
+    name: 'Opportunity & creativity',
+    develop: 'Keep a “problem diary” for two weeks: note every frustration you or others face. Practise SCAMPER on one product a week (MGT 115 Unit 2).',
+    traits: [
+      ['Alert to opportunities', 'I often notice problems around me that could become business ideas.'],
+      ['Creative', 'I enjoy finding new ways of doing things rather than copying what others do.'],
+      ['Visionary', 'I can picture what a business or idea could become in five years.'],
+    ],
+  },
+  {
+    id: 'risk',
+    name: 'Risk & uncertainty',
+    develop: 'Run a small, cheap experiment with a clear success criterion (use the Experiment Card). Decide what you can afford to lose before you start.',
+    traits: [
+      ['Moderate risk taker', 'I take risks, but only after thinking about what I can afford to lose.'],
+      ['Tolerant of ambiguity', 'I can act and make progress even when I do not have all the information.'],
+      ['Decisive', 'I make decisions in reasonable time and do not wait for everything to be perfect.'],
+      ['Optimistic', 'I usually see a problem as something that can be solved.'],
+    ],
+  },
+  {
+    id: 'people',
+    name: 'People & persuasion',
+    develop: 'Interview five potential customers this month and ask one mentor for feedback. Pitch your idea in 60 seconds to three people and refine it each time.',
+    traits: [
+      ['Networker', 'I find it easy to build relationships with people who can help me, such as mentors, suppliers or customers.'],
+      ['Persuasive', 'I can convince others to support an idea I believe in.'],
+      ['Promoter', 'I am comfortable presenting and promoting my work, in person or on social media.'],
+    ],
+  },
+  {
+    id: 'self',
+    name: 'Self-direction & resourcefulness',
+    develop: 'Start one thing without being asked, such as a club event, a weekend stall or an online page. List the resources you already have (effectuation: bird in hand).',
+    traits: [
+      ['Self-starter', 'I start things on my own without waiting for someone to tell me.'],
+      ['Self-confident', 'I believe I can learn the skills I need to run a venture.'],
+      ['Resource assembler', 'I can get things done with limited money by borrowing, sharing or partnering.'],
+    ],
+  },
+];
+const SCALE = ['Not like me', 'A little like me', 'Somewhat like me', 'Mostly like me', 'Very much like me'];
+const PROGRAMMES = ['BBA', 'BBA-Finance', 'BBA-TT', 'BCSIT', 'BHM', 'MBA', 'MBA-Finance', 'EMBA', 'Other'];
+let q = 0;
+---
+<Base title="Entrepreneurial Self-Assessment" description="A free, private self-assessment of the eighteen traits of successful entrepreneurs, with a printable profile and development plan for BBA, BHM, BCSIT and MBA students.">
+  <PageHeader eyebrow="Founder Toolkit" title="Entrepreneurial self-assessment" lede="Rate yourself on the eighteen traits commonly found in successful entrepreneurs, see your profile, and plan two traits to develop. No one is born an entrepreneur: every trait here can be practised.">
+    <p class="mt-4 text-sm text-muted no-print">About 5 minutes · 18 statements · Your answers stay on this device and are never sent anywhere.</p>
+  </PageHeader>
+
+  <div class="container-x grid gap-8 py-10 lg:grid-cols-[1fr_20rem]" data-sa>
+    <form class="space-y-6" data-sa-form>
+      <div class="card grid gap-4 p-5 sm:grid-cols-3">
+        <label><span class="label">Name (optional)</span><input class="field" data-meta="name" autocomplete="off" /></label>
+        <label><span class="label">Programme</span>
+          <select class="field" data-meta="programme">
+            <option value="">Choose…</option>
+            {PROGRAMMES.map((p) => <option>{p}</option>)}
+          </select>
+        </label>
+        <label><span class="label">Course / class</span><input class="field" data-meta="course" placeholder="e.g. MGT 115, Sem V" /></label>
+      </div>
+
+      {CLUSTERS.map((c) => (
+        <fieldset class="card p-5 sa-cluster">
+          <legend class="sr-only">{c.name}</legend>
+          <p class="eyebrow">{c.name}</p>
+          <ol class="mt-3 space-y-5">
+            {c.traits.map(([trait, statement]) => {
+              q += 1;
+              const id = `q${q}`;
+              return (
+                <li class="sa-item">
+                  <p class="font-medium text-navy"><span class="text-muted">{q}.</span> {statement}</p>
+                  <p class="meta mt-0.5">{trait}</p>
+                  <div class="sa-scale mt-2" role="radiogroup" aria-label={statement}>
+                    {SCALE.map((s, i) => (
+                      <label class="sa-opt">
+                        <input type="radio" name={id} value={i + 1} data-cluster={c.id} />
+                        <span><b>{i + 1}</b><small>{s}</small></span>
+                      </label>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </fieldset>
+      ))}
+    </form>
+
+    <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div class="card p-5" data-sa-result>
+        <p class="eyebrow">Your profile</p>
+        <p class="mt-1 text-sm text-muted" data-sa-progress>0 of 18 answered</p>
+        <ul class="mt-4 space-y-3">
+          {CLUSTERS.map((c) => (
+            <li data-sa-bar={c.id}>
+              <div class="flex justify-between text-sm"><span class="font-medium text-navy">{c.name}</span><span class="text-muted" data-sa-score>–</span></div>
+              <div class="mt-1 h-2 rounded-full bg-line"><div class="sa-fill h-2 rounded-full bg-cobalt" style="width:0%"></div></div>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4 text-sm" data-sa-overall></p>
+        <div class="no-print mt-4 flex flex-wrap gap-2">
+          <button type="button" class="btn-primary" data-sa-print>Print / Save as PDF</button>
+          <button type="button" class="btn-ghost" data-sa-reset>Start again</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="card p-5 lg:col-span-2 sa-plan" data-sa-plan hidden>
+      <h2 class="text-xl font-bold">Your development plan</h2>
+      <p class="mt-1 font-serif text-muted">Your strongest and weakest clusters are shown below. Pick two traits to develop this semester and write one action for each, as in Classroom Workshop 1.1.</p>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <div class="callout-emerald"><p class="label">Strongest</p><p class="mt-1 font-semibold" data-sa-top></p></div>
+        <div class="callout-amber"><p class="label">Most room to grow</p><p class="mt-1 font-semibold" data-sa-low></p><p class="mt-1 text-sm" data-sa-tip></p></div>
+      </div>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <label><span class="label">Trait 1 and my action</span><textarea class="field" rows="3" data-meta="action1" placeholder="e.g. Networker: attend two startup events and follow up with one mentor."></textarea></label>
+        <label><span class="label">Trait 2 and my action</span><textarea class="field" rows="3" data-meta="action2" placeholder="e.g. Tolerant of ambiguity: run one smoke test before finishing the plan."></textarea></label>
+      </div>
+      <p class="meta mt-4">This is a reflective classroom exercise based on the trait list in Barringer and Ireland, not a psychometric test. Low scores are not a verdict: they show where practice will help most. Learn more in <a href="/academics/bba/#unit-1">MGT 115 Unit 1</a> and the <a href="/academics/mba/">MBA course</a>.</p>
+    </section>
+  </div>
+</Base>
+
+<script define:vars={{ CLUSTERS: CLUSTERS.map((c) => ({ id: c.id, name: c.name, develop: c.develop, n: c.traits.length })) }}>
+  const KEY = 'bizlab:self-assessment:v1';
+  const root = document.querySelector('[data-sa]');
+  const radios = Array.from(root.querySelectorAll('input[type=radio]'));
+  const metas = Array.from(root.querySelectorAll('[data-meta]'));
+  const total = radios.length / 5;
+
+  const band = (pct) => (pct >= 80 ? 'a clear strength' : pct >= 60 ? 'developing well' : 'room to grow');
+
+  function render() {
+    const sums = {}; const counts = {}; let answered = 0;
+    radios.filter((r) => r.checked).forEach((r) => {
+      answered += 1;
+      sums[r.dataset.cluster] = (sums[r.dataset.cluster] || 0) + Number(r.value);
+      counts[r.dataset.cluster] = (counts[r.dataset.cluster] || 0) + 1;
+    });
+    root.querySelector('[data-sa-progress]').textContent = `${answered} of ${total} answered`;
+    const scores = CLUSTERS.map((c) => {
+      const n = counts[c.id] || 0;
+      const pct = n ? Math.round(((sums[c.id] / n - 1) / 4) * 100) : null;
+      const li = root.querySelector(`[data-sa-bar="${c.id}"]`);
+      li.querySelector('[data-sa-score]').textContent = pct === null ? '–' : `${pct}%`;
+      const fill = li.querySelector('.sa-fill');
+      fill.style.width = `${pct ?? 0}%`;
+      fill.style.background = pct === null ? '' : pct >= 80 ? 'var(--color-emerald)' : pct >= 60 ? 'var(--color-cobalt)' : 'var(--color-gold)';
+      return { ...c, pct, complete: n === c.n };
+    });
+    const done = answered === total;
+    const overall = root.querySelector('[data-sa-overall]');
+    const plan = root.querySelector('[data-sa-plan]');
+    if (!done) {
+      overall.textContent = answered ? 'Answer all eighteen statements to see your development plan.' : 'Choose 1 to 5 for each statement.';
+      plan.hidden = true;
+      return;
+    }
+    const avg = Math.round(scores.reduce((a, s) => a + s.pct, 0) / scores.length);
+    overall.innerHTML = `Overall: <strong>${avg}%</strong> (${band(avg)}).`;
+    const sorted = [...scores].sort((a, b) => b.pct - a.pct);
+    root.querySelector('[data-sa-top]').textContent = `${sorted[0].name} · ${sorted[0].pct}%`;
+    const low = sorted[sorted.length - 1];
+    root.querySelector('[data-sa-low]').textContent = `${low.name} · ${low.pct}%`;
+    root.querySelector('[data-sa-tip]').textContent = low.develop;
+    plan.hidden = false;
+  }
+
+  function save() {
+    const data = { answers: {}, meta: {} };
+    radios.filter((r) => r.checked).forEach((r) => (data.answers[r.name] = r.value));
+    metas.forEach((m) => (data.meta[m.dataset.meta] = m.value));
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage unavailable */ }
+  }
+
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+    radios.forEach((r) => { if (data.answers?.[r.name] === r.value) r.checked = true; });
+    metas.forEach((m) => { m.value = data.meta?.[m.dataset.meta] ?? ''; });
+  } catch { /* ignore bad data */ }
+
+  root.addEventListener('change', () => { render(); save(); });
+  root.addEventListener('input', save);
+  root.querySelector('[data-sa-print]').addEventListener('click', () => window.print());
+  root.querySelector('[data-sa-reset]').addEventListener('click', () => {
+    if (!confirm('Clear all your answers?')) return;
+    radios.forEach((r) => (r.checked = false));
+    metas.forEach((m) => (m.value = ''));
+    try { localStorage.removeItem(KEY); } catch { /* storage unavailable */ }
+    render();
+  });
+  render();
+</script>
+
+<style>
+  .sa-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+  .sa-opt { cursor: pointer; }
+  .sa-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .sa-opt span { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; border: 1.5px solid var(--color-line); border-radius: 0.5rem; padding: 0.4rem 0.2rem; text-align: center; background: #fff; transition: border-color 0.15s, background 0.15s; }
+  .sa-opt b { font-size: 1rem; color: var(--color-navy); }
+  .sa-opt small { font-size: 0.68rem; line-height: 1.15; color: var(--color-muted); }
+  .sa-opt:hover span { border-color: var(--color-cobalt); }
+  .sa-opt input:focus-visible + span { box-shadow: 0 0 0 3px rgb(29 78 216 / 0.25); }
+  .sa-opt input:checked + span { border-color: var(--color-cobalt); background: var(--color-cobalt); }
+  .sa-opt input:checked + span b, .sa-opt input:checked + span small { color: #fff; }
+  @media (max-width: 520px) { .sa-opt small { display: none; } }
+  @media print {
+    .sa-cluster { break-inside: avoid; padding: 0.6rem 0.8rem; }
+    .sa-item { break-inside: avoid; }
+    .sa-opt span { padding: 0.15rem; }
+    .sa-opt input:checked + span { background: #fff; border: 2px solid #000; }
+    .sa-opt input:checked + span b, .sa-opt input:checked + span small { color: #000; font-weight: 700; }
+    [data-sa] { display: block; }
+    aside { position: static; margin-top: 1rem; }
+    .fill-print, .sa-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>

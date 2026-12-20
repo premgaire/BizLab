@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { CANVASES } from '../../lib/canvases';
+
+const TONE: Record<string, string> = {
+  cobalt: 'tone-cobalt',
+  amber: 'tone-amber',
+  emerald: 'tone-emerald',
+  navy: 'tone-navy',
+};
+---
+<Base title="Canvas Builder" description="Fill in and print a Business Model Canvas, Lean Canvas, Value Proposition Canvas, Empathy Map, Customer Persona, Brand Canvas, Social Impact Canvas or Experiment Card in your browser.">
+  <PageHeader eyebrow="Founder Toolkit" title="Canvas builder" lede="Choose a canvas, type straight into its blocks and print it or save it as a PDF for class. Your work saves on this device only and is never sent anywhere.">
+    <nav class="no-print mt-6 flex flex-wrap gap-2" aria-label="Canvases" data-cv-tabs>
+      {CANVASES.map((c, i) => (
+        <a href={`#${c.id}`} data-cv-tab={c.id} class:list={['cv-tab chip no-underline', i === 0 && 'is-active']}>{c.name}</a>
+      ))}
+    </nav>
+  </PageHeader>
+
+  <div class="container-x py-8">
+    {CANVASES.map((c, i) => (
+      <section id={c.id} class:list={['cv-sheet card scroll-mt-24 p-5 md:p-6', i !== 0 && 'cv-hidden']} data-cv={c.id}>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-3xl">
+            <p class="eyebrow cv-screen">{c.unit}</p>
+            <h2 class="cv-title mt-1 text-2xl font-bold">{c.name}</h2>
+            <p class="cv-screen mt-1 font-serif text-muted">{c.intro}</p>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" class="btn-ghost" data-cv-clear>Clear</button>
+            <button type="button" class="btn-primary" data-cv-print>Print / Save as PDF</button>
+          </div>
+        </div>
+
+        <div class="cv-meta mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label><span class="label">Venture / idea</span><input class="field" data-key="_venture" placeholder="e.g. KhetBazaar" /></label>
+          <label><span class="label">Team or student name</span><input class="field" data-key="_team" placeholder="Name, roll no., section" /></label>
+          <label><span class="label">Course</span><input class="field" data-key="_course" placeholder="e.g. MGT 115, BBA Sem V" /></label>
+          <label><span class="label">Date / version</span><input class="field" data-key="_date" placeholder="e.g. 20 Dec 2026, v2" /></label>
+        </div>
+
+        <div class="cv-grid mt-5" style={`--cv-cols:${c.cols};--cv-rows:${c.rows};--cv-areas:${c.areas.map((a) => `"${a}"`).join(' ')}`}>
+          {c.blocks.map((b) => (
+            <label class:list={['cv-block', b.tone && TONE[b.tone], b.round?.split(' ').map((r) => `rd-${r}`)]} style={`grid-area:${b.key}`}>
+              <span class="cv-head">
+                {b.n && <span class="cv-n" aria-hidden="true">{b.n}</span>}
+                <span class="cv-name">{b.title}</span>
+              </span>
+              <textarea class="cv-text" data-key={b.key} placeholder={b.hint} aria-label={b.title}></textarea>
+              <span class="cv-print" data-mirror={b.key} aria-hidden="true"></span>
+            </label>
+          ))}
+        </div>
+
+        <div class="mt-4 flex flex-wrap justify-between gap-2 text-xs text-muted">
+          <span class="cv-screen">Tip: mark guesses with “?” and turn each one into an experiment. Saved on this device.</span>
+          <span>{c.credit ?? 'Canvas layout: BizLab · biz.premgaire.com.np'}{c.credit && ' · Printed from BizLab · biz.premgaire.com.np'}</span>
+        </div>
+      </section>
+    ))}
+
+    <section class="no-print card mt-8 p-6">
+      <h2 class="text-lg font-bold">Which canvas when?</h2>
+      <ul class="mt-3 grid gap-2 font-serif text-muted sm:grid-cols-2">
+        <li><strong class="text-navy">Empathy Map and Persona:</strong> after customer interviews (design thinking, empathise stage).</li>
+        <li><strong class="text-navy">Value Proposition Canvas:</strong> when you design the offer for one segment.</li>
+        <li><strong class="text-navy">Lean Canvas:</strong> for an early idea with many untested assumptions.</li>
+        <li><strong class="text-navy">Business Model Canvas:</strong> for an established or scaling business.</li>
+        <li><strong class="text-navy">Experiment Card:</strong> to test the riskiest assumption on any canvas.</li>
+        <li><strong class="text-navy">Brand and Social Impact Canvas:</strong> for go-to-market and social ventures.</li>
+      </ul>
+      <p class="mt-4 text-sm text-muted">More tools: <a href="/toolkit/">calculators</a> · <a href="/toolkit/entrepreneurial-self-assessment/">entrepreneurial self-assessment</a>.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const sheets = Array.from(document.querySelectorAll<HTMLElement>('[data-cv]'));
+  const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-cv-tab]'));
+
+  const show = (id: string) => {
+    if (!sheets.some((s) => s.dataset.cv === id)) id = sheets[0].dataset.cv!;
+    sheets.forEach((s) => s.classList.toggle('cv-hidden', s.dataset.cv !== id));
+    tabs.forEach((t) => {
+      const on = t.dataset.cvTab === id;
+      t.classList.toggle('is-active', on);
+      if (on) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    });
+  };
+  tabs.forEach((t) =>
+    t.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', `#${t.dataset.cvTab}`);
+      show(t.dataset.cvTab!);
+    }),
+  );
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+
+  // One-time import from the old toolkit Value Proposition Canvas (bizlab:vpc:v1).
+  try {
+    const old = localStorage.getItem('bizlab:vpc:v1');
+    const target = 'bizlab:canvas:value-proposition-canvas:v1';
+    if (old && !localStorage.getItem(target)) {
+      const o = JSON.parse(old);
+      const map: Record<string, string> = { products: 'ps', gainCreators: 'gc', painRelievers: 'pr', jobs: 'jo', gains: 'ga', pains: 'pa', venture: '_venture' };
+      const n: Record<string, string> = {};
+      for (const [from, to] of Object.entries(map)) if (o[from]) n[to] = o[from];
+      if (o.segment) n.jo = `Segment: ${o.segment}\n${n.jo ?? ''}`.trim();
+      if (o.fit) n.ps = `${n.ps ?? ''}\nFit: ${o.fit}`.trim();
+      localStorage.setItem(target, JSON.stringify(n));
+    }
+  } catch { /* storage unavailable */ }
+
+  sheets.forEach((sheet) => {
+    const key = `bizlab:canvas:${sheet.dataset.cv}:v1`;
+    const fields = Array.from(sheet.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-key]'));
+    const mirror = (f: HTMLInputElement | HTMLTextAreaElement) => {
+      const m = sheet.querySelector<HTMLElement>(`[data-mirror="${f.dataset.key}"]`);
+      if (m) m.textContent = f.value;
+    };
+    let saved: Record<string, string> = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch { saved = {}; }
+    fields.forEach((f) => { f.value = saved[f.dataset.key!] ?? ''; mirror(f); });
+    sheet.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement | HTMLTextAreaElement;
+      if (t?.dataset?.key) mirror(t);
+      const data: Record<string, string> = {};
+      fields.forEach((f) => { if (f.value) data[f.dataset.key!] = f.value; });
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* storage unavailable */ }
+    });
+    sheet.querySelector('[data-cv-clear]')?.addEventListener('click', () => {
+      if (!confirm('Clear everything on this canvas?')) return;
+      fields.forEach((f) => { f.value = ''; mirror(f); });
+      try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
+    });
+    sheet.querySelector('[data-cv-print]')?.addEventListener('click', () => {
+      document.body.classList.add('printing-canvas');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-canvas'), 500);
+    });
+  });
+</script>
+
+<style is:global>
+  .cv-tab.is-active { border-color: var(--color-cobalt); background: var(--color-cobalt); color: #fff; }
+  .cv-hidden { display: none; }
+  .cv-grid { display: grid; gap: 0.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .cv-grid { grid-template-columns: var(--cv-cols); grid-template-rows: var(--cv-rows); grid-template-areas: var(--cv-areas); min-height: 34rem; }
+  }
+  @media screen and (max-width: 899px) { .cv-block { grid-area: auto !important; } }
+  .cv-block { display: flex; flex-direction: column; border: 1.5px solid var(--color-line); border-radius: 0.6rem; background: #fff; padding: 0.6rem 0.7rem; min-height: 9rem; }
+  .cv-block:focus-within { border-color: var(--color-cobalt); box-shadow: 0 0 0 3px rgb(29 78 216 / 0.12); }
+  .cv-head { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--color-navy); text-transform: uppercase; letter-spacing: 0.03em; }
+  .cv-n { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; background: var(--color-indigo-soft); color: var(--color-indigo); font-size: 0.7rem; }
+  .cv-text { flex: 1; width: 100%; min-height: 6rem; margin-top: 0.35rem; resize: none; border: 0; outline: none; background: transparent; font-size: 0.9rem; line-height: 1.4; color: var(--color-ink); }
+  .cv-text::placeholder { color: #94a3b8; font-style: italic; }
+  .cv-print { display: none; }
+  .tone-cobalt { border-top: 4px solid var(--color-cobalt); }
+  .tone-amber { border-top: 4px solid var(--color-gold); }
+  .tone-emerald { border-top: 4px solid var(--color-emerald); }
+  .tone-navy { border-top: 4px solid var(--color-navy); }
+  .cv-block[class*='rd-'] { border: 1.5px solid var(--color-gold); background: #fffbeb; }
+  [data-cv='value-proposition-canvas'] .tone-cobalt { border: 1.5px solid var(--color-cobalt); background: #eff6ff; border-radius: 0.2rem; }
+  [data-cv='value-proposition-canvas'] .cv-text { background: transparent; }
+  @media (min-width: 900px), print {
+    .rd-tl { border-top-left-radius: 45% 35%; padding-left: 2.6rem; padding-top: 1.7rem; }
+    .rd-tr { border-top-right-radius: 45% 22%; }
+    .rd-br { border-bottom-right-radius: 45% 22%; }
+    .rd-bl { border-bottom-left-radius: 45% 35%; padding-left: 1.6rem; }
+    .rd-tr, .rd-br { padding-right: 1.8rem; }
+  }
+
+  @page canvas-sheet { size: A4 landscape; margin: 8mm; }
+  @media print {
+    body.printing-canvas main > *:not(.container-x), body.printing-canvas main > .container-x > *:not(.cv-sheet) { display: none !important; }
+    body.printing-canvas .cv-hidden { display: none !important; }
+    body.printing-canvas .cv-sheet { page: canvas-sheet; border: 0; box-shadow: none; padding: 0; }
+    body.printing-canvas main > .container-x { padding: 0; max-width: none; }
+    .cv-screen { display: none; }
+    .cv-title { font-size: 15pt; margin: 0; }
+    .cv-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 2mm; }
+    .cv-meta .field { border: 0; border-bottom: 1px solid #94a3b8; border-radius: 0; padding: 0 0 1mm; font-size: 9pt; }
+    .cv-meta .label { font-size: 7pt; }
+    .cv-meta .field::placeholder { color: transparent; }
+    .cv-grid { grid-template-columns: var(--cv-cols); grid-template-rows: var(--cv-rows); grid-template-areas: var(--cv-areas); height: 150mm; min-height: 0; gap: 2mm; margin-top: 3mm; }
+    .cv-block { min-height: 0; overflow: hidden; padding: 2mm 2.5mm; border-color: #64748b; break-inside: avoid; }
+    .cv-head { font-size: 7.5pt; }
+    .cv-text { display: none; }
+    .cv-print { display: block; white-space: pre-wrap; font-size: 8.5pt; line-height: 1.3; margin-top: 1mm; color: #111; }
+  }
+</style>
