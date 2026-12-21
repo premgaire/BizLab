@@ -58,6 +58,8 @@ function legacyRedirect(path: string): string | null {
 }
 
 const DEFAULT_MODEL = 'gemini-flash-latest';
+const FALLBACK_MODEL = 'gemini-3.5-flash-lite'; // used when the main model is overloaded or slow
+const MODEL_TIMEOUT_MS = 12_000; // per model, so a student waits about 24 seconds at worst
 const MAX_QUESTION = 600;
 const MAX_BODY = 8_000;
 const MAX_HISTORY = 6;
@@ -196,8 +198,19 @@ async function googleReason(res: Response): Promise<string> {
   }
 }
 
-async function askGemini(env: Env, key: string, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
-  const model = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
+/** Ask the main model, then the fallback once if the main one is busy, slow or unavailable. */
+async function askGemini(env: Env, key: string, question: string, history: Turn[], docs: ChatDoc[]) {
+  const main = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
+  try {
+    return { model: main, answer: await askModel(main, key, question, history, docs) };
+  } catch (e) {
+    // A refused key is refused for every model, so a second call would not help.
+    if (main === FALLBACK_MODEL || (e instanceof ChatError && /^gemini_40[13]|API_KEY/.test(e.message))) throw e;
+    return { model: FALLBACK_MODEL, answer: await askModel(FALLBACK_MODEL, key, question, history, docs) };
+  }
+}
+
+async function askModel(model: string, key: string, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
   const context = docs.length
     ? docs.map((d, i) => `[${i + 1}] ${d.title} (${d.url})\n${d.text}`).join('\n\n')
     : 'No matching BizLab page was found for this question.';
@@ -209,18 +222,19 @@ async function askGemini(env: Env, key: string, question: string, history: Turn[
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: 'POST',
+      signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents,
-        generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
+        generationConfig: { temperature: 0.3, maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' } },
       }),
     },
   );
   if (!res.ok) {
     // Report the status and Google's own error codes only: never the message, the question or the key.
     const code = `gemini_${res.status}${await googleReason(res)}`;
-    console.error(`chat: ${code}`);
+    console.error(`chat: ${model} ${code}`);
     throw new ChatError(code);
   }
   const data = (await res.json()) as {
@@ -284,11 +298,11 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   }
 
   try {
-    const answer = await askGemini(env, key, question, cleanHistory(body.history), docs);
-    return json({ mode: 'ai', answer, sources: sourcesOf(docs) });
+    const { model, answer } = await askGemini(env, key, question, cleanHistory(body.history), docs);
+    return json({ mode: 'ai', model, answer, sources: sourcesOf(docs) });
   } catch (e) {
-    const code = e instanceof ChatError ? e.message : 'request_failed';
-    if (!(e instanceof ChatError)) console.error('chat: request to Gemini failed');
+    const code = e instanceof ChatError ? e.message : e instanceof Error && e.name === 'TimeoutError' ? 'gemini_timeout' : 'request_failed';
+    if (!(e instanceof ChatError)) console.error(`chat: ${code}`);
     return json(
       {
         mode: 'offline',
