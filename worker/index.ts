@@ -175,7 +175,12 @@ function cleanHistory(raw: unknown): Turn[] {
     .filter((t, i, arr) => !(i === 0 && t.role === 'model') && !(i > 0 && arr[i - 1].role === t.role));
 }
 
-async function askGemini(env: Env, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
+/** The key as a usable value: stray spaces or line breaks from pasting are dropped, blank counts as missing. */
+function geminiKey(env: Env): string {
+  return typeof env.GEMINI_API_KEY === 'string' ? env.GEMINI_API_KEY.trim() : '';
+}
+
+async function askGemini(env: Env, key: string, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
   const model = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
   const context = docs.length
     ? docs.map((d, i) => `[${i + 1}] ${d.title} (${d.url})\n${d.text}`).join('\n\n')
@@ -188,7 +193,7 @@ async function askGemini(env: Env, question: string, history: Turn[], docs: Chat
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY ?? '' },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents,
@@ -214,8 +219,9 @@ async function askGemini(env: Env, question: string, history: Turn[], docs: Chat
 
 async function handleChat(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+  const key = geminiKey(env);
   if (request.method === 'GET') {
-    return json({ ok: true, ai: Boolean(env.GEMINI_API_KEY), model: env.GEMINI_API_KEY ? env.GEMINI_MODEL || DEFAULT_MODEL : null });
+    return json({ ok: true, ai: Boolean(key), model: key ? env.GEMINI_MODEL || DEFAULT_MODEL : null });
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
@@ -249,7 +255,8 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   const index = await loadIndex(env, url.origin);
   const docs = retrieve(index, question, page);
 
-  if (!env.GEMINI_API_KEY) {
+  if (!key) {
+    console.error('chat: GEMINI_API_KEY is missing or blank in the Worker runtime (Settings > Variables and Secrets)');
     return json({
       mode: 'offline',
       answer: docs.length
@@ -260,7 +267,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   }
 
   try {
-    const answer = await askGemini(env, question, cleanHistory(body.history), docs);
+    const answer = await askGemini(env, key, question, cleanHistory(body.history), docs);
     return json({ mode: 'ai', answer, sources: sourcesOf(docs) });
   } catch {
     return json(

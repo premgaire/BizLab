@@ -37,7 +37,11 @@ npx wrangler secret put GEMINI_API_KEY
 
 ## 3. Check it works
 
-- Open `https://biz.premgaire.com.np/api/chat` in a browser. You should see `{"ok":true,"ai":true,"model":"gemini-flash-latest"}`. If `"ai"` is `false`, the key is not set.
+- Open `https://biz.premgaire.com.np/api/chat` in a browser. You should see `{"ok":true,"ai":true,"model":"gemini-flash-latest"}`. If `"ai"` is `false`, the running Worker has no key. Check that:
+  - the key is under the Worker's **Settings → Variables and Secrets**, not **Settings → Build → Build variables and secrets** (those exist only while the site is building);
+  - the name is exactly `GEMINI_API_KEY`;
+  - it was added to the **bizlab** Worker that serves the domain, and you clicked **Deploy** after adding it.
+- `"ai": true` only means a key is present. If answers still fail, the Worker's logs show the Gemini status code (400 or 403 usually means a bad or restricted key, 429 a quota limit).
 - Then ask the assistant a question on the site, e.g. *"Effectuation vs causation?"*.
 
 ## Local testing
