@@ -180,6 +180,22 @@ function geminiKey(env: Env): string {
   return typeof env.GEMINI_API_KEY === 'string' ? env.GEMINI_API_KEY.trim() : '';
 }
 
+/** An error whose code is safe to show publicly. */
+class ChatError extends Error {}
+
+/** Google's error enums, e.g. "_INVALID_ARGUMENT_API_KEY_INVALID". Free text is ignored. */
+async function googleReason(res: Response): Promise<string> {
+  try {
+    const { error } = (await res.json()) as { error?: { status?: unknown; details?: { reason?: unknown }[] } };
+    return [error?.status, error?.details?.find((d) => d.reason)?.reason]
+      .filter((v): v is string => typeof v === 'string' && /^[A-Z_]{3,60}$/.test(v))
+      .map((v) => `_${v}`)
+      .join('');
+  } catch {
+    return '';
+  }
+}
+
 async function askGemini(env: Env, key: string, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
   const model = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
   const context = docs.length
@@ -202,9 +218,10 @@ async function askGemini(env: Env, key: string, question: string, history: Turn[
     },
   );
   if (!res.ok) {
-    // Log status only: never the question or the key.
-    console.error(`Gemini error ${res.status}`);
-    throw new Error(`gemini_${res.status}`);
+    // Report the status and Google's own error codes only: never the message, the question or the key.
+    const code = `gemini_${res.status}${await googleReason(res)}`;
+    console.error(`chat: ${code}`);
+    throw new ChatError(code);
   }
   const data = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
@@ -269,10 +286,13 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   try {
     const answer = await askGemini(env, key, question, cleanHistory(body.history), docs);
     return json({ mode: 'ai', answer, sources: sourcesOf(docs) });
-  } catch {
+  } catch (e) {
+    const code = e instanceof ChatError ? e.message : 'request_failed';
+    if (!(e instanceof ChatError)) console.error('chat: request to Gemini failed');
     return json(
       {
         mode: 'offline',
+        code,
         error: 'The assistant is busy right now.',
         answer: 'The assistant could not answer just now. These BizLab pages may help:',
         sources: docs.length ? sourcesOf(docs, 4) : [{ title: 'All courses', url: '/academics/' }],
