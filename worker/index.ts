@@ -192,7 +192,11 @@ function geminiKey(env: Env): string {
 }
 
 /** An error whose code is safe to show publicly. */
-class ChatError extends Error {}
+class ChatError extends Error {
+  constructor(code: string, readonly tried: string[] = []) {
+    super(code);
+  }
+}
 
 /** Google's error enums, e.g. "_INVALID_ARGUMENT_API_KEY_INVALID". Free text is ignored. */
 async function googleReason(res: Response): Promise<string> {
@@ -219,18 +223,25 @@ async function askGemini(env: Env, key: string, question: string, history: Turn[
   const models = override ? [override, ...MODELS.filter((m) => m !== override)] : MODELS;
   const deadline = Date.now() + TOTAL_TIMEOUT_MS;
   let last: unknown;
+  const tried: string[] = []; // "model:code" for each model that failed, codes only
   for (const model of models) {
     const left = deadline - Date.now();
     if (left < 1_500) break;
     try {
-      return { model, answer: await askModel(model, key, question, history, page, Math.min(MODEL_TIMEOUT_MS, left)) };
+      return { model, tried, answer: await askModel(model, key, question, history, page, Math.min(MODEL_TIMEOUT_MS, left)) };
     } catch (e) {
       last = e;
+      tried.push(`${model}:${failCode(e)}`);
       // A refused key is refused for every model, so trying the next one would not help.
-      if (e instanceof ChatError && /^gemini_40[13]|API_KEY/.test(e.message)) throw e;
+      if (e instanceof ChatError && /^gemini_40[13]|API_KEY/.test(e.message)) throw new ChatError(e.message, tried);
     }
   }
-  throw last ?? new ChatError('gemini_timeout');
+  throw new ChatError(last ? failCode(last) : 'gemini_timeout', tried);
+}
+
+function failCode(e: unknown): string {
+  if (e instanceof ChatError) return e.message;
+  return e instanceof Error && e.name === 'TimeoutError' ? 'gemini_timeout' : 'request_failed';
 }
 
 interface PageContext { title: string; url: string; text: string }
@@ -335,15 +346,17 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   }
 
   try {
-    const { model, answer } = await askGemini(env, key, question, cleanHistory(body.history), pageCtx);
-    return json({ mode: 'ai', model, answer, sources: sourcesOf(docs) });
+    const { model, tried, answer } = await askGemini(env, key, question, cleanHistory(body.history), pageCtx);
+    return json({ mode: 'ai', model, ...(tried.length ? { tried } : {}), answer, sources: sourcesOf(docs) });
   } catch (e) {
-    const code = e instanceof ChatError ? e.message : e instanceof Error && e.name === 'TimeoutError' ? 'gemini_timeout' : 'request_failed';
-    if (!(e instanceof ChatError)) console.error(`chat: ${code}`);
+    const code = failCode(e);
+    const tried = e instanceof ChatError ? e.tried : [];
+    console.error(`chat: ${code}${tried.length ? ` (tried ${tried.join(', ')})` : ''}`);
     return json(
       {
         mode: 'offline',
         code,
+        tried,
         error: 'The assistant is busy right now.',
         answer: 'The assistant could not answer just now. These BizLab pages may help:',
         sources: docs.length ? sourcesOf(docs, 4) : [{ title: 'All courses', url: '/academics/' }],
