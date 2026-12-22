@@ -1,0 +1,14 @@
+---
+/** "Revise with CaseDeck" card for course sidebars; renders nothing for courses without a deck. */
+import { DECK_FOR_COURSE, deckById } from '../lib/casedeck';
+interface Props { courseId: string }
+const deck = deckById(DECK_FOR_COURSE[Astro.props.courseId] ?? '');
+---
+{deck && (
+  <a href={`/toolkit/casedeck/?deck=${deck.id}`} class="card group block p-5 no-underline transition hover:border-cobalt">
+    <p class="label">Revise with CaseDeck</p>
+    <p class="mt-2 flex items-center gap-2 font-bold text-navy"><span aria-hidden="true">🃏</span> {deck.cards.length} flashcards + 5-question drill</p>
+    <p class="mt-1 text-sm text-muted">{deck.blurb}</p>
+    <span class="mt-2 inline-block text-sm font-semibold text-cobalt group-hover:underline">Start revising →</span>
+  </a>
+)}

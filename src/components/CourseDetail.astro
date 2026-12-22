@@ -2,6 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content';
 import CaseCard from './CaseCard.astro';
 import AdSlot from './AdSlot.astro';
+import CaseDeckLink from './CaseDeckLink.astro';
 import { getCases } from '../lib/cases';
 import { courseById } from '../lib/courses';
 import { getDownloads, type DownloadFile } from '../lib/downloads';
@@ -269,6 +270,7 @@ const kindLabel = (k: DownloadFile['kind']) =>
         {(pastPapers.length > 0 || allTemplates.length > 0 || otherFiles.length > 0) && <li><a href="#downloads" class="flex gap-2 font-semibold text-cobalt no-underline"><span class="w-5 shrink-0" aria-hidden="true">↓</span><span>Past papers &amp; templates</span></a></li>}
       </ol>
     </nav>
+    <CaseDeckLink courseId={entry.id} />
     {d.assessment.length > 0 && (
       <div class="card p-5 text-sm">
         <p class="label">Assessment</p>

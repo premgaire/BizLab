@@ -1,0 +1,536 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { DECKS } from '../../lib/casedeck';
+const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
+---
+<Base title="CaseDeck: Flashcards and Quick Drills for PU Business Courses" description={`Free revision flashcards and 5-question drills for Pokhara University BBA and MBA courses: Entrepreneurship & Innovation, Strategic Management, Business Environment of Nepal, and Operations & Unit Economics. ${total} cards with Nepali examples, progress saved on your phone.`}>
+  <PageHeader eyebrow="Founder Toolkit · Revision" title="CaseDeck: revise in five-minute bursts" lede={`${total} flashcards across four Pokhara University courses, each with a crisp definition and a Nepali example. Flip, mark what you know, and test yourself with a quick 5-question drill.`}>
+    <p class="mt-4 text-sm text-muted">Works best on your phone · Progress stays on this device · Nothing is sent anywhere.</p>
+  </PageHeader>
+
+  <div id="cd" class="container-x py-6 md:py-10">
+    <!-- Deck picker -->
+    <nav aria-label="Decks" class="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+      {DECKS.map((d) => (
+        <button type="button" data-deck={d.id} class="cd-deck snap-start">
+          <span class="text-2xl" aria-hidden="true">{d.icon}</span>
+          <span class="mt-1 block text-left text-[15px] font-bold leading-snug text-navy">{d.title}</span>
+          <span class="block text-left text-xs text-muted">{d.code} · {d.cards.length} cards</span>
+          <span class="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-line"><span class="block h-full rounded-full bg-emerald-500 transition-all" style="width:0%" data-deck-bar></span></span>
+          <span class="mt-1 block text-left text-[11px] text-muted" data-deck-count>0 of {d.cards.length} known</span>
+        </button>
+      ))}
+    </nav>
+
+    <div class="mx-auto mt-6 max-w-2xl">
+      <!-- Mode switch -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl border border-line bg-white p-1" role="tablist" aria-label="Mode">
+          <button type="button" role="tab" class="cd-tab" data-mode="flash" aria-selected="true">🃏 Flashcards</button>
+          <button type="button" role="tab" class="cd-tab" data-mode="drill" aria-selected="false">⚡ 5-question drill</button>
+        </div>
+        <a data-course-link href="/academics/" class="hidden text-sm no-underline sm:inline">Course page →</a>
+      </div>
+
+      <!-- Flashcards -->
+      <section data-panel="flash" class="mt-5">
+        <div class="flex items-center justify-between gap-3 text-sm">
+          <p class="font-semibold text-navy"><span data-pos>1</span> / <span data-len>0</span></p>
+          <label class="flex cursor-pointer items-center gap-2 text-muted">
+            <input type="checkbox" data-only-review class="h-4 w-4 accent-[var(--color-cobalt)]" /> Only cards I haven’t got yet
+          </label>
+        </div>
+        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:0%" data-known-bar></div></div>
+
+        <div class="cd-stage mt-4">
+          <button type="button" class="cd-card" data-card aria-label="Flip card (Space)">
+            <span class="cd-face cd-front" data-front-face>
+              <span class="flex items-center justify-between gap-2">
+                <span class="cd-kind" data-kind>Concept</span>
+                <span class="cd-mark" data-mark hidden></span>
+              </span>
+              <span class="mt-4 block text-xl font-semibold leading-snug text-navy md:text-2xl" data-front></span>
+              <span class="mt-auto block pt-6 text-center text-xs text-muted">Tap to flip<span class="hidden md:inline"> · or press Space</span></span>
+            </span>
+            <span class="cd-face cd-back" data-back-face aria-hidden="true">
+              <span class="block text-xs font-bold uppercase tracking-[0.14em] text-cobalt" data-title></span>
+              <span class="mt-2 block text-[15px] leading-relaxed text-ink md:text-base" data-def></span>
+              <span class="mt-4 block rounded-xl bg-indigo-soft px-4 py-3 text-sm leading-relaxed text-ink">
+                <span class="block text-xs font-bold text-indigo">Nepali example</span>
+                <span class="mt-0.5 block" data-eg></span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <button type="button" class="cd-btn cd-review" data-answer="review">↺ Review again</button>
+          <button type="button" class="cd-btn cd-got" data-answer="got">✓ Got it</button>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-sm">
+          <button type="button" class="cd-link" data-prev>← Previous</button>
+          <button type="button" class="cd-link" data-shuffle>Shuffle</button>
+          <button type="button" class="cd-link" data-next>Next →</button>
+        </div>
+
+        <div data-done hidden class="card mt-4 p-6 text-center">
+          <p class="text-3xl" aria-hidden="true">🎉</p>
+          <p class="mt-2 text-lg font-bold text-navy">You’ve got every card in this deck.</p>
+          <p class="meta mt-1">Test it under pressure with a drill, or reset to go again.</p>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" class="btn-primary" data-go-drill>Take a 5-question drill</button>
+            <button type="button" class="btn-ghost" data-reset>Reset this deck</button>
+          </div>
+        </div>
+        <p class="mt-6 hidden text-center text-xs text-muted md:block">Keys: Space flip · ← → move · 1 review again · 2 got it</p>
+        <p class="mt-4 text-center"><button type="button" class="cd-link text-xs" data-reset>Reset progress for this deck</button></p>
+      </section>
+
+      <!-- Drill -->
+      <section data-panel="drill" hidden class="mt-5">
+        <div data-drill-intro class="card p-6">
+          <h2 class="text-lg font-bold">Quick 5-question drill</h2>
+          <p class="mt-1 text-sm text-muted">Five random situations. Pick the concept that fits; you get the explanation straight away.</p>
+          <div class="mt-4 flex flex-wrap gap-2 text-sm" role="radiogroup" aria-label="Questions from">
+            <label class="cd-pill"><input type="radio" name="scope" value="deck" checked /> <span>This deck</span></label>
+            <label class="cd-pill"><input type="radio" name="scope" value="all" /> <span>All four decks</span></label>
+          </div>
+          <button type="button" class="btn-primary mt-5 w-full sm:w-auto" data-start>Start drill →</button>
+          <p class="meta mt-3" data-best></p>
+        </div>
+
+        <div data-quiz hidden>
+          <div class="flex items-center justify-between text-sm">
+            <p class="font-semibold text-navy">Question <span data-qn>1</span> of 5</p>
+            <p class="text-muted">Score <span data-qscore>0</span></p>
+          </div>
+          <div class="mt-2 flex gap-1.5" data-dots></div>
+          <div class="card mt-4 p-5 md:p-6">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">Which concept fits?</p>
+            <p class="mt-2 text-lg font-semibold leading-snug text-navy" data-cue></p>
+            <p class="mt-1 text-xs text-muted" data-qdeck></p>
+          </div>
+          <div class="mt-3 grid gap-2.5" data-options></div>
+          <div data-explain hidden class="mt-3 rounded-xl border p-4 text-sm leading-relaxed"></div>
+          <button type="button" class="btn-primary mt-4 w-full" data-qnext hidden>Next question →</button>
+        </div>
+
+        <div data-summary hidden class="card p-6 text-center">
+          <p class="text-sm font-bold uppercase tracking-[0.14em] text-cobalt">Drill complete</p>
+          <p class="mt-2 text-5xl font-extrabold text-navy"><span data-final>0</span><span class="text-2xl text-muted"> / 5</span></p>
+          <p class="mt-2 font-semibold text-navy" data-verdict></p>
+          <ul class="mx-auto mt-4 max-w-md space-y-2 text-left text-sm" data-missed></ul>
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            <button type="button" class="btn-primary" data-again>New drill</button>
+            <button type="button" class="btn-ghost" data-review-missed hidden>Review missed cards</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="mt-10 rounded-2xl border border-line bg-white p-5 text-sm">
+        <p class="label">Go deeper</p>
+        <ul class="mt-2 grid gap-2 sm:grid-cols-3">
+          <li><a href="/toolkit/#unit-economics" class="block rounded-lg border border-line px-3 py-2.5 no-underline hover:border-cobalt">🧮 CAC vs LTV calculator →</a></li>
+          <li><a href="/toolkit/#break-even" class="block rounded-lg border border-line px-3 py-2.5 no-underline hover:border-cobalt">🧮 Break-even →</a></li>
+          <li><a href="/cases/" class="block rounded-lg border border-line px-3 py-2.5 no-underline hover:border-cobalt">📚 Nepali case library →</a></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  :global(.cd-deck) {
+    flex: 0 0 72%; max-width: 17rem; border: 1px solid var(--color-line); background: #fff; border-radius: 1rem;
+    padding: 0.9rem 1rem; text-align: left; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  @media (min-width: 768px) { :global(.cd-deck) { max-width: none; } }
+  :global(.cd-deck:hover) { border-color: var(--color-cobalt); }
+  :global(.cd-deck[aria-pressed='true']) { border-color: var(--color-cobalt); box-shadow: inset 0 0 0 1px var(--color-cobalt); background: var(--color-indigo-soft); }
+  :global(.cd-tab) { border-radius: 0.6rem; padding: 0.45rem 0.85rem; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  :global(.cd-tab[aria-selected='true']) { background: var(--color-navy); color: #fff; }
+
+  .cd-stage { perspective: 1400px; }
+  :global(.cd-card) {
+    display: grid; width: 100%; min-height: 21rem; text-align: left; cursor: pointer; border-radius: 1.25rem;
+    transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :global(.cd-card:active) { scale: 0.985; }
+  :global(.cd-card.is-flipped) { transform: rotateY(180deg); }
+  :global(.cd-card:focus-visible) { outline: 3px solid var(--color-cobalt); outline-offset: 4px; }
+  :global(.cd-face) {
+    grid-area: 1 / 1; display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.25rem;
+    border: 1px solid var(--color-line); background: #fff; box-shadow: 0 10px 30px -12px rgb(30 41 59 / 0.25);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  :global(.cd-front) { background: linear-gradient(160deg, #fff 60%, var(--color-indigo-soft)); }
+  :global(.cd-back) { transform: rotateY(180deg); border-color: color-mix(in srgb, var(--color-cobalt) 35%, var(--color-line)); }
+  :global(.cd-kind) { border-radius: 999px; background: var(--color-navy); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.6rem; }
+  :global(.cd-kind.is-scenario) { background: var(--color-cobalt); }
+  :global(.cd-mark) { border-radius: 999px; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; }
+  :global(.cd-mark.is-got) { background: #d1fae5; color: #065f46; }
+  :global(.cd-mark.is-review) { background: #fef3c7; color: #92400e; }
+
+  :global(.cd-btn) { border-radius: 0.9rem; padding: 0.9rem 1rem; font-weight: 700; font-size: 1rem; border: 1px solid; transition: transform 0.1s, background-color 0.15s; }
+  :global(.cd-btn:active) { transform: scale(0.97); }
+  :global(.cd-btn:disabled) { opacity: 0.45; cursor: not-allowed; }
+  :global(.cd-review) { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+  :global(.cd-got) { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+  :global(.cd-link) { color: var(--color-cobalt); font-weight: 600; padding: 0.4rem 0.2rem; }
+  :global(.cd-link:hover) { text-decoration: underline; }
+
+  :global(.cd-pill) { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border: 1px solid var(--color-line); border-radius: 999px; padding: 0.4rem 0.9rem; }
+  :global(.cd-pill:has(input:checked)) { border-color: var(--color-cobalt); background: var(--color-indigo-soft); color: var(--color-navy); font-weight: 600; }
+  :global(.cd-pill input) { accent-color: var(--color-cobalt); }
+  :global(.cd-opt) {
+    display: flex; gap: 0.75rem; align-items: center; width: 100%; text-align: left; border: 1px solid var(--color-line); background: #fff;
+    border-radius: 0.9rem; padding: 0.85rem 1rem; font-weight: 600; color: var(--color-navy); transition: border-color 0.15s, background-color 0.15s;
+  }
+  :global(.cd-opt:hover:not(:disabled)) { border-color: var(--color-cobalt); }
+  :global(.cd-opt .k) { display: grid; place-items: center; flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--color-canvas); border: 1px solid var(--color-line); font-size: 0.75rem; color: var(--color-muted); }
+  :global(.cd-opt.is-right) { border-color: #10b981; background: #ecfdf5; }
+  :global(.cd-opt.is-wrong) { border-color: #f43f5e; background: #fff1f2; }
+  :global(.cd-opt:disabled) { cursor: default; }
+  :global(.cd-dot) { height: 0.4rem; flex: 1; border-radius: 999px; background: var(--color-line); }
+  :global(.cd-dot.is-right) { background: #10b981; }
+  :global(.cd-dot.is-wrong) { background: #f43f5e; }
+  :global(.cd-dot.is-now) { background: var(--color-cobalt); }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.cd-card) { transition: none; }
+  }
+</style>
+
+<script>
+  import { DECKS, deckById, type Card, type Deck } from '../../lib/casedeck';
+
+  type Mark = 'got' | 'review';
+  type Store = { deck: string; marks: Record<string, Record<string, Mark>>; pos: Record<string, number>; best: Record<string, number> };
+  const KEY = 'bizlab:casedeck:v1';
+  const root = document.getElementById('cd')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const shuffle = <T,>(a: T[]) => {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  };
+
+  let store: Store = { deck: DECKS[0].id, marks: {}, pos: {}, best: {} };
+  try {
+    store = { ...store, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+  } catch {
+    /* start fresh */
+  }
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(store));
+    } catch {
+      /* private mode: progress lasts for this visit only */
+    }
+  };
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('deck') && deckById(params.get('deck')!)) store.deck = params.get('deck')!;
+  let mode: 'flash' | 'drill' = params.get('mode') === 'drill' ? 'drill' : 'flash';
+
+  let deck: Deck = deckById(store.deck) ?? DECKS[0];
+  let order: Card[] = [];
+  let i = 0;
+  let flipped = false;
+  const marks = () => (store.marks[deck.id] ??= {});
+
+  /* ------------------------------------------------------------- decks */
+
+  function paintDecks() {
+    for (const d of DECKS) {
+      const btn = $(`[data-deck="${d.id}"]`);
+      const got = d.cards.filter((c) => store.marks[d.id]?.[c.id] === 'got').length;
+      btn.setAttribute('aria-pressed', String(d.id === deck.id));
+      btn.querySelector<HTMLElement>('[data-deck-bar]')!.style.width = `${(got / d.cards.length) * 100}%`;
+      btn.querySelector('[data-deck-count]')!.textContent = `${got} of ${d.cards.length} known`;
+    }
+    const got = deck.cards.filter((c) => marks()[c.id] === 'got').length;
+    $('[data-known-bar]').style.width = `${(got / deck.cards.length) * 100}%`;
+    $<HTMLAnchorElement>('[data-course-link]').href = deck.courseHref;
+  }
+
+  function selectDeck(id: string, keepPos = true) {
+    deck = deckById(id) ?? DECKS[0];
+    store.deck = deck.id;
+    buildOrder(false);
+    i = keepPos ? Math.min(store.pos[deck.id] ?? 0, Math.max(order.length - 1, 0)) : 0;
+    save();
+    syncUrl();
+    paintDecks();
+    showCard();
+    resetDrill();
+  }
+
+  function syncUrl() {
+    const u = new URL(location.href);
+    u.searchParams.set('deck', deck.id);
+    if (mode === 'drill') u.searchParams.set('mode', 'drill');
+    else u.searchParams.delete('mode');
+    history.replaceState(null, '', u);
+  }
+
+  /* -------------------------------------------------------- flashcards */
+
+  const onlyReview = $<HTMLInputElement>('[data-only-review]');
+
+  function buildOrder(shuffled: boolean) {
+    const base = onlyReview.checked ? deck.cards.filter((c) => marks()[c.id] !== 'got') : deck.cards;
+    order = shuffled ? shuffle(base) : [...base];
+  }
+
+  function setFlip(on: boolean) {
+    flipped = on;
+    $('[data-card]').classList.toggle('is-flipped', on);
+    $('[data-front-face]').setAttribute('aria-hidden', String(on));
+    $('[data-back-face]').setAttribute('aria-hidden', String(!on));
+  }
+
+  function showCard() {
+    const empty = order.length === 0;
+    $('[data-done]').hidden = !empty;
+    for (const el of [$('.cd-stage'), $('[data-answer="got"]').parentElement!, $('[data-prev]').parentElement!]) el.hidden = empty;
+    $('[data-len]').textContent = String(order.length);
+    $('[data-pos]').textContent = empty ? '0' : String(i + 1);
+    if (empty) return;
+    const c = order[i];
+    setFlip(false);
+    const kind = $('[data-kind]');
+    kind.textContent = c.kind === 'scenario' ? 'Scenario' : 'Concept';
+    kind.classList.toggle('is-scenario', c.kind === 'scenario');
+    $('[data-front]').textContent = c.front;
+    $('[data-title]').textContent = c.title;
+    $('[data-def]').textContent = c.def;
+    $('[data-eg]').textContent = c.eg;
+    const m = marks()[c.id];
+    const mark = $('[data-mark]');
+    mark.hidden = !m;
+    mark.className = `cd-mark ${m === 'got' ? 'is-got' : 'is-review'}`;
+    mark.textContent = m === 'got' ? '✓ Got it' : '↺ Reviewing';
+    store.pos[deck.id] = i;
+    save();
+  }
+
+  function move(step: number) {
+    if (!order.length) return;
+    i = (i + step + order.length) % order.length;
+    showCard();
+  }
+
+  function answer(m: Mark) {
+    if (!order.length) return;
+    const c = order[i];
+    marks()[c.id] = m;
+    save();
+    paintDecks();
+    if (onlyReview.checked && m === 'got') {
+      order.splice(i, 1);
+      if (i >= order.length) i = 0;
+      showCard();
+    } else if (!onlyReview.checked && deck.cards.every((x) => marks()[x.id] === 'got')) {
+      onlyReview.checked = true;
+      buildOrder(false);
+      showCard();
+    } else move(1);
+  }
+
+  $('[data-card]').addEventListener('click', () => setFlip(!flipped));
+  $$('[data-answer]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.answer as Mark)));
+  $('[data-prev]').addEventListener('click', () => move(-1));
+  $('[data-next]').addEventListener('click', () => move(1));
+  $('[data-shuffle]').addEventListener('click', () => {
+    buildOrder(true);
+    i = 0;
+    showCard();
+  });
+  onlyReview.addEventListener('change', () => {
+    buildOrder(false);
+    i = 0;
+    showCard();
+  });
+  $$('[data-reset]').forEach((b) =>
+    b.addEventListener('click', () => {
+      store.marks[deck.id] = {};
+      onlyReview.checked = false;
+      buildOrder(false);
+      i = 0;
+      save();
+      paintDecks();
+      showCard();
+    }),
+  );
+  $$('[data-deck]').forEach((b) => b.addEventListener('click', () => selectDeck(b.dataset.deck!, true)));
+  $('[data-go-drill]').addEventListener('click', () => setMode('drill'));
+
+  /* ------------------------------------------------------------- drill */
+
+  type Q = { card: Card; deck: Deck; options: string[] };
+  let quiz: Q[] = [];
+  let qi = 0;
+  let score = 0;
+  let results: boolean[] = [];
+  const scope = () => (root.querySelector<HTMLInputElement>('input[name="scope"]:checked')?.value ?? 'deck') as 'deck' | 'all';
+  const bestKey = () => (scope() === 'all' ? 'all' : deck.id);
+
+  function resetDrill() {
+    $('[data-drill-intro]').hidden = false;
+    $('[data-quiz]').hidden = true;
+    $('[data-summary]').hidden = true;
+    const best = store.best[bestKey()];
+    $('[data-best]').textContent = best !== undefined ? `Your best ${scope() === 'all' ? 'across all decks' : `on ${deck.title}`}: ${best} / 5` : '';
+  }
+
+  function startDrill() {
+    const pool = (scope() === 'all' ? DECKS : [deck]).flatMap((d) => d.cards.map((card) => ({ card, deck: d })));
+    quiz = shuffle(pool)
+      .slice(0, 5)
+      .map(({ card, deck: d }) => {
+        const others = shuffle(d.cards.filter((c) => c.id !== card.id)).slice(0, 3).map((c) => c.title);
+        return { card, deck: d, options: shuffle([card.title, ...others]) };
+      });
+    qi = 0;
+    score = 0;
+    results = [];
+    $('[data-drill-intro]').hidden = true;
+    $('[data-summary]').hidden = true;
+    $('[data-quiz]').hidden = false;
+    showQ();
+  }
+
+  function dots() {
+    $('[data-dots]').innerHTML = quiz
+      .map((_, k) => `<span class="cd-dot ${k < results.length ? (results[k] ? 'is-right' : 'is-wrong') : k === qi ? 'is-now' : ''}"></span>`)
+      .join('');
+  }
+
+  function showQ() {
+    const q = quiz[qi];
+    $('[data-qn]').textContent = String(qi + 1);
+    $('[data-qscore]').textContent = String(score);
+    $('[data-cue]').textContent = q.card.cue;
+    $('[data-qdeck]').textContent = scope() === 'all' ? q.deck.title : '';
+    $('[data-options]').innerHTML = q.options
+      .map((o, k) => `<button type="button" class="cd-opt" data-opt="${k}"><span class="k">${k + 1}</span><span>${esc(o)}</span></button>`)
+      .join('');
+    $('[data-explain]').hidden = true;
+    $('[data-qnext]').hidden = true;
+    dots();
+    $<HTMLButtonElement>('[data-opt="0"]').focus({ preventScroll: true });
+  }
+
+  function choose(k: number) {
+    const q = quiz[qi];
+    if (results.length > qi) return; // already answered
+    const right = q.options[k] === q.card.title;
+    results.push(right);
+    if (right) score++;
+    $$<HTMLButtonElement>('[data-opt]').forEach((b, n) => {
+      b.disabled = true;
+      if (q.options[n] === q.card.title) b.classList.add('is-right');
+      else if (n === k) b.classList.add('is-wrong');
+    });
+    const ex = $('[data-explain]');
+    ex.className = `mt-3 rounded-xl border p-4 text-sm leading-relaxed ${right ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'}`;
+    ex.innerHTML = `<p class="font-bold ${right ? 'text-emerald-800' : 'text-rose-800'}">${right ? '✓ Correct' : `✗ It’s ${esc(q.card.title)}`}</p><p class="mt-1 text-ink">${esc(q.card.def)}</p><p class="mt-2 text-muted"><strong class="text-ink">Nepali example:</strong> ${esc(q.card.eg)}</p>`;
+    ex.hidden = false;
+    $('[data-qscore]').textContent = String(score);
+    const next = $<HTMLButtonElement>('[data-qnext]');
+    next.textContent = qi === quiz.length - 1 ? 'See my score →' : 'Next question →';
+    next.hidden = false;
+    next.focus({ preventScroll: true });
+    dots();
+  }
+
+  function finish() {
+    $('[data-quiz]').hidden = true;
+    $('[data-summary]').hidden = false;
+    $('[data-final]').textContent = String(score);
+    $('[data-verdict]').textContent =
+      score === 5 ? 'Perfect. Exam-ready on these concepts.' : score >= 4 ? 'Strong. Tidy up the one you missed.' : score >= 3 ? 'Getting there. Review the misses below.' : 'Worth another pass through the flashcards.';
+    const missed = quiz.filter((_, k) => !results[k]);
+    $('[data-missed]').innerHTML = missed
+      .map((q) => `<li class="rounded-lg border border-line px-3 py-2"><span class="font-semibold text-navy">${esc(q.card.title)}</span> <span class="text-muted">· ${esc(q.deck.title)}</span></li>`)
+      .join('');
+    $('[data-review-missed]').hidden = missed.length === 0;
+    const k = bestKey();
+    store.best[k] = Math.max(store.best[k] ?? 0, score);
+    // Missed cards go back into the review pile.
+    for (const q of missed) (store.marks[q.deck.id] ??= {})[q.card.id] = 'review';
+    save();
+    paintDecks();
+  }
+
+  $('[data-start]').addEventListener('click', startDrill);
+  $('[data-again]').addEventListener('click', startDrill);
+  $('[data-options]').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');
+    if (b) choose(Number(b.dataset.opt));
+  });
+  $('[data-qnext]').addEventListener('click', () => {
+    if (qi < quiz.length - 1) {
+      qi++;
+      showQ();
+    } else finish();
+  });
+  $('[data-review-missed]').addEventListener('click', () => {
+    const first = quiz.find((_, k) => !results[k])!;
+    if (first.deck.id !== deck.id) selectDeck(first.deck.id, false);
+    onlyReview.checked = true;
+    buildOrder(false);
+    i = Math.max(0, order.findIndex((c) => c.id === first.card.id));
+    setMode('flash');
+    showCard();
+  });
+  root.querySelectorAll('input[name="scope"]').forEach((r) => r.addEventListener('change', resetDrill));
+
+  /* -------------------------------------------------------------- modes */
+
+  function setMode(m: 'flash' | 'drill') {
+    mode = m;
+    $$('[data-mode]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === m)));
+    $('[data-panel="flash"]').hidden = m !== 'flash';
+    $('[data-panel="drill"]').hidden = m !== 'drill';
+    if (m === 'drill') resetDrill();
+    syncUrl();
+  }
+  $$('[data-mode]').forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode as 'flash' | 'drill')));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Space flips the card even after a click on Got it / Review again left focus on that button;
+    // form fields, links and the deck and mode buttons keep their normal keys.
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, a, [contenteditable], [data-deck], [data-mode]')) return;
+    if (mode === 'flash' && !$('.cd-stage').hidden) {
+      if (e.key === ' ') {
+        e.preventDefault();
+        setFlip(!flipped);
+      } else if (e.key === 'ArrowRight') move(1);
+      else if (e.key === 'ArrowLeft') move(-1);
+      else if (e.key === '1') answer('review');
+      else if (e.key === '2') answer('got');
+    } else if (mode === 'drill' && !$('[data-quiz]').hidden) {
+      if (/^[1-4]$/.test(e.key) && results.length === qi) choose(Number(e.key) - 1);
+    }
+  });
+
+  // A focused button would also "click" on Space key-up; the flip already happened on key-down.
+  document.addEventListener('keyup', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === ' ' && mode === 'flash' && t.closest('button') && !t.closest('[data-deck], [data-mode]')) e.preventDefault();
+  });
+
+  selectDeck(deck.id, true);
+  setMode(mode);
+</script>

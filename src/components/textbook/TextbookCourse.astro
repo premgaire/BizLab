@@ -3,6 +3,7 @@
 import { render } from 'astro:content';
 import PageHeader from '../PageHeader.astro';
 import ProgramBadges from '../ProgramBadges.astro';
+import CaseDeckLink from '../CaseDeckLink.astro';
 import { getAllTextbooks, pageHref, readMinutes, type Textbook } from '../../lib/textbook';
 import { getDownloads } from '../../lib/downloads';
 interface Props { tb: Textbook }
@@ -153,6 +154,7 @@ const unitFiles = (n: number) => {
         <li><a href="/toolkit/" class="no-underline">All tools and calculators →</a></li>
       </ul>
     </section>
+    <CaseDeckLink courseId={tb.course.id} />
     {papers.length > 0 && (
       <section class="card p-5">
         <h2 class="label">Model questions</h2>

@@ -5,6 +5,7 @@ export const TOOLS: Record<string, ToolLink> = {
   simlab: { label: 'SimLab venture simulation', href: '/toolkit/simlab/', icon: '🎮' },
   'sme-meter': { label: 'SME-Meter health check', href: '/toolkit/sme-meter/', icon: '🩺' },
   ideabank: { label: 'IdeaBank opportunity directory', href: '/toolkit/ideabank/', icon: '💡' },
+  casedeck: { label: 'CaseDeck flashcards and drills', href: '/toolkit/casedeck/', icon: '🃏' },
   pitchready: { label: 'PitchReady investor feedback', href: '/toolkit/pitchready/', icon: '🎤' },
   runway: { label: 'Burn rate & runway', href: '/toolkit/#runway', icon: '🧮' },
   'unit-economics': { label: 'Unit economics (CAC vs LTV)', href: '/toolkit/#unit-economics', icon: '🧮' },
