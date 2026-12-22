@@ -1,0 +1,245 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { IDEAS, SECTORS, CAPITAL, DIFFICULTY, MODELS, type Idea } from '../../lib/ideabank';
+import { getCases } from '../../lib/cases';
+
+/*
+ * Aggregate figures only, from the Stage 1 report of past BizLab venture ideas (if present).
+ * Venture names, cohorts and any per-team detail are never read into the page.
+ */
+interface Report {
+  totals?: { ideasCatalogued?: number; cohortsCovered?: number };
+  shares?: { foodAndAgriShare?: number; physicalProductShare?: number; highTechShare?: number };
+}
+let report: Report | null = null;
+const reportPath = path.join(process.cwd(), '_analytics', 'startup_ideas_report.json');
+if (fs.existsSync(reportPath)) {
+  const raw = JSON.parse(fs.readFileSync(reportPath, 'utf8')) as Report;
+  report = { totals: raw.totals, shares: raw.shares };
+}
+const pct = (x?: number) => (typeof x === 'number' ? `${Math.round(x * 100)}%` : '');
+
+const cases = await getCases();
+const caseTitle = new Map(cases.map((c) => [c.id, c.data.title]));
+const scalable = (i: Idea) => i.model === 'saas' || i.model === 'marketplace' || i.model === 'b2b';
+const searchText = (i: Idea) =>
+  [i.headline, i.pain, i.who, i.revenue, SECTORS[i.sector].label, MODELS[i.model], ...i.angles, i.risk, i.moat].join(' ').toLowerCase();
+const canvasStarter = (i: Idea) =>
+  JSON.stringify({
+    pr: i.canvas?.pr ?? `${i.headline}. ${i.pain}`,
+    cs: i.canvas?.cs ?? i.who,
+    rs: i.canvas?.rs ?? i.revenue,
+  });
+
+const groups = [
+  { key: 'sector', label: 'Sector', options: Object.entries(SECTORS).map(([v, s]) => ({ v, l: `${s.icon} ${s.label}` })) },
+  { key: 'capital', label: 'Capital needed', options: Object.entries(CAPITAL).map(([v, c]) => ({ v, l: `${c.label} · ${c.range.replace('NPR ', '')}` })) },
+  { key: 'difficulty', label: 'Difficulty', options: Object.entries(DIFFICULTY).map(([v, l]) => ({ v, l })) },
+  { key: 'model', label: 'Business model', options: Object.entries(MODELS).map(([v, l]) => ({ v, l })) },
+];
+const CAP_STYLE = { low: 'bg-emerald-50 text-emerald-800 ring-emerald-200', medium: 'bg-amber-50 text-amber-800 ring-amber-200', high: 'bg-rose-50 text-rose-800 ring-rose-200' };
+---
+<Base title="IdeaBank: Startup Opportunities in Nepal" description="A free, searchable directory of 20 problem-first startup opportunities in Nepal across logistics, agri-supply chains, tourism, fintech and SME compliance, health and elder care, edtech and the circular economy. Filter by sector, capital, difficulty and business model.">
+  <PageHeader eyebrow="Founder Toolkit · Opportunities" title="IdeaBank: real problems worth building for" lede="Twenty everyday Nepali problems, written problem-first. Filter by sector, capital and difficulty, explore the venture angles, then test one with a Lean Canvas.">
+    <p class="mt-4 text-sm text-muted">Starting points, not business plans: every idea needs customer interviews before you build.</p>
+  </PageHeader>
+
+  {report?.totals?.ideasCatalogued && (
+    <section class="border-b border-line bg-indigo-soft/60">
+      <div class="container-x grid gap-4 py-6 md:grid-cols-[1.2fr_2fr] md:items-center">
+        <p class="text-sm text-ink"><strong class="text-navy">Why these problems?</strong> We looked at {report.totals.ideasCatalogued} venture ideas from {report.totals.cohortsCovered} BizLab MBA cohorts (2019–2025). Most clustered in food and physical products; few were scalable tech or B2B. IdeaBank points you at the gaps.</p>
+        <dl class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-lg bg-white p-3"><dt class="text-[11px] text-muted">Food &amp; agri ideas</dt><dd class="text-xl font-bold text-navy">{pct(report.shares?.foodAndAgriShare)}</dd></div>
+          <div class="rounded-lg bg-white p-3"><dt class="text-[11px] text-muted">Physical products</dt><dd class="text-xl font-bold text-navy">{pct(report.shares?.physicalProductShare)}</dd></div>
+          <div class="rounded-lg bg-white p-3"><dt class="text-[11px] text-muted">High-tech ventures</dt><dd class="text-xl font-bold text-navy">{pct(report.shares?.highTechShare)}</dd></div>
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <div id="ib" class="container-x py-8 md:py-10">
+    <div class="space-y-4">
+      <label class="relative block">
+        <span class="sr-only">Search ideas</span>
+        <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" data-q placeholder="Search problems, customers or models (e.g. farmers, QR, homestay)" class="field w-full py-3 pl-11 text-base" autocomplete="off" />
+      </label>
+      <div class="grid gap-3 lg:grid-cols-2">
+        {groups.map((g) => (
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={g.label} data-group={g.key}>
+            <span class="label mr-1 w-full sm:w-auto">{g.label}</span>
+            <button type="button" class="ib-pill" data-v="" aria-pressed="true">All</button>
+            {g.options.map((o) => <button type="button" class="ib-pill" data-v={o.v} aria-pressed="false">{o.l}</button>)}
+          </div>
+        ))}
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
+        <p class="text-muted" aria-live="polite"><strong class="text-navy" data-count>{IDEAS.length}</strong> of {IDEAS.length} ideas</p>
+        <button type="button" class="font-semibold text-cobalt hover:underline" data-clear hidden>Clear filters</button>
+      </div>
+    </div>
+
+    <ul class="mt-6 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3" data-list>
+      {IDEAS.map((i) => (
+        <li
+          class="ib-card card flex flex-col p-5"
+          data-sector={i.sector}
+          data-capital={i.capital}
+          data-difficulty={i.difficulty}
+          data-model={i.model}
+          data-search={searchText(i)}
+          id={i.id}
+        >
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+            <span class="rounded-full bg-indigo-soft px-2 py-0.5 text-indigo">{SECTORS[i.sector].icon} {SECTORS[i.sector].label}</span>
+            <span class="rounded-full bg-canvas px-2 py-0.5 text-muted ring-1 ring-line">{DIFFICULTY[i.difficulty]}</span>
+            {scalable(i) && <span class="rounded-full bg-cobalt/10 px-2 py-0.5 text-cobalt" title="Scalable tech and B2B models were rare among past BizLab cohort ideas">Gap-filler</span>}
+          </div>
+          <h2 class="mt-3 text-lg font-bold leading-snug text-navy">{i.headline}</h2>
+          <p class="mt-1.5 text-[15px] leading-relaxed text-ink">{i.pain}</p>
+          <dl class="mt-4 space-y-2 text-sm">
+            <div><dt class="label">Who feels the pain</dt><dd class="mt-0.5 text-ink">{i.who}</dd></div>
+            <div><dt class="label">Revenue model</dt><dd class="mt-0.5 text-ink">{i.revenue}</dd></div>
+          </dl>
+          <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+            <span class:list={['rounded-md px-2 py-1 ring-1', CAP_STYLE[i.capital]]}>Capital: {i.start}</span>
+            <span class="rounded-md bg-white px-2 py-1 text-navy ring-1 ring-line">{MODELS[i.model]}</span>
+          </div>
+          <details class="ib-more mt-auto pt-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg border border-line px-3 py-2 text-sm font-semibold text-cobalt hover:border-cobalt">
+              <span>Explore angles</span><span class="ib-chev" aria-hidden="true">▾</span>
+            </summary>
+            <div class="space-y-3 pt-3 text-sm text-ink">
+              <div>
+                <p class="label">Venture angles</p>
+                <ol class="mt-1 list-decimal space-y-1 pl-5">{i.angles.map((a) => <li>{a}</li>)}</ol>
+              </div>
+              <div class="rounded-lg bg-rose-50/70 p-3"><p class="label text-rose-800">Biggest risk in Nepal</p><p class="mt-0.5">{i.risk}</p></div>
+              <div class="rounded-lg bg-emerald-50/70 p-3"><p class="label text-emerald-800">Possible moat</p><p class="mt-0.5">{i.moat}</p></div>
+              <div><p class="label">Test it first</p><p class="mt-0.5">{i.test}</p></div>
+              {i.cases && i.cases.some((c) => caseTitle.has(c)) && (
+                <div>
+                  <p class="label">Related BizLab cases</p>
+                  <ul class="mt-1 space-y-0.5">{i.cases.filter((c) => caseTitle.has(c)).map((c) => <li><a href={`/cases/${c}/`} class="no-underline">{caseTitle.get(c)} →</a></li>)}</ul>
+                </div>
+              )}
+              <a href="/toolkit/canvas/#lean-canvas" class="btn-primary w-full justify-center no-underline" data-canvas={canvasStarter(i)}>Build Lean Canvas →</a>
+              <p class="meta text-center">Starts the canvas with this problem if yours is empty.</p>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+    <div data-empty hidden class="mt-8 rounded-xl border border-dashed border-line p-8 text-center">
+      <p class="font-semibold text-navy">No ideas match those filters.</p>
+      <p class="mt-1 text-sm text-muted">Try fewer filters, or <button type="button" class="font-semibold text-cobalt hover:underline" data-clear2>clear them all</button>.</p>
+    </div>
+
+    <section class="mt-12 grid gap-4 rounded-2xl border border-line bg-white p-6 md:grid-cols-[1fr_auto] md:items-center">
+      <div>
+        <h2 class="text-lg font-bold">Found a problem worth solving?</h2>
+        <p class="mt-1 text-sm text-muted">Map it on a Lean Canvas, check the numbers with the unit economics and break-even calculators, then try running it in SimLab.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/toolkit/canvas/#lean-canvas" class="btn-primary no-underline">Lean Canvas</a>
+        <a href="/toolkit/#unit-economics" class="btn-ghost no-underline">Unit economics</a>
+        <a href="/toolkit/simlab/" class="btn-ghost no-underline">SimLab</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  :global(.ib-pill) {
+    border: 1px solid var(--color-line); background: #fff; color: var(--color-ink);
+    border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.8rem; font-weight: 500;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  :global(.ib-pill:hover) { border-color: var(--color-cobalt); color: var(--color-cobalt); }
+  :global(.ib-pill[aria-pressed='true']) { background: var(--color-indigo); border-color: var(--color-indigo); color: #fff; }
+  .ib-more[open] .ib-chev { transform: rotate(180deg); }
+  .ib-chev { transition: transform 0.15s; }
+  .ib-more summary::-webkit-details-marker { display: none; }
+</style>
+
+<script>
+  const root = document.getElementById('ib')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('.ib-card')];
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const KEYS = ['sector', 'capital', 'difficulty', 'model'] as const;
+  type Key = (typeof KEYS)[number];
+  const state: Record<Key, string> & { q: string } = { sector: '', capital: '', difficulty: '', model: '', q: '' };
+
+  // Start from the URL, so a filtered view can be shared (e.g. ?sector=agri&capital=low).
+  const params = new URLSearchParams(location.search);
+  for (const k of KEYS) state[k] = params.get(k) ?? '';
+  state.q = params.get('q') ?? '';
+  q.value = state.q;
+
+  function apply() {
+    const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const c of cards) {
+      const ok = KEYS.every((k) => !state[k] || c.dataset[k] === state[k]) && words.every((w) => c.dataset.search!.includes(w));
+      c.hidden = !ok;
+      if (ok) shown++;
+    }
+    root.querySelector('[data-count]')!.textContent = String(shown);
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
+    const active = KEYS.some((k) => state[k]) || state.q;
+    root.querySelector<HTMLElement>('[data-clear]')!.hidden = !active;
+    root.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+      const k = g.dataset.group as Key;
+      g.querySelectorAll<HTMLButtonElement>('.ib-pill').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v ?? '') === state[k])));
+    });
+    const p = new URLSearchParams();
+    for (const k of KEYS) if (state[k]) p.set(k, state[k]);
+    if (state.q) p.set('q', state.q);
+    history.replaceState(null, '', `${location.pathname}${p.size ? `?${p}` : ''}${location.hash}`);
+  }
+
+  root.querySelectorAll<HTMLElement>('[data-group]').forEach((g) =>
+    g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.ib-pill');
+      if (!b) return;
+      const k = g.dataset.group as Key;
+      state[k] = state[k] === b.dataset.v ? '' : (b.dataset.v ?? '');
+      apply();
+    }),
+  );
+  q.addEventListener('input', () => {
+    state.q = q.value.trim();
+    apply();
+  });
+  const clear = () => {
+    for (const k of KEYS) state[k] = '';
+    state.q = '';
+    q.value = '';
+    apply();
+  };
+  root.querySelector('[data-clear]')!.addEventListener('click', clear);
+  root.querySelector('[data-clear2]')!.addEventListener('click', clear);
+
+  // "Build Lean Canvas": seed the canvas with this problem, but never overwrite a canvas in progress.
+  const CANVAS_KEY = 'bizlab:canvas:lean-canvas:v1';
+  root.querySelectorAll<HTMLAnchorElement>('[data-canvas]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        const existing = JSON.parse(localStorage.getItem(CANVAS_KEY) || '{}') as Record<string, string>;
+        if (!Object.values(existing).some((v) => v && v.trim())) localStorage.setItem(CANVAS_KEY, a.dataset.canvas!);
+      } catch {
+        /* storage unavailable: the canvas still opens empty */
+      }
+    }),
+  );
+
+  // Open a card linked by #id.
+  if (location.hash) {
+    const card = document.getElementById(location.hash.slice(1));
+    card?.querySelector('details')?.setAttribute('open', '');
+  }
+  apply();
+</script>
