@@ -1,0 +1,303 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { PILLARS, SECTORS, REVENUE_BRACKETS } from '../../lib/smemeter';
+
+let n = 0;
+---
+<Base title="SME-Meter: 3-Minute Business Health Check" description="A free 3-minute health check for Nepali shops, cafés, clinics, service businesses and student startups. Answer 12 questions on cash, sales, operations and digital, get a health score and a printable one-page action plan.">
+  <div class="no-print">
+    <PageHeader eyebrow="Founder Toolkit · Diagnostic" title="SME-Meter: how healthy is your business?" lede="Twelve quick questions on cash, customers, operations and digital. Get a health score out of 100 and a one-page action plan you can print and stick on the wall.">
+      <p class="mt-4 text-sm text-muted">About 3 minutes · For shops, cafés, clinics, service businesses and student startups · Your answers stay on this device and are never sent anywhere.</p>
+    </PageHeader>
+  </div>
+
+  <div id="sme" class="container-x py-8 md:py-10">
+    <form data-form class="no-print mx-auto max-w-3xl space-y-6">
+      <section class="card p-5 md:p-6">
+        <h2 class="text-lg font-bold">Your business <span class="text-sm font-normal text-muted">(optional)</span></h2>
+        <p class="meta mt-0.5">Used only to tailor the advice and print on your plan.</p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <label class="block text-sm"><span class="label">Business name</span>
+            <input name="name" maxlength="60" class="field mt-1 w-full" placeholder="e.g. Himal Fresh Mart" autocomplete="organization" />
+          </label>
+          <label class="block text-sm"><span class="label">Sector</span>
+            <select name="sector" class="field mt-1 w-full">
+              <option value="">Choose…</option>
+              {SECTORS.map((s) => <option value={s.id}>{s.label}</option>)}
+            </select>
+          </label>
+          <label class="block text-sm"><span class="label">Monthly revenue</span>
+            <select name="revenue" class="field mt-1 w-full">
+              <option value="">Choose…</option>
+              {REVENUE_BRACKETS.map((r) => <option value={r}>{r}</option>)}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {PILLARS.map((p) => (
+        <fieldset class="card p-5 md:p-6">
+          <legend class="sr-only">{p.name}</legend>
+          <p class="flex items-center gap-2 text-lg font-bold text-navy" aria-hidden="true"><span>{p.icon}</span>{p.name}</p>
+          <ol class="mt-4 space-y-6">
+            {p.questions.map((q) => {
+              n += 1;
+              return (
+                <li>
+                  <p class="font-medium text-navy" id={`q-${q.id}`}><span class="mr-1 text-muted">{n}.</span> {q.text}</p>
+                  <div class="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-labelledby={`q-${q.id}`}>
+                    {q.options.map((o, i) => (
+                      <label class="sme-opt">
+                        <input type="radio" name={q.id} value={i + 1} />
+                        <span class="sme-num">{i + 1}</span>
+                        <span class="text-[13px] leading-snug">{o}</span>
+                      </label>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </fieldset>
+      ))}
+
+      <div class="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
+        <div class="min-w-[10rem] flex-1">
+          <p class="text-sm font-semibold text-navy"><span data-count>0</span> of 12 answered</p>
+          <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-cobalt transition-all" style="width:0%" data-bar></div></div>
+        </div>
+        <button type="submit" class="btn-primary" data-submit disabled>See my health score →</button>
+      </div>
+    </form>
+
+    <!-- Result: also the printable one-page action plan -->
+    <section data-result hidden class="mx-auto mt-10 max-w-3xl">
+      <div class="sme-print-only mb-4 hidden border-b border-line pb-3">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">BizLab SME-Meter · Action plan</p>
+        <p class="mt-1 text-xl font-bold text-navy" data-p-name></p>
+        <p class="text-sm text-muted" data-p-meta></p>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center md:p-8">
+          <div class="text-center">
+            <div class="sme-ring mx-auto" data-ring style="--p:0">
+              <div><p class="text-4xl font-extrabold text-navy" data-score>0</p><p class="text-xs text-muted">out of 100</p></div>
+            </div>
+            <p class="mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold" data-status></p>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" data-headline>Your business health</h2>
+            <ul class="mt-4 space-y-3" data-pillars></ul>
+          </div>
+        </div>
+      </div>
+
+      <section class="mt-6">
+        <h2 class="text-xl font-bold">Top 3 priority actions</h2>
+        <p class="meta mt-0.5 no-print">Picked from your lowest-scoring answers and pillars.</p>
+        <ol class="mt-4 space-y-4" data-actions></ol>
+      </section>
+
+      <section class="sme-print-only mt-6 hidden">
+        <h2 class="text-base font-bold">30-day check-in</h2>
+        <p class="mt-1 text-sm">Date to review: ____________ · Re-take the SME-Meter and compare your score: ______ → ______</p>
+      </section>
+
+      <div class="no-print mt-6 flex flex-wrap gap-2">
+        <button type="button" class="btn-primary" data-print>Print / Save 1-page action plan</button>
+        <button type="button" class="btn-ghost" data-edit>Change my answers</button>
+        <button type="button" class="btn-ghost" data-reset>Start over</button>
+      </div>
+
+      <aside class="no-print mt-10 rounded-2xl border border-line bg-white p-6">
+        <p class="label">Keep going with BizLab</p>
+        <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+          <li><a href="/toolkit/#break-even" class="block rounded-lg border border-line px-4 py-3 no-underline hover:border-cobalt">🧮 Break-even calculator →</a></li>
+          <li><a href="/toolkit/#runway" class="block rounded-lg border border-line px-4 py-3 no-underline hover:border-cobalt">🧮 Burn rate &amp; runway →</a></li>
+          <li><a href="/toolkit/canvas/#lean-canvas" class="block rounded-lg border border-line px-4 py-3 no-underline hover:border-cobalt">🧩 Lean Canvas →</a></li>
+        </ul>
+        <p class="mt-5 text-sm text-muted">Want this as a workshop for your business association, cooperative or college, or one-to-one advice? <a href="/collaborate/">Work with BizLab →</a></p>
+      </aside>
+      <p class="sme-print-only mt-6 hidden text-[11px] text-muted">biz.premgaire.com.np/toolkit/sme-meter/ · A self-assessment for guidance only, not financial, tax or legal advice.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  :global(.sme-opt) {
+    position: relative; display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;
+    border: 1px solid var(--color-line); background: #fff; border-radius: 0.6rem; padding: 0.6rem 0.7rem;
+    color: var(--color-ink); transition: border-color 0.15s, background-color 0.15s;
+  }
+  :global(.sme-opt:hover) { border-color: var(--color-cobalt); }
+  :global(.sme-opt input) { position: absolute; opacity: 0; pointer-events: none; }
+  :global(.sme-opt:has(input:checked)) { border-color: var(--color-cobalt); background: var(--color-indigo-soft); box-shadow: inset 0 0 0 1px var(--color-cobalt); color: var(--color-navy); }
+  :global(.sme-opt:has(input:focus-visible)) { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
+  :global(.sme-num) {
+    display: grid; place-items: center; flex-shrink: 0; width: 1.35rem; height: 1.35rem; border-radius: 999px;
+    background: var(--color-canvas); border: 1px solid var(--color-line); font-size: 0.72rem; font-weight: 700; color: var(--color-muted);
+  }
+  :global(.sme-opt:has(input:checked) .sme-num) { background: var(--color-cobalt); border-color: var(--color-cobalt); color: #fff; }
+  .sme-ring {
+    --c: var(--color-cobalt);
+    width: 9rem; height: 9rem; border-radius: 999px; display: grid; place-items: center;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--color-line) 0);
+  }
+  .sme-ring > div { width: 7.4rem; height: 7.4rem; border-radius: 999px; background: #fff; display: grid; place-content: center; text-align: center; }
+  @media print {
+    @page { size: A4; margin: 10mm 12mm; }
+    :global(html) { font-size: 12.5px; }
+    :global(.sme-print-only) { display: block !important; }
+    :global(#sme) { padding: 0 !important; }
+    :global(#sme [data-result]) { margin-top: 0 !important; }
+    :global(#sme .card), :global(#sme [data-actions] > li) { break-inside: avoid; box-shadow: none !important; }
+    :global(#sme [data-actions]) { margin-top: 0.6rem !important; }
+    :global(#sme [data-actions] > li) { padding: 0.55rem 0.9rem !important; margin-top: 0.5rem !important; }
+    :global(#sme [data-actions] h3) { font-size: 1.05rem !important; }
+    :global(#sme [data-actions] ul) { font-size: 1rem !important; }
+    :global(#sme .card > div) { padding: 1rem 1.2rem !important; gap: 1rem !important; }
+    :global(#sme [data-headline]) { font-size: 1.05rem !important; }
+    :global(#sme .sme-ring) { width: 7rem; height: 7rem; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    :global(#sme .sme-ring > div) { width: 5.6rem; height: 5.6rem; }
+    :global(#sme [data-pillars] *), :global(#sme [data-status]) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script>
+  import { QUESTIONS, SECTORS, evaluate, band, type Sector, type Status } from '../../lib/smemeter';
+
+  const KEY = 'bizlab:sme-meter:v1';
+  const root = document.getElementById('sme')!;
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const result = root.querySelector<HTMLElement>('[data-result]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  const STATUS_STYLE: Record<Status, { pill: string; ring: string; line: string }> = {
+    Strong: { pill: 'bg-emerald-100 text-emerald-800', ring: '#059669', line: 'Strong foundations. Keep the habits and build on your best pillar.' },
+    Growing: { pill: 'bg-blue-100 text-blue-800', ring: '#1d4ed8', line: 'Good basics with clear gaps. Fix the weakest pillar next.' },
+    'Needs Attention': { pill: 'bg-amber-100 text-amber-800', ring: '#d97706', line: 'Several weak spots are holding the business back. Start with the three actions below.' },
+    'At Risk': { pill: 'bg-rose-100 text-rose-800', ring: '#e11d48', line: 'The business is exposed: a slow season or one shock could hurt badly. Act on the three steps below this month.' },
+  };
+  const BAR = { good: 'bg-emerald-500', mid: 'bg-amber-500', low: 'bg-rose-500' };
+
+  type Saved = { answers: Record<string, number>; name: string; sector: string; revenue: string; shown: boolean };
+
+  function read(): Saved {
+    const fd = new FormData(form);
+    const answers: Record<string, number> = {};
+    for (const q of QUESTIONS) {
+      const v = Number(fd.get(q.id));
+      if (v) answers[q.id] = v;
+    }
+    return { answers, name: String(fd.get('name') ?? '').trim(), sector: String(fd.get('sector') ?? ''), revenue: String(fd.get('revenue') ?? ''), shown: !result.hidden };
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(read()));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  function progress() {
+    const count = Object.keys(read().answers).length;
+    $('[data-count]').textContent = String(count);
+    $('[data-bar]').style.width = `${(count / QUESTIONS.length) * 100}%`;
+    const btn = $<HTMLButtonElement>('[data-submit]');
+    btn.disabled = count < QUESTIONS.length;
+    btn.textContent = count < QUESTIONS.length ? `Answer ${QUESTIONS.length - count} more` : 'See my health score →';
+  }
+
+  function render() {
+    const s = read();
+    const sector = (s.sector || undefined) as Sector | undefined;
+    const r = evaluate(s.answers, sector);
+    const st = STATUS_STYLE[r.status];
+
+    $('[data-score]').textContent = String(r.score);
+    const ring = $('[data-ring]');
+    ring.style.setProperty('--p', String(r.score));
+    ring.style.setProperty('--c', st.ring);
+    const pill = $('[data-status]');
+    pill.textContent = r.status;
+    pill.className = `mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold ${st.pill}`;
+    $('[data-headline]').textContent = r.critical
+      ? `A good average, but ${r.critical.name.toLowerCase()} scores only ${r.critical.score}. One weak pillar can sink an otherwise healthy business, so fix it first.`
+      : st.line;
+
+    $('[data-pillars]').innerHTML = r.pillars
+      .map((p) => `<li><div class="flex items-baseline justify-between text-sm"><span class="font-semibold text-navy">${p.icon} ${esc(p.name)}</span><span class="font-bold text-navy">${p.score}</span></div>
+        <div class="mt-1 h-2.5 overflow-hidden rounded-full bg-line" role="img" aria-label="${esc(p.name)}: ${p.score} out of 100"><div class="h-full rounded-full ${BAR[band(p.score)]}" style="width:${Math.max(3, p.score)}%"></div></div></li>`)
+      .join('');
+
+    $('[data-actions]').innerHTML = r.actions
+      .map((a, i) => {
+        const steps = [a.firstStep, ...a.steps.slice(1)];
+        const tag = a.answer >= 4 ? '<span class="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">Keep strengthening</span>' : '';
+        return `<li class="card p-5">
+          <p class="text-xs font-bold uppercase tracking-wide text-cobalt">Priority ${i + 1} · ${esc(a.pillar)}${tag}</p>
+          <h3 class="mt-1 text-lg font-bold text-navy">${esc(a.title)}</h3>
+          <p class="mt-1 text-sm text-muted">${esc(a.why)}</p>
+          <ul class="mt-3 space-y-1.5 text-[15px] text-ink">${steps.map((t) => `<li class="flex gap-2"><span class="mt-0.5 inline-block h-4 w-4 shrink-0 rounded border border-slate-400" aria-hidden="true"></span><span>${esc(t)}</span></li>`).join('')}</ul>
+          ${a.tool ? `<p class="no-print mt-3 text-sm"><a href="${a.tool.href}" class="no-underline">Use the ${esc(a.tool.label.toLowerCase())} →</a></p>` : ''}
+        </li>`;
+      })
+      .join('');
+
+    const sectorLabel = SECTORS.find((x) => x.id === s.sector)?.label;
+    $('[data-p-name]').textContent = s.name || 'My business';
+    $('[data-p-meta]').textContent = [sectorLabel, s.revenue, `Score ${r.score}/100 (${r.status})`, new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ');
+  }
+
+  form.addEventListener('change', () => {
+    progress();
+    if (!result.hidden) render();
+    save();
+  });
+  form.addEventListener('input', save);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (Object.keys(read().answers).length < QUESTIONS.length) return;
+    result.hidden = false;
+    render();
+    save();
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('[data-print]').addEventListener('click', () => window.print());
+  $('[data-edit]').addEventListener('click', () => form.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('[data-reset]').addEventListener('click', () => {
+    form.reset();
+    result.hidden = true;
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
+    progress();
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Restore a saved check on this device.
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+    if (saved) {
+      for (const [id, v] of Object.entries(saved.answers ?? {})) {
+        const input = form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(id)}"][value="${Number(v)}"]`);
+        if (input) input.checked = true;
+      }
+      (form.elements.namedItem('name') as HTMLInputElement).value = saved.name ?? '';
+      (form.elements.namedItem('sector') as HTMLSelectElement).value = saved.sector ?? '';
+      (form.elements.namedItem('revenue') as HTMLSelectElement).value = saved.revenue ?? '';
+      if (saved.shown && Object.keys(saved.answers ?? {}).length === QUESTIONS.length) {
+        result.hidden = false;
+        render();
+      }
+    }
+  } catch {
+    /* ignore a corrupt save */
+  }
+  progress();
+</script>

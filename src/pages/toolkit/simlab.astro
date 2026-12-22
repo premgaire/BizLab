@@ -1,0 +1,503 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { SCENARIOS, short } from '../../lib/simlab';
+
+const scenarios = Object.values(SCENARIOS);
+const BBA = '/academics/courses/entrepreneurship-innovation-bba';
+---
+<Base title="SimLab: Run a Nepali Venture for Six Quarters" description="SimLab is a free, turn-based business simulation for BBA and MBA students. Run a Pokhara café, a D2C Nepali brand or a B2B SaaS startup for six quarters: set price, marketing and quality, face local events like Dashain and transport strikes, and see your grade and valuation.">
+  <PageHeader eyebrow="Founder Toolkit · Simulation" title="SimLab: run a Nepali venture for six quarters" lede="Pick a venture, set price, marketing and quality each quarter, and react to Dashain surges, strikes and viral reviews. Six quarters later, the board grades you.">
+    <p class="mt-4 text-sm text-muted no-print">About 15 minutes · No sign-up · Runs in your browser: nothing is sent anywhere.</p>
+  </PageHeader>
+
+  <div id="simlab" class="container-x py-8 md:py-10">
+    <!-- 1. Scenario picker -->
+    <section data-screen="pick">
+      <div data-resume hidden class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cobalt/30 bg-indigo-soft px-5 py-4">
+        <p class="text-sm text-navy"><strong>You have a game in progress.</strong> <span data-resume-text></span></p>
+        <button type="button" class="btn-primary" data-resume-btn>Resume game</button>
+      </div>
+      <h2 class="text-2xl font-bold">1. Choose your venture</h2>
+      <p class="mt-1 text-muted">Each venture has a different engine. Learn what drives it, then keep it alive for six quarters.</p>
+      <div class="mt-5 grid gap-5 md:grid-cols-3">
+        {scenarios.map((s) => (
+          <button type="button" data-pick={s.id} class="card group flex flex-col p-6 text-left transition hover:-translate-y-0.5 hover:border-cobalt hover:shadow-md focus-visible:border-cobalt">
+            <span class="text-4xl" aria-hidden="true">{s.icon}</span>
+            <span class="mt-3 text-xl font-bold text-navy">{s.name}</span>
+            <span class="meta mt-0.5">{s.place}</span>
+            <span class="mt-3 font-serif text-[15px] text-ink">{s.tagline}</span>
+            <span class="label mt-4">What you will learn</span>
+            <ul class="mt-1.5 space-y-1 text-sm text-ink">
+              {s.watch.map((w) => <li class="flex gap-2"><span class="text-cobalt" aria-hidden="true">›</span>{w}</li>)}
+            </ul>
+            <span class="mt-auto flex items-center justify-between pt-5 text-sm">
+              <span class="text-muted">Starting cash: <strong class="text-navy">NPR {short(s.startCash)}</strong></span>
+              <span class="font-semibold text-cobalt group-hover:underline">Start →</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <details class="mt-6 rounded-xl border border-line bg-white px-5 py-4 text-sm">
+        <summary class="cursor-pointer font-semibold text-navy">Playing with a class? Use a game code</summary>
+        <p class="mt-2 text-muted">Everyone who uses the same code and venture gets the same six event cards, so results are comparable. Leave it blank for a random game.</p>
+        <label class="mt-3 flex max-w-xs items-center gap-2">
+          <span class="shrink-0 font-medium text-navy">Game code</span>
+          <input data-code inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="e.g. 2083" class="field w-full" />
+        </label>
+      </details>
+      <details class="mt-3 rounded-xl border border-line bg-white px-5 py-4 text-sm">
+        <summary class="cursor-pointer font-semibold text-navy">How it works</summary>
+        <ol class="mt-2 list-decimal space-y-1 pl-5 text-ink">
+          <li>Each quarter, an <strong>event card</strong> is revealed: read it before you decide.</li>
+          <li>Set <strong>pricing</strong>, <strong>monthly marketing spend</strong> and <strong>operations quality</strong>.</li>
+          <li>Press <strong>Advance quarter</strong>. Three months are calculated: revenue, cost of goods, fixed costs, marketing, cash and customer trust.</li>
+          <li>The <strong>board memo</strong> explains why the numbers moved. Trust built this quarter pays off next quarter.</li>
+          <li>After Q6 (or if cash runs out) you get a grade, a valuation and a summary to print for your assignment.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 2. Quarter dashboard -->
+    <section data-screen="play" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl" data-s-icon aria-hidden="true"></span>
+          <div>
+            <h2 class="text-xl font-bold leading-tight" data-s-name></h2>
+            <p class="meta" data-s-meta></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <ol class="flex gap-1" data-progress aria-label="Quarters"></ol>
+          <button type="button" class="btn-ghost px-3 py-1.5 text-sm" data-restart>Restart</button>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-kpis aria-live="polite"></div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div class="space-y-5">
+          <article class="card overflow-hidden" data-event></article>
+
+          <form class="card space-y-6 p-5 md:p-6" data-form>
+            <h3 class="text-lg font-bold" data-decide-title>Your decisions</h3>
+            <fieldset>
+              <legend class="label">Pricing</legend>
+              <div class="mt-2 grid grid-cols-3 gap-2" data-price></div>
+            </fieldset>
+            <div>
+              <div class="flex items-baseline justify-between gap-3">
+                <label for="sl-mkt" class="label">Marketing spend</label>
+                <span class="text-sm font-semibold text-navy" data-mkt-out></span>
+              </div>
+              <input id="sl-mkt" type="range" class="sl-range mt-3 w-full" data-mkt />
+              <div class="meta mt-1 flex justify-between"><span data-mkt-min></span><span data-mkt-max></span></div>
+            </div>
+            <fieldset>
+              <legend class="label">Operations and quality</legend>
+              <div class="mt-2 grid grid-cols-3 gap-2" data-ops></div>
+            </fieldset>
+            <button type="submit" class="btn-primary w-full justify-center py-3 text-base" data-advance>Advance quarter →</button>
+          </form>
+        </div>
+
+        <div class="space-y-5">
+          <section class="card p-5">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="label">Cash balance by quarter</h3>
+              <span class="meta" data-code-label></span>
+            </div>
+            <div class="mt-3" data-chart></div>
+            <dl class="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4" data-skpis></dl>
+          </section>
+          <section class="card p-5">
+            <h3 class="label">Board memos</h3>
+            <ol class="mt-3 space-y-3" data-memos aria-live="polite">
+              <li class="meta">Memos appear here after each quarter.</li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Scorecard -->
+    <section data-screen="score" hidden>
+      <div class="sl-print-head hidden">
+        <p class="text-sm">BizLab SimLab · biz.premgaire.com.np/toolkit/simlab/</p>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center md:p-8" data-grade-band>
+          <div class="text-center md:text-left">
+            <p class="eyebrow">Final grade</p>
+            <p class="mt-1 text-4xl font-extrabold md:text-5xl" data-grade></p>
+            <p class="meta mt-1" data-score-meta></p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" data-totals></div>
+        </div>
+        <div class="border-t border-line bg-indigo-soft/60 p-6 md:px-8">
+          <p class="label">Key strategic lesson</p>
+          <p class="mt-2 font-serif text-lg text-navy" data-lesson></p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <section class="card p-5">
+          <h3 class="label">Quarter by quarter</h3>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full min-w-[640px] text-sm" data-table></table>
+          </div>
+          <h3 class="label mt-6">Board memos</h3>
+          <ol class="mt-3 space-y-3" data-final-memos></ol>
+        </section>
+        <aside class="space-y-5">
+          <section class="card p-5">
+            <h3 class="label">Read the concepts behind your numbers</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href={`${BBA}/unit-economics/`} class="no-underline">Unit economics: CAC, LTV and contribution →</a></li>
+              <li><a href={`${BBA}/cash-flow-and-break-even/`} class="no-underline">Cash flow and break-even →</a></li>
+              <li><a href={`${BBA}/burn-rate-and-runway/`} class="no-underline">Burn rate and runway →</a></li>
+              <li><a href={`${BBA}/pivot-or-persevere/`} class="no-underline">Pivot or persevere →</a></li>
+            </ul>
+            <p class="label mt-5">Check the maths</p>
+            <ul class="mt-2 flex flex-wrap gap-2 text-sm">
+              <li><a href="/toolkit/#unit-economics" class="chip no-underline">CAC vs LTV</a></li>
+              <li><a href="/toolkit/#break-even" class="chip no-underline">Break-even</a></li>
+              <li><a href="/toolkit/#runway" class="chip no-underline">Runway</a></li>
+            </ul>
+          </section>
+          <section class="card p-5 no-print">
+            <h3 class="label">For your assignment</h3>
+            <p class="mt-2 text-sm text-ink">Print or save this page as a PDF and attach it. Explain one decision you would change, and why, using the concepts above.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" class="btn-primary" data-print>Print / Save summary</button>
+              <button type="button" class="btn-ghost" data-again>Play again</button>
+              <button type="button" class="btn-ghost" data-new>Choose another venture</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <noscript><p class="callout-amber mt-6 p-4">SimLab needs JavaScript to run.</p></noscript>
+  </div>
+</Base>
+
+<style>
+  .sl-range { accent-color: var(--color-cobalt); height: 1.5rem; }
+  :global(.sl-opt) {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem;
+    border: 1px solid var(--color-line); background: #fff; border-radius: 0.6rem;
+    padding: 0.55rem 0.7rem; cursor: pointer; text-align: left; min-height: 3.6rem;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  :global(.sl-opt:hover) { border-color: var(--color-cobalt); }
+  :global(.sl-opt:has(input:checked)) { border-color: var(--color-cobalt); background: var(--color-indigo-soft); box-shadow: inset 0 0 0 1px var(--color-cobalt); }
+  :global(.sl-opt:has(input:focus-visible)) { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
+  :global(.sl-opt input) { position: absolute; opacity: 0; pointer-events: none; }
+  :global(.sl-kpi) { border: 1px solid var(--color-line); background: #fff; border-radius: 0.75rem; padding: 0.8rem 0.9rem; }
+  :global(.sl-flash) { animation: sl-flash 1.2s ease-out; }
+  @keyframes sl-flash { from { background: #dbeafe; } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { :global(.sl-flash) { animation: none; } }
+  @media print {
+    :global(.sl-print-head) { display: block !important; margin-bottom: 0.75rem; }
+    :global(#simlab) { padding-top: 0 !important; }
+    :global(.card) { break-inside: avoid; box-shadow: none !important; }
+  }
+</style>
+
+<script>
+  import {
+    SCENARIOS, QUARTERS, QUARTER_LABELS, newGame, advance, defaultDecision, eventFor, scorecard, npr, short, runwayText,
+    type GameState, type Decision, type Level, type ScenarioId, type QuarterResult, type Grade,
+  } from '../../lib/simlab';
+
+  const KEY = 'bizlab:simlab:v1';
+  const root = document.getElementById('simlab')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const PRICE_NAMES = ['Budget', 'Market', 'Premium'];
+  const OPS_NAMES = ['Lean', 'Balanced', 'High quality'];
+
+  let game: GameState | null = null;
+  let decision: Decision | null = null;
+
+  const save = () => {
+    try {
+      if (game) localStorage.setItem(KEY, JSON.stringify({ game, decision }));
+      else localStorage.removeItem(KEY);
+    } catch {
+      /* storage unavailable: the game still works for this visit */
+    }
+  };
+
+  function show(screen: 'pick' | 'play' | 'score') {
+    root.querySelectorAll<HTMLElement>('[data-screen]').forEach((el) => (el.hidden = el.dataset.screen !== screen));
+  }
+
+  /* ---------------------------------------------------------- picker */
+  function startGame(id: ScenarioId, code?: number) {
+    const typed = Number($<HTMLInputElement>('[data-code]').value.replace(/\D/g, ''));
+    const c = code ?? (typed > 0 ? typed : 1000 + Math.floor(Math.random() * 9000));
+    game = newGame(id, c);
+    decision = defaultDecision(id);
+    save();
+    renderPlay();
+    show('play');
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) =>
+    b.addEventListener('click', () => startGame(b.dataset.pick as ScenarioId)),
+  );
+  const urlCode = new URLSearchParams(location.search).get('code');
+  if (urlCode && /^\d{1,6}$/.test(urlCode)) $<HTMLInputElement>('[data-code]').value = urlCode;
+
+  /* ---------------------------------------------------------- dashboard */
+  function kpiTile(label: string, value: string, sub: string, tone: 'up' | 'down' | 'flat' | 'warn' = 'flat') {
+    const color = tone === 'up' ? 'text-emerald' : tone === 'down' ? 'text-red-600' : tone === 'warn' ? 'text-amber' : 'text-muted';
+    return `<div class="sl-kpi"><p class="text-[11px] font-semibold uppercase tracking-wide text-muted">${esc(label)}</p><p class="mt-1 text-lg font-bold leading-tight text-navy md:text-xl">${esc(value)}</p><p class="mt-0.5 text-xs ${color}">${esc(sub)}</p></div>`;
+  }
+  const delta = (a: number, b: number | undefined) => {
+    if (b === undefined) return { text: 'Starting position', tone: 'flat' as const };
+    const d = a - b;
+    if (Math.abs(d) < 1) return { text: 'No change', tone: 'flat' as const };
+    return { text: `${d > 0 ? '▲' : '▼'} ${short(Math.abs(d))} vs last quarter`, tone: d > 0 ? ('up' as const) : ('down' as const) };
+  };
+
+  function renderKpis() {
+    const g = game!;
+    const sc = SCENARIOS[g.scenario];
+    const last = g.history.at(-1);
+    const prev = g.history.at(-2);
+    const cash = delta(g.cash, last ? (prev?.cashEnd ?? sc.startCash) : undefined);
+    const rev = last ? delta(last.monthlyRevenue, prev?.monthlyRevenue) : { text: 'No sales yet', tone: 'flat' as const };
+    const trustD = last ? Math.round(g.trust - (prev?.trustEnd ?? sc.startTrust)) : 0;
+    const runway = last ? (last.runway === null ? 'Cash-positive' : runwayText(last).replace(/^o/, 'O')) : '—';
+    const runwayTone = !last ? 'flat' : last.runway === null ? 'up' : last.runway < 6 ? 'down' : last.runway < 12 ? 'warn' : 'flat';
+    $('[data-kpis]').innerHTML = [
+      kpiTile('Cash balance', npr(g.cash), cash.text, g.cash < 0 ? 'down' : cash.tone),
+      kpiTile('Monthly revenue', last ? npr(last.monthlyRevenue) : '—', rev.text, rev.tone),
+      kpiTile('Profit / loss (quarter)', last ? npr(last.profit) : '—', last ? (last.profit >= 0 ? 'Profitable quarter' : 'Loss-making quarter') : 'After Q1', last ? (last.profit >= 0 ? 'up' : 'down') : 'flat'),
+      kpiTile('Customer trust', `${Math.round(g.trust)} / 100`, last ? (trustD === 0 ? 'No change' : `${trustD > 0 ? '▲' : '▼'} ${Math.abs(trustD)} points`) : 'Starting position', trustD > 0 ? 'up' : trustD < 0 ? 'down' : 'flat'),
+      kpiTile('Runway', runway, last ? (last.runway === null ? 'Earning more than spending' : 'At current burn') : 'After Q1', runwayTone),
+    ].join('');
+  }
+
+  function renderProgress() {
+    const done = game!.history.length;
+    $('[data-progress]').innerHTML = Array.from({ length: QUARTERS }, (_, i) => {
+      const cls = i < done ? 'bg-cobalt text-white' : i === done ? 'bg-indigo-soft text-cobalt ring-1 ring-cobalt' : 'bg-white text-muted ring-1 ring-line';
+      return `<li class="grid h-7 w-8 place-items-center rounded text-xs font-bold ${cls}" ${i === done ? 'aria-current="step"' : ''}>Q${i + 1}</li>`;
+    }).join('');
+  }
+
+  function renderEvent() {
+    const g = game!;
+    const q = g.history.length + 1;
+    const ev = eventFor(g, q);
+    const tone = ev.tone === 'good' ? 'border-emerald/40 bg-emerald/5 text-emerald' : ev.tone === 'bad' ? 'border-red-300 bg-red-50 text-red-700' : 'border-amber/40 bg-amber/5 text-amber';
+    $('[data-event]').innerHTML = `
+      <div class="flex items-start gap-4 p-5">
+        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border text-2xl ${tone}" aria-hidden="true">${ev.icon}</span>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wide text-cobalt">${esc(QUARTER_LABELS[q - 1])} · Event card</p>
+          <h3 class="mt-0.5 text-lg font-bold text-navy">${esc(ev.title)}</h3>
+          <p class="mt-1 text-[15px] text-ink">${esc(ev.text)}</p>
+        </div>
+      </div>`;
+  }
+
+  function option(name: string, value: number, title: string, sub: string, checked: boolean) {
+    return `<label class="sl-opt relative"><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''} /><span class="text-sm font-semibold text-navy">${esc(title)}</span><span class="text-[11px] leading-tight text-muted">${esc(sub)}</span></label>`;
+  }
+
+  function renderForm() {
+    const g = game!;
+    const sc = SCENARIOS[g.scenario];
+    const d = decision!;
+    const q = g.history.length + 1;
+    $('[data-decide-title]').textContent = `Your decisions for ${QUARTER_LABELS[q - 1]}`;
+    $('[data-price]').innerHTML = sc.prices.map((p, i) => option('price', i, PRICE_NAMES[i], `NPR ${p.toLocaleString('en-IN')} ${i === 1 ? sc.priceUnit : ''}`.trim(), d.price === i)).join('');
+    $('[data-ops]').innerHTML = sc.opsLabels.map((l, i) => option('ops', i, OPS_NAMES[i], l.split(': ')[1] ?? '', d.ops === i)).join('');
+    const r = $<HTMLInputElement>('[data-mkt]');
+    r.min = String(sc.marketing.min);
+    r.max = String(sc.marketing.max);
+    r.step = String(sc.marketing.step);
+    r.value = String(d.marketing);
+    $('[data-mkt-min]').textContent = `NPR ${short(sc.marketing.min)}`;
+    $('[data-mkt-max]').textContent = `NPR ${short(sc.marketing.max)}`;
+    updateMkt();
+    $('[data-advance]').textContent = q === QUARTERS ? 'Finish Q6 and see your scorecard →' : `Advance to Q${q + 1} →`;
+  }
+
+  function updateMkt() {
+    const g = game!;
+    const v = Number($<HTMLInputElement>('[data-mkt]').value);
+    decision!.marketing = v;
+    const last = g.history.at(-1);
+    const share = last && last.monthlyRevenue > 0 ? ` · ${Math.round((v / last.monthlyRevenue) * 100)}% of revenue` : '';
+    $('[data-mkt-out]').textContent = `NPR ${v.toLocaleString('en-IN')} / month${share}`;
+  }
+
+  $('[data-mkt]').addEventListener('input', () => {
+    updateMkt();
+    save();
+  });
+  $('[data-form]').addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'price') decision!.price = Number(t.value) as Level;
+    if (t.name === 'ops') decision!.ops = Number(t.value) as Level;
+    save();
+  });
+
+  function renderChart() {
+    const g = game!;
+    const sc = SCENARIOS[g.scenario];
+    const pts = [sc.startCash, ...g.history.map((r) => r.cashEnd)];
+    const W = 320, H = 110, P = 18;
+    const max = Math.max(...pts, 1), min = Math.min(...pts, 0);
+    const x = (i: number) => P + (i * (W - 2 * P)) / QUARTERS;
+    const y = (v: number) => P + ((max - v) * (H - 2 * P)) / (max - min || 1);
+    const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const zero = min < 0 ? `<line x1="${P}" x2="${W - P}" y1="${y(0)}" y2="${y(0)}" stroke="#dc2626" stroke-dasharray="3 3" stroke-width="1"/>` : '';
+    const labels = Array.from({ length: QUARTERS + 1 }, (_, i) => `<text x="${x(i)}" y="${H + 12}" text-anchor="middle" font-size="9" fill="#64748b">${i === 0 ? 'Start' : `Q${i}`}</text>`).join('');
+    $('[data-chart]').innerHTML = `<svg viewBox="0 0 ${W} ${H + 16}" class="w-full" role="img" aria-label="Cash balance: ${pts.map((v) => short(v)).join(', ')}">
+      <line x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}" stroke="#e2e8f0"/>${zero}
+      <path d="${line}" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round"/>
+      ${pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${v < 0 ? '#dc2626' : '#1d4ed8'}"><title>${i === 0 ? 'Start' : `Q${i}`}: NPR ${short(v)}</title></circle>`).join('')}
+      ${labels}</svg>`;
+    const last = g.history.at(-1);
+    $('[data-skpis]').innerHTML = last
+      ? last.kpis.map((k) => `<div><dt class="text-[11px] text-muted">${esc(k.label)}</dt><dd class="text-sm font-bold text-navy">${esc(k.value)}</dd></div>`).join('')
+      : `<div class="col-span-3 meta">Unit economics appear after Q1.</div>`;
+  }
+
+  const memoItem = (r: QuarterResult, flash = false) =>
+    `<li class="rounded-lg border border-line p-3 ${flash ? 'sl-flash' : ''}"><p class="text-xs font-bold uppercase tracking-wide text-cobalt">Q${r.q} board memo</p><p class="mt-1 text-sm text-ink">${esc(r.memo[0])}</p><p class="mt-1 text-sm text-ink">${esc(r.memo[1])}</p></li>`;
+
+  function renderMemos(flash = false) {
+    const h = game!.history;
+    $('[data-memos]').innerHTML = h.length
+      ? [...h].reverse().map((r, i) => memoItem(r, flash && i === 0)).join('')
+      : '<li class="meta">Memos appear here after each quarter.</li>';
+  }
+
+  function renderPlay(flash = false) {
+    const g = game!;
+    const sc = SCENARIOS[g.scenario];
+    $('[data-s-icon]').textContent = sc.icon;
+    $('[data-s-name]').textContent = sc.name;
+    $('[data-s-meta]').textContent = sc.place;
+    $('[data-code-label]').textContent = `Game code ${g.code}`;
+    renderProgress();
+    renderKpis();
+    renderEvent();
+    renderForm();
+    renderChart();
+    renderMemos(flash);
+  }
+
+  $('[data-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!game || game.over) return;
+    game = advance(game, decision!);
+    decision = defaultDecision(game.scenario, decision!);
+    save();
+    if (game.over) {
+      renderScore();
+      show('score');
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      renderPlay(true);
+      $('[data-kpis]').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+
+  $('[data-restart]').addEventListener('click', () => {
+    game = null;
+    decision = null;
+    save();
+    renderResume();
+    show('pick');
+  });
+
+  /* ---------------------------------------------------------- scorecard */
+  const GRADE_STYLE: Record<Grade, string> = {
+    'Unicorn-Ready': 'text-cobalt',
+    Sustainable: 'text-emerald',
+    Surviving: 'text-amber',
+    'Cash Crunch': 'text-red-600',
+  };
+
+  function renderScore() {
+    const g = game!;
+    const sc = SCENARIOS[g.scenario];
+    const s = scorecard(g);
+    const grade = $('[data-grade]');
+    grade.textContent = s.grade;
+    grade.className = `mt-1 text-4xl font-extrabold md:text-5xl ${GRADE_STYLE[s.grade]}`;
+    const ended = g.history.at(-1)!.bankrupt ? ` · cash ran out in Q${g.history.length}` : '';
+    $('[data-score-meta]').textContent = `${sc.icon} ${sc.name} · Game code ${g.code}${ended}`;
+    const tile = (l: string, v: string) => `<div class="rounded-lg border border-line bg-white p-3"><p class="text-[11px] font-semibold uppercase tracking-wide text-muted">${esc(l)}</p><p class="mt-1 text-base font-bold text-navy md:text-lg">${esc(v)}</p></div>`;
+    $('[data-totals]').innerHTML = [
+      tile('Valuation estimate', s.valuation > 0 ? `NPR ${short(s.valuation)}` : 'Distressed'),
+      tile('Total revenue', `NPR ${short(s.totals.revenue)}`),
+      tile('Cumulative profit', `NPR ${short(s.totals.profit)}`),
+      tile('Cash · Trust', `NPR ${short(s.totals.cash)} · ${Math.round(s.totals.trust)}`),
+    ].join('');
+    $('[data-lesson]').textContent = s.lesson;
+    const head = ['Quarter', 'Event', 'Price · Marketing · Ops', 'Revenue', 'Profit', 'Cash', 'Trust'];
+    $('[data-table]').innerHTML =
+      `<thead><tr class="border-b border-line text-left text-[11px] uppercase tracking-wide text-muted">${head.map((h, i) => `<th class="py-2 pr-3 font-semibold ${i > 2 ? 'text-right' : ''}">${h}</th>`).join('')}</tr></thead><tbody>` +
+      g.history
+        .map((r) => {
+          const ev = eventFor(g, r.q);
+          return `<tr class="border-b border-line last:border-0 align-top"><td class="py-2 pr-3 font-semibold text-navy">Q${r.q}</td><td class="py-2 pr-3">${ev.icon} ${esc(ev.title)}</td><td class="py-2 pr-3">${PRICE_NAMES[r.decision.price]} · ${short(r.decision.marketing)}/mo · ${OPS_NAMES[r.decision.ops]}</td><td class="whitespace-nowrap py-2 pr-3 text-right">${short(r.revenue)}</td><td class="whitespace-nowrap py-2 pr-3 text-right ${r.profit < 0 ? 'text-red-600' : 'text-emerald'}">${short(r.profit)}</td><td class="whitespace-nowrap py-2 pr-3 text-right">${short(r.cashEnd)}</td><td class="py-2 text-right">${Math.round(r.trustEnd)}</td></tr>`;
+        })
+        .join('') +
+      '</tbody>';
+    $('[data-final-memos]').innerHTML = g.history.map((r) => memoItem(r)).join('');
+  }
+
+  $('[data-print]').addEventListener('click', () => window.print());
+  $('[data-again]').addEventListener('click', () => {
+    const id = game!.scenario;
+    $<HTMLInputElement>('[data-code]').value = '';
+    startGame(id);
+  });
+  $('[data-new]').addEventListener('click', () => {
+    game = null;
+    save();
+    renderResume();
+    show('pick');
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------------------------------------------------------- resume */
+  function renderResume(saved?: { game: GameState; decision: Decision }) {
+    const box = $('[data-resume]');
+    if (!saved) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    $('[data-resume-text]').textContent = `${SCENARIOS[saved.game.scenario].name}, ${saved.game.over ? 'finished' : `after ${saved.game.history.length} of ${QUARTERS} quarters`}.`;
+    $('[data-resume-btn]').onclick = () => {
+      game = saved.game;
+      decision = saved.decision ?? defaultDecision(game.scenario, game.history.at(-1)?.decision);
+      if (game.over) {
+        renderScore();
+        show('score');
+      } else {
+        renderPlay();
+        show('play');
+      }
+    };
+  }
+  try {
+    const raw = localStorage.getItem(KEY);
+    const saved = raw ? (JSON.parse(raw) as { game: GameState; decision: Decision }) : null;
+    if (saved?.game?.scenario && SCENARIOS[saved.game.scenario] && Array.isArray(saved.game.history)) renderResume(saved);
+  } catch {
+    /* ignore a corrupt or unavailable save */
+  }
+</script>

@@ -99,6 +99,6 @@
 }
 
 @media print {
-  .no-print, header.site-header, footer.site-footer, .ad-slot { display: none !important; }
+  .no-print, header.site-header, footer.site-footer, .ad-slot, #bz-chat { display: none !important; }
   html { background: white; }
 }
