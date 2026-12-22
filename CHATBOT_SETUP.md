@@ -25,7 +25,9 @@ Without a key the site still works. The assistant replies that AI answers are no
 3. Set **Type** to **Secret**, **Variable name** to `GEMINI_API_KEY`, and paste the key as the **Value**.
 4. Click **Deploy** (or **Save and deploy**).
 
-Optional: add a **Text** variable `GEMINI_MODEL` to pin a model, e.g. `gemini-3.5-flash`. If it is not set, the Worker uses `gemini-flash-latest`, Google's alias for the current Flash model.
+Optional: add a **Text** variable `GEMINI_MODEL` to try a model first. If it is not set, the Worker tries `gemini-2.5-flash-lite` (thinking off), then `gemini-2.5-flash`, then `gemini-3.5-flash-lite`, moving on when a model is busy, missing or slower than 7 seconds (16 seconds in all).
+
+Each question sends Gemini the student's question, up to 2,000 characters of the page they are reading, a compact index of courses, units and cases (about 9,500 characters, built at deploy time), and the last few messages. Answers are capped at 420 tokens.
 
 `wrangler.jsonc` has `"keep_vars": true`, so a `wrangler deploy` does not wipe variables set in the dashboard. Secrets are never touched by deploys.
 
@@ -37,7 +39,7 @@ npx wrangler secret put GEMINI_API_KEY
 
 ## 3. Check it works
 
-- Open `https://biz.premgaire.com.np/api/chat` in a browser. You should see `{"ok":true,"ai":true,"model":"gemini-flash-latest"}`. If `"ai"` is `false`, the running Worker has no key. Check that:
+- Open `https://biz.premgaire.com.np/api/chat` in a browser. You should see `{"ok":true,"ai":true,"model":"gemini-2.5-flash-lite"}`. If `"ai"` is `false`, the running Worker has no key. Check that:
   - the key is under the Worker's **Settings → Variables and Secrets**, not **Settings → Build → Build variables and secrets** (those exist only while the site is building);
   - the name is exactly `GEMINI_API_KEY`;
   - it was added to the **bizlab** Worker that serves the domain, and you clicked **Deploy** after adding it.

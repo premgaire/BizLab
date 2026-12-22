@@ -57,11 +57,18 @@ function legacyRedirect(path: string): string | null {
   return BBA + (rest ? rest + '/' : '');
 }
 
-const DEFAULT_MODEL = 'gemini-flash-latest';
-const FALLBACK_MODEL = 'gemini-3.5-flash-lite'; // used when the main model is overloaded or slow
-const MODEL_TIMEOUT_MS = 12_000; // per model, so a student waits about 24 seconds at worst
+/**
+ * Fastest first. Each model is tried in turn when the one before it is busy, slow or unavailable;
+ * GEMINI_MODEL (dashboard variable), if set, goes first.
+ */
+const MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+const DEFAULT_MODEL = MODELS[0];
+const MODEL_TIMEOUT_MS = 7_000; // per model
+const TOTAL_TIMEOUT_MS = 16_000; // all models together; the widget gives up at 20 s
+const MAX_OUTPUT_TOKENS = 420; // about 300 words at most: short classroom answers
+const MAX_PAGE_CONTEXT = 2_000; // characters of the page the student is reading
 const MAX_QUESTION = 600;
-const MAX_BODY = 8_000;
+const MAX_BODY = 12_000;
 const MAX_HISTORY = 6;
 const RATE_LIMIT = 12; // requests per IP per minute, per Worker instance (best effort)
 
@@ -70,7 +77,7 @@ You help students with: MBA and BBA Entrepreneurship & Innovation, Business Envi
 
 Rules:
 - Be concise: about 60 to 180 words unless the student asks for more. Use short paragraphs or bullet points.
-- Base your answer on the BizLab context supplied with the question. When you use it, name the case or unit so the student can open it. If the context does not cover the question, answer from general management knowledge and say so in one short phrase.
+- With each question you get the page the student is reading (when there is one) and a compact index of BizLab courses, units and cases. Use the page first. When a case or unit in the index fits, name it so the student can open it. If neither covers the question, answer from general management knowledge and say so in one short phrase.
 - For exam-style questions, give a clear structure and the key points the student should develop in their own words.
 - Prefer Nepali examples where the context has them.
 - Never invent statistics, dates, laws, quotes or case facts. If unsure, say so.
@@ -97,12 +104,14 @@ function bigramsOf(seq: string[]): Set<string> {
 }
 
 let INDEX: IndexedDoc[] | null = null;
+let COMPACT = ''; // one line per course and case, built at deploy time
 
 async function loadIndex(env: Env, origin: string): Promise<IndexedDoc[]> {
   if (INDEX) return INDEX;
   const res = await env.ASSETS.fetch(new URL('/chat-context.json', origin));
   if (!res.ok) return [];
-  const data = (await res.json()) as { docs: ChatDoc[] };
+  const data = (await res.json()) as { docs: ChatDoc[]; index?: string };
+  COMPACT = data.index ?? '';
   INDEX = data.docs.map((d) => {
     const termCounts = new Map<string, number>();
     const seq = terms(`${d.title} ${d.text}`);
@@ -198,36 +207,54 @@ async function googleReason(res: Response): Promise<string> {
   }
 }
 
-/** Ask the main model, then the fallback once if the main one is busy, slow or unavailable. */
-async function askGemini(env: Env, key: string, question: string, history: Turn[], docs: ChatDoc[]) {
-  const main = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
-  try {
-    return { model: main, answer: await askModel(main, key, question, history, docs) };
-  } catch (e) {
-    // A refused key is refused for every model, so a second call would not help.
-    if (main === FALLBACK_MODEL || (e instanceof ChatError && /^gemini_40[13]|API_KEY/.test(e.message))) throw e;
-    return { model: FALLBACK_MODEL, answer: await askModel(FALLBACK_MODEL, key, question, history, docs) };
-  }
+/** Thinking off where a model allows it (2.5 models: budget 0), else the lowest level it accepts. */
+function thinkingFor(model: string) {
+  if (/^gemini-2\.5-/.test(model)) return { thinkingBudget: 0 };
+  return { thinkingLevel: /lite/.test(model) ? 'minimal' : 'low' };
 }
 
-async function askModel(model: string, key: string, question: string, history: Turn[], docs: ChatDoc[]): Promise<string> {
-  const context = docs.length
-    ? docs.map((d, i) => `[${i + 1}] ${d.title} (${d.url})\n${d.text}`).join('\n\n')
-    : 'No matching BizLab page was found for this question.';
+/** Try the models in order until one answers or the time runs out. */
+async function askGemini(env: Env, key: string, question: string, history: Turn[], page: PageContext) {
+  const override = (env.GEMINI_MODEL || '').trim();
+  const models = override ? [override, ...MODELS.filter((m) => m !== override)] : MODELS;
+  const deadline = Date.now() + TOTAL_TIMEOUT_MS;
+  let last: unknown;
+  for (const model of models) {
+    const left = deadline - Date.now();
+    if (left < 1_500) break;
+    try {
+      return { model, answer: await askModel(model, key, question, history, page, Math.min(MODEL_TIMEOUT_MS, left)) };
+    } catch (e) {
+      last = e;
+      // A refused key is refused for every model, so trying the next one would not help.
+      if (e instanceof ChatError && /^gemini_40[13]|API_KEY/.test(e.message)) throw e;
+    }
+  }
+  throw last ?? new ChatError('gemini_timeout');
+}
+
+interface PageContext { title: string; url: string; text: string }
+
+async function askModel(model: string, key: string, question: string, history: Turn[], page: PageContext, timeout: number): Promise<string> {
+  const parts = [
+    page.text ? `Page the student is reading: ${page.title} (${page.url})\n${page.text}` : '',
+    COMPACT ? `BizLab index:\n${COMPACT}` : '',
+    `Student question: ${question}`,
+  ].filter(Boolean);
   const contents = [
     ...history.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
-    { role: 'user', parts: [{ text: `BizLab context:\n${context}\n\nStudent question: ${question}` }] },
+    { role: 'user', parts: [{ text: parts.join('\n\n') }] },
   ];
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: 'POST',
-      signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents,
-        generationConfig: { temperature: 0.3, maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' } },
+        generationConfig: { temperature: 0.3, maxOutputTokens: MAX_OUTPUT_TOKENS, thinkingConfig: thinkingFor(model) },
       }),
     },
   );
@@ -238,21 +265,23 @@ async function askModel(model: string, key: string, question: string, history: T
     throw new ChatError(code);
   }
   const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
   };
   const text = (data.candidates?.[0]?.content?.parts ?? [])
     .filter((p) => !p.thought)
     .map((p) => p.text ?? '')
     .join('')
     .trim();
-  return text || "I couldn't produce an answer to that. Try rephrasing it as a business studies question.";
+  if (!text) return "I couldn't produce an answer to that. Try rephrasing it as a business studies question.";
+  // Hit the length cap mid-sentence: end cleanly instead of trailing off.
+  return data.candidates?.[0]?.finishReason === 'MAX_TOKENS' ? `${text.replace(/\s+\S*$/, '')}…` : text;
 }
 
 async function handleChat(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const key = geminiKey(env);
   if (request.method === 'GET') {
-    return json({ ok: true, ai: Boolean(key), model: key ? env.GEMINI_MODEL || DEFAULT_MODEL : null });
+    return json({ ok: true, ai: Boolean(key), model: key ? (env.GEMINI_MODEL || '').trim() || DEFAULT_MODEL : null });
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
@@ -272,7 +301,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ error: 'Request too large.' }, 413);
-  let body: { question?: unknown; history?: unknown; page?: unknown };
+  let body: { question?: unknown; history?: unknown; page?: unknown; pageTitle?: unknown; pageContext?: unknown };
   try {
     body = JSON.parse(raw);
   } catch {
@@ -285,6 +314,14 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 
   const index = await loadIndex(env, url.origin);
   const docs = retrieve(index, question, page);
+  // The page text comes from the widget; without it (an older cached widget) use the outline entry for that URL.
+  const sent = typeof body.pageContext === 'string' ? body.pageContext.replace(/\s+/g, ' ').trim() : '';
+  const known = index.find((d) => d.url === page);
+  const pageCtx: PageContext = {
+    title: (typeof body.pageTitle === 'string' ? body.pageTitle.slice(0, 160) : '') || known?.title || '',
+    url: page,
+    text: (sent || known?.text || '').slice(0, MAX_PAGE_CONTEXT),
+  };
 
   if (!key) {
     console.error('chat: GEMINI_API_KEY is missing or blank in the Worker runtime (Settings > Variables and Secrets)');
@@ -298,7 +335,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   }
 
   try {
-    const { model, answer } = await askGemini(env, key, question, cleanHistory(body.history), docs);
+    const { model, answer } = await askGemini(env, key, question, cleanHistory(body.history), pageCtx);
     return json({ mode: 'ai', model, answer, sources: sourcesOf(docs) });
   } catch (e) {
     const code = e instanceof ChatError ? e.message : e instanceof Error && e.name === 'TimeoutError' ? 'gemini_timeout' : 'request_failed';

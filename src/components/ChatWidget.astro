@@ -132,7 +132,13 @@ const suggestions = [
   :global(.bz-sources) { margin-top: 0.55rem; border-top: 1px solid var(--color-line); padding-top: 0.45rem; font-size: 0.8rem; }
   :global(.bz-sources a) { display: block; color: var(--color-cobalt); text-decoration: none; padding: 0.1rem 0; }
   :global(.bz-sources a:hover) { text-decoration: underline; }
-  :global(.bz-typing) { color: var(--color-muted); font-style: italic; }
+  :global(.bz-typing) { color: var(--color-muted); font-style: italic; display: flex; align-items: center; gap: 0.5rem; }
+  :global(.bz-dots) { display: inline-flex; gap: 3px; }
+  :global(.bz-dots i) { width: 6px; height: 6px; border-radius: 999px; background: var(--color-cobalt); opacity: 0.35; animation: bz-dot 1s infinite ease-in-out; }
+  :global(.bz-dots i:nth-child(2)) { animation-delay: 0.15s; }
+  :global(.bz-dots i:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes bz-dot { 0%, 80%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { :global(.bz-dots i) { animation: none; opacity: 0.7; } }
   :global(.bz-suggest) {
     border: 1px solid var(--color-line);
     background: #fff;
@@ -277,6 +283,18 @@ const suggestions = [
     }),
   );
 
+  const TIMEOUT_MS = 20_000; // the Worker gives up on Gemini at about 16 s
+  const PAGE_CHARS = 2_000;
+
+  /** The readable text of the page the student is on, for context: the article, not menus or this widget. */
+  function pageContext(): string {
+    const el = document.querySelector('.tb-content, article, main');
+    if (!el) return '';
+    const copy = el.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('nav, aside, script, style, form, button, #bz-chat, [aria-hidden="true"]').forEach((n) => n.remove());
+    return (copy.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, PAGE_CHARS);
+  }
+
   let busy = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -294,7 +312,11 @@ const suggestions = [
     state.sources.push(null);
     const typing = addMessage('model', '');
     typing.classList.add('bz-typing');
-    typing.textContent = 'Thinking…';
+    typing.innerHTML = '<span class="bz-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Thinking…</span>';
+    const status = typing.lastElementChild as HTMLElement;
+    const slow = setTimeout(() => (status.textContent = 'Still working on it…'), 4_000);
+    const controller = new AbortController();
+    const stop = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     let answer = '';
     let sources: Source[] | null = null;
@@ -302,16 +324,27 @@ const suggestions = [
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question, history, page: location.pathname }),
+        signal: controller.signal,
+        body: JSON.stringify({ question, history, page: location.pathname, pageTitle: document.title, pageContext: pageContext() }),
       });
       const ct = res.headers.get('content-type') ?? '';
       if (!ct.includes('application/json')) throw new Error('unavailable');
       const data = (await res.json()) as { answer?: string; error?: string; sources?: Source[] };
       answer = data.answer ?? data.error ?? 'Something went wrong. Please try again.';
       sources = data.sources ?? null;
-    } catch {
-      answer = 'The study assistant is not reachable from this preview. It runs on the live site (or locally with `npx wrangler dev`).';
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        answer = 'That took too long, so I stopped waiting. Your question is back in the box: press Enter to try again.';
+        input.value = question;
+      } else if (!navigator.onLine) {
+        answer = 'You seem to be offline. Check your connection and try again.';
+        input.value = question;
+      } else {
+        answer = 'The study assistant is not reachable from this preview. It runs on the live site (or locally with `npx wrangler dev`).';
+      }
     }
+    clearTimeout(slow);
+    clearTimeout(stop);
     typing.remove();
     addMessage('model', answer, sources);
     state.turns.push({ role: 'model', text: answer });
