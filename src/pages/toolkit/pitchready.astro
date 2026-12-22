@@ -1,0 +1,354 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { FIELDS, SUBS } from '../../lib/pitchready';
+---
+<Base title="PitchReady: AI Investor Feedback on Your Startup Pitch" description="Paste your startup pitch in five short sections and get investor-style feedback in seconds: a readiness score, sub-scores for clarity, market pain, moat and unit economics, two strengths, two red flags and three tough questions to prepare for. Printable for assignments.">
+  <div class="no-print">
+    <PageHeader eyebrow="Founder Toolkit · Pitch feedback" title="PitchReady: would an investor lean in?" lede="Write your pitch in five short sections. Get a readiness score, two strengths, two red flags and the three toughest questions an investor would ask, then print it for your assignment or your next rehearsal.">
+      <p class="mt-4 text-sm text-muted">About 5 minutes · For BBA and MBA students, first-time founders and pitch-competition teams · Try it in one click with the sample pitch.</p>
+    </PageHeader>
+  </div>
+
+  <div id="pr" class="container-x py-8 md:py-10">
+    <form data-form class="no-print mx-auto max-w-3xl space-y-5" novalidate>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">Short and specific beats long and polished. Numbers help.</p>
+        <div class="flex gap-2">
+          <button type="button" class="btn-ghost" data-sample>Load Sample Pitch</button>
+          <button type="button" class="btn-ghost" data-clear>Clear</button>
+        </div>
+      </div>
+
+      {FIELDS.map((f, i) => (
+        <label class="card block p-5 md:p-6">
+          <span class="flex items-baseline justify-between gap-3">
+            <span class="text-base font-bold text-navy"><span class="mr-1 text-muted">{i + 1}.</span> {f.label}</span>
+            <span class="text-xs text-muted" data-len={f.id}>0 / 900</span>
+          </span>
+          <span class="meta mt-0.5 block">{f.hint}</span>
+          <textarea name={f.id} rows={f.rows} maxlength="900" class="field mt-3 w-full resize-y" placeholder={f.placeholder}></textarea>
+        </label>
+      ))}
+
+      <p class="rounded-xl border border-line bg-white px-4 py-3 text-xs leading-relaxed text-muted">
+        <strong class="text-ink">Privacy:</strong> when you ask for feedback, these five sections go through BizLab's server to Google's Gemini AI to write the report. BizLab does not store or log them, but Google may use free-tier requests to improve its models, so leave out anything confidential. Your draft is also kept on this device so you can come back to it.
+      </p>
+
+      <div class="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
+        <p class="min-w-[10rem] flex-1 text-sm font-semibold text-navy" data-status><span data-filled>0</span> of 5 sections filled</p>
+        <button type="submit" class="btn-primary" data-submit disabled>Get investor feedback →</button>
+      </div>
+    </form>
+
+    <!-- Loading -->
+    <section data-loading hidden class="no-print mx-auto mt-10 max-w-3xl">
+      <div class="card flex items-center gap-4 p-6">
+        <span class="pr-spin" aria-hidden="true"></span>
+        <div>
+          <p class="font-semibold text-navy" data-loading-text>Reading your pitch like an investor would…</p>
+          <p class="meta mt-0.5">Usually 3 to 8 seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Report: also the printable feedback sheet -->
+    <section data-result hidden class="mx-auto mt-10 max-w-3xl" aria-live="polite">
+      <div class="pr-print-only mb-4 hidden border-b border-line pb-3">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">BizLab PitchReady · Investor feedback</p>
+        <p class="mt-1 text-xl font-bold text-navy" data-p-name></p>
+        <p class="text-sm text-muted" data-p-meta></p>
+      </div>
+
+      <p data-offline hidden class="callout-amber no-print mb-5 text-sm"></p>
+
+      <div class="card overflow-hidden">
+        <div class="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center md:p-8">
+          <div class="text-center">
+            <div class="pr-ring mx-auto" data-ring style="--p:0">
+              <div><p class="text-4xl font-extrabold text-navy" data-score>0</p><p class="text-xs text-muted">out of 100</p></div>
+            </div>
+            <p class="mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold" data-band></p>
+          </div>
+          <div>
+            <p class="label">Readiness score</p>
+            <p class="mt-1 font-serif text-lg leading-snug text-ink" data-verdict></p>
+            <ul class="mt-4 space-y-3" data-subs>
+              {SUBS.map((s) => (
+                <li data-sub={s.id}>
+                  <div class="flex items-baseline justify-between gap-3 text-sm">
+                    <span class="font-semibold text-navy">{s.label} <span class="font-normal text-muted">· {s.asks}</span></span>
+                    <span class="font-bold tabular-nums text-navy" data-val>0</span>
+                  </div>
+                  <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-line"><div class="pr-bar h-full rounded-full bg-cobalt" style="width:0%"></div></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="pr-boxes mt-6 grid gap-5 md:grid-cols-2">
+        <section class="pr-box rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
+          <h2 class="text-base font-bold text-emerald-900">✓ Strengths</h2>
+          <ul class="mt-3 space-y-2.5 text-[15px] leading-snug text-ink" data-strengths></ul>
+        </section>
+        <section class="pr-box rounded-2xl border border-rose-200 bg-rose-50/60 p-5">
+          <h2 class="text-base font-bold text-rose-900">⚑ Red flags</h2>
+          <ul class="mt-3 space-y-2.5 text-[15px] leading-snug text-ink" data-flags></ul>
+        </section>
+      </div>
+
+      <section class="mt-6">
+        <h2 class="text-xl font-bold">3 tough questions to prepare for</h2>
+        <p class="meta mt-0.5 no-print">Write your answer to each before you pitch. Investors notice when a founder has already thought it through.</p>
+        <ol class="mt-4 space-y-3" data-questions></ol>
+      </section>
+
+      <div class="no-print mt-6 flex flex-wrap gap-2">
+        <button type="button" class="btn-primary" data-print>Print / Save Feedback</button>
+        <button type="button" class="btn-ghost" data-edit>Edit my pitch</button>
+        <button type="button" class="btn-ghost" data-retry hidden>Try the AI again</button>
+      </div>
+
+      <section class="pr-print-only pr-pitch mt-6 hidden">
+        <h2 class="text-base font-bold">The pitch that was reviewed</h2>
+        <dl class="mt-2 space-y-1.5 text-[11px] leading-snug" data-p-pitch></dl>
+      </section>
+
+      <aside class="no-print mt-10 rounded-2xl border border-line bg-white p-6">
+        <p class="label">Fix the weak spots</p>
+        <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+          <li><a href="/toolkit/#unit-economics" class="block rounded-lg border border-line px-4 py-3 no-underline hover:border-cobalt">🧮 Unit economics (CAC vs LTV) →</a></li>
+          <li><a href="/toolkit/canvas/#lean-canvas" class="block rounded-lg border border-line px-4 py-3 no-underline hover:border-cobalt">🧩 Lean Canvas →</a></li>
+          <li><a href="/toolkit/ideabank/" class="block rounded-lg border border-line px-4 py-3 no-underline hover:border-cobalt">💡 IdeaBank →</a></li>
+        </ul>
+      </aside>
+      <p class="pr-print-only mt-5 hidden text-[10px] text-muted" data-p-foot></p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .pr-ring {
+    --c: var(--color-cobalt);
+    width: 9rem; height: 9rem; border-radius: 999px; display: grid; place-items: center;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--color-line) 0);
+  }
+  .pr-ring > div { width: 7.4rem; height: 7.4rem; border-radius: 999px; background: #fff; display: grid; place-content: center; text-align: center; }
+  :global(.pr-bar) { transition: width 0.6s ease; }
+  .pr-spin {
+    width: 1.8rem; height: 1.8rem; flex-shrink: 0; border-radius: 999px;
+    border: 3px solid var(--color-line); border-top-color: var(--color-cobalt); animation: pr-spin 0.8s linear infinite;
+  }
+  @keyframes pr-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .pr-spin { animation-duration: 2.4s; } :global(.pr-bar) { transition: none; } }
+  @media print {
+    @page { size: A4; margin: 10mm 12mm; }
+    :global(html) { font-size: 12.5px; }
+    :global(.pr-print-only) { display: block !important; }
+    :global(#pr) { padding: 0 !important; }
+    :global(#pr [data-result]) { margin-top: 0 !important; }
+    :global(#pr .card), :global(#pr .pr-box), :global(#pr [data-questions] > li) { break-inside: avoid; box-shadow: none !important; }
+    :global(#pr .card > div) { padding: 1rem 1.2rem !important; gap: 1rem !important; }
+    :global(#pr .pr-ring) { width: 7rem; height: 7rem; }
+    :global(#pr .pr-ring > div) { width: 5.6rem; height: 5.6rem; }
+    :global(#pr .pr-box) { padding: 0.8rem 1rem !important; }
+    :global(#pr [data-p-pitch]) { font-size: 0.95rem !important; }
+    :global(#pr .pr-pitch) { break-before: page; }
+    :global(#pr .pr-boxes) { grid-template-columns: 1fr 1fr !important; gap: 0.8rem !important; }
+    :global(#pr [data-questions] > li) { padding: 0.55rem 0.9rem !important; }
+    :global(#pr *) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script>
+  import { FIELDS, SAMPLE, SUBS, heuristic, readiness, type Field, type Pitch, type Report } from '../../lib/pitchready';
+
+  const KEY = 'bizlab:pitchready:v1';
+  const CLIENT_TIMEOUT_MS = 20_000;
+  const root = document.getElementById('pr')!;
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const result = root.querySelector<HTMLElement>('[data-result]')!;
+  const loading = root.querySelector<HTMLElement>('[data-loading]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const area = (f: Field) => form.elements.namedItem(f) as HTMLTextAreaElement;
+
+  type Saved = { pitch: Pitch; report?: Report; source?: 'ai' | 'offline'; offlineNote?: string; at?: string };
+  let state: Saved = { pitch: read() };
+
+  function read(): Pitch {
+    return Object.fromEntries(FIELDS.map((f) => [f.id, area(f.id).value.trim()])) as Pitch;
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* storage full or blocked: the tool still works */
+    }
+  }
+
+  function refresh() {
+    state.pitch = read();
+    let filled = 0;
+    for (const f of FIELDS) {
+      const n = area(f.id).value.length;
+      $(`[data-len="${f.id}"]`).textContent = `${n} / 900`;
+      if (state.pitch[f.id].length >= 10) filled++;
+    }
+    $('[data-filled]').textContent = String(filled);
+    $<HTMLButtonElement>('[data-submit]').disabled = filled < 3;
+    $('[data-status]').innerHTML =
+      filled < 3 ? `<span data-filled>${filled}</span> of 5 sections filled · at least 3 needed` : `<span data-filled>${filled}</span> of 5 sections filled`;
+    save();
+  }
+
+  function fill(p: Pitch) {
+    for (const f of FIELDS) area(f.id).value = p[f.id] ?? '';
+    refresh();
+  }
+
+  /* ---------------------------------------------------------------- render */
+
+  const TONE = {
+    good: { pill: 'bg-emerald-100 text-emerald-800', ring: '#059669', bar: 'bg-emerald-500' },
+    mid: { pill: 'bg-amber-100 text-amber-800', ring: '#d97706', bar: 'bg-amber-500' },
+    low: { pill: 'bg-rose-100 text-rose-800', ring: '#e11d48', bar: 'bg-rose-500' },
+  };
+  const barTone = (v: number) => (v >= 70 ? 'good' : v >= 45 ? 'mid' : 'low');
+
+  function render(r: Report, source: 'ai' | 'offline', note = '') {
+    const band = readiness(r.overall);
+    const tone = TONE[band.tone];
+    const ring = $('[data-ring]');
+    ring.style.setProperty('--c', tone.ring);
+    $('[data-score]').textContent = String(r.overall);
+    const pill = $('[data-band]');
+    pill.className = `mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold ${tone.pill}`;
+    pill.textContent = band.label;
+    $('[data-verdict]').textContent = r.verdict;
+
+    for (const s of SUBS) {
+      const li = $(`[data-sub="${s.id}"]`);
+      const v = r.scores[s.id];
+      li.querySelector('[data-val]')!.textContent = String(v);
+      const bar = li.querySelector<HTMLElement>('.pr-bar')!;
+      bar.className = `pr-bar h-full rounded-full ${TONE[barTone(v)].bar}`;
+      bar.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.width = `${v}%`)));
+    }
+    ring.style.setProperty('--p', '0');
+    requestAnimationFrame(() => ring.style.setProperty('--p', String(r.overall)));
+
+    $('[data-strengths]').innerHTML = r.strengths.map((s) => `<li class="flex gap-2"><span class="text-emerald-600">●</span><span>${esc(s)}</span></li>`).join('');
+    $('[data-flags]').innerHTML = r.redFlags.map((s) => `<li class="flex gap-2"><span class="text-rose-600">●</span><span>${esc(s)}</span></li>`).join('');
+    $('[data-questions]').innerHTML = r.questions
+      .map(
+        (q, i) => `<li class="rounded-xl border border-line bg-white px-5 py-4">
+          <p class="font-semibold text-navy"><span class="mr-1 text-cobalt">Q${i + 1}.</span> ${esc(q.q)}</p>
+          ${q.prep ? `<p class="mt-1.5 text-sm text-muted"><strong class="text-ink">Prepare:</strong> ${esc(q.prep)}</p>` : ''}
+        </li>`,
+      )
+      .join('');
+
+    const off = $('[data-offline]');
+    off.hidden = source === 'ai';
+    off.textContent = note;
+    $('[data-retry]').hidden = source === 'ai';
+
+    // Print header and the pitch itself, for attaching to assignments.
+    const name = state.pitch.name.split(/[:\-–—]/)[0].trim().slice(0, 60) || 'Startup pitch';
+    const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('[data-p-name]').textContent = name;
+    $('[data-p-meta]').textContent = `${date} · ${source === 'ai' ? 'AI investor feedback' : 'Quick rule-of-thumb estimate (AI unavailable)'}`;
+    $('[data-p-pitch]').innerHTML = FIELDS.filter((f) => state.pitch[f.id])
+      .map((f) => `<div><dt class="inline font-bold">${esc(f.label)}:</dt> <dd class="inline">${esc(state.pitch[f.id])}</dd></div>`)
+      .join('');
+    $('[data-p-foot]').textContent =
+      'biz.premgaire.com.np/toolkit/pitchready/ · Feedback for learning and rehearsal; scores are an opinion, not an investment decision.';
+
+    loading.hidden = true;
+    result.hidden = false;
+  }
+
+  /* ---------------------------------------------------------------- submit */
+
+  const NOTES: Record<string, string> = {
+    rate_limited: 'You have asked for several reports in a minute, so this is a quick rule-of-thumb estimate made in your browser. Wait a minute and press “Try the AI again” for full feedback.',
+    no_key: 'The AI feedback is not switched on right now, so this is a quick rule-of-thumb estimate made in your browser from what your pitch includes.',
+    default: 'The AI investor could not be reached just now, so this is a quick rule-of-thumb estimate made in your browser from what your pitch includes. Press “Try the AI again” for full feedback.',
+  };
+
+  async function evaluate() {
+    refresh();
+    form.hidden = true;
+    result.hidden = true;
+    loading.hidden = false;
+    $('[data-loading-text]').textContent = 'Reading your pitch like an investor would…';
+    loading.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const slow = setTimeout(() => ($('[data-loading-text]').textContent = 'Still thinking: the AI is busy, almost there…'), 8_000);
+    let report: Report | null = null;
+    let code = 'default';
+    try {
+      const res = await fetch('/api/pitch-roast', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(state.pitch),
+        signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS),
+      });
+      const data = (await res.json().catch(() => ({}))) as { mode?: string; code?: string; report?: Report };
+      if (res.ok && data.mode === 'ai' && data.report) report = data.report;
+      else code = res.status === 429 ? 'rate_limited' : (data.code ?? 'default');
+    } catch {
+      code = 'default';
+    } finally {
+      clearTimeout(slow);
+    }
+    const source = report ? 'ai' : 'offline';
+    const note = report ? '' : (NOTES[code] ?? NOTES.default);
+    report ??= heuristic(state.pitch);
+    state = { pitch: state.pitch, report, source, offlineNote: note, at: new Date().toISOString() };
+    save();
+    render(report, source, note);
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form.addEventListener('input', refresh);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!$<HTMLButtonElement>('[data-submit]').disabled) evaluate();
+  });
+  $('[data-sample]').addEventListener('click', () => {
+    fill(SAMPLE);
+    area('name').focus();
+  });
+  $('[data-clear]').addEventListener('click', () => {
+    fill({ name: '', problem: '', solution: '', market: '', revenue: '' });
+    state = { pitch: read() };
+    save();
+  });
+  $('[data-print]').addEventListener('click', () => window.print());
+  $('[data-retry]').addEventListener('click', () => evaluate());
+  $('[data-edit]').addEventListener('click', () => {
+    result.hidden = true;
+    form.hidden = false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Restore the last draft and report on this device.
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+    if (saved?.pitch) {
+      fill(saved.pitch);
+      state = saved;
+      if (saved.report && saved.source) {
+        form.hidden = true;
+        render(saved.report, saved.source, saved.offlineNote);
+      }
+    }
+  } catch {
+    /* ignore a damaged draft */
+  }
+  refresh();
+</script>

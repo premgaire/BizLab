@@ -12,6 +12,7 @@ const tools = [
   { id: 'simlab', label: 'SimLab simulation' },
   { id: 'sme-meter', label: 'SME-Meter health check' },
   { id: 'ideabank', label: 'IdeaBank' },
+  { id: 'pitchready', label: 'PitchReady' },
   { id: 'runway', label: 'Burn rate & runway' },
   { id: 'unit-economics', label: 'Unit economics' },
   { id: 'break-even', label: 'Break-even' },
@@ -20,8 +21,8 @@ const tools = [
   { id: 'self-assessment', label: 'Self-assessment' },
 ];
 ---
-<Base title="Founder Toolkit" description="Free tools for founders and students: the SimLab venture simulation, the SME-Meter business health check, the IdeaBank opportunity directory, burn rate and runway, CAC vs LTV, break-even and equity dilution calculators, a printable canvas builder (Business Model, Lean, Value Proposition and more) and an entrepreneurial self-assessment.">
-  <PageHeader eyebrow="Founder Toolkit" title="Do the maths before the pitch." lede="Working tools from the BizLab classroom: a six-quarter venture simulation, a 3-minute business health check, a startup idea directory, four calculators, eight printable canvases and a self-assessment. Everything runs in your browser: nothing you type is sent anywhere.">
+<Base title="Founder Toolkit" description="Free tools for founders and students: the SimLab venture simulation, the SME-Meter business health check, the IdeaBank opportunity directory, PitchReady AI pitch feedback, burn rate and runway, CAC vs LTV, break-even and equity dilution calculators, a printable canvas builder (Business Model, Lean, Value Proposition and more) and an entrepreneurial self-assessment.">
+  <PageHeader eyebrow="Founder Toolkit" title="Do the maths before the pitch." lede="Working tools from the BizLab classroom: a six-quarter venture simulation, a 3-minute business health check, a startup idea directory, AI pitch feedback, four calculators, eight printable canvases and a self-assessment. Everything runs in your browser and nothing you type is sent anywhere, except the pitch you ask PitchReady to review.">
     <nav class="mt-6 flex flex-wrap gap-2" aria-label="Tools">
       {tools.map((t) => <a href={`#${t.id}`} class="chip no-underline hover:border-cobalt hover:text-cobalt">{t.label}</a>)}
     </nav>
@@ -62,6 +63,16 @@ const tools = [
           <p class="mt-1 font-serif text-ink">Search and filter problem-first startup ideas by sector, capital, difficulty and business model, then start a Lean Canvas from any of them.</p>
         </div>
         <span class="font-semibold text-cobalt group-hover:underline">Browse IdeaBank →</span>
+      </a>
+    </section>
+    <section id="pitchready" class="scroll-mt-24">
+      <a href="/toolkit/pitchready/" class="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-6 no-underline shadow-sm transition hover:border-cobalt hover:shadow-lg">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">New · AI pitch feedback</p>
+          <h2 class="mt-1 text-xl font-bold">PitchReady: would an investor lean in?</h2>
+          <p class="mt-1 font-serif text-ink">Write your pitch in five short sections and get a readiness score, two strengths, two red flags and three tough investor questions. Printable for assignments.</p>
+        </div>
+        <span class="font-semibold text-cobalt group-hover:underline">Test your pitch →</span>
       </a>
     </section>
     <section id="runway" class="scroll-mt-24"><RunwayCalc /></section>
