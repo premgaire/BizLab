@@ -29,7 +29,7 @@ const cards = COURSES.map((c) => {
           <p class="mt-2 font-serif text-ink">{c.entry?.data.description ?? c.blurb}</p>
           <div class="mt-4 flex flex-wrap gap-2">
             <a href={c.href} class="btn-dark">Outline &amp; resources</a>
-            <span class="chip self-center">{c.files > 0 ? `${c.files} file${c.files === 1 ? '' : 's'} to download` : 'Downloads coming soon'}</span>
+            {c.files > 0 && <span class="chip self-center">{c.files} file{c.files === 1 ? '' : 's'} to download</span>}
           </div>
         </div>
         <ol class="grid content-start gap-x-6 gap-y-1 text-sm sm:grid-cols-2">

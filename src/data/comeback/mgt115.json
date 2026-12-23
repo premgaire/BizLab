@@ -1,0 +1,550 @@
+{
+  "id": "mgt115",
+  "code": "MGT 115",
+  "title": "Entrepreneurship & Innovation",
+  "programme": "BBA",
+  "courseHref": "/academics/courses/entrepreneurship-innovation-bba/",
+  "blurb": "Key terms, PEEL paragraphs, 2-mark and 7-mark answers, and two Nepali cases, across all five units.",
+  "units": [
+    { "n": 1, "title": "Foundations of entrepreneurship" },
+    { "n": 2, "title": "Opportunity recognition & design thinking" },
+    { "n": 3, "title": "The lean startup & business model innovation" },
+    { "n": 4, "title": "Entrepreneurial finance & legal framework" },
+    { "n": 5, "title": "Scaling, ethics & the future of innovation" }
+  ],
+  "readiness": [
+    "I can define the key terms of Unit 1 in my own words.",
+    "I can write two clear, complete sentences about any key term.",
+    "I start every sentence with a capital letter and end it with a full stop.",
+    "I can write a PEEL paragraph with a clear point and an example.",
+    "I can write a 2-mark answer with a definition and an example.",
+    "I can write a 7-mark answer with 4 clear points.",
+    "I can give a Nepali example for each unit.",
+    "I can explain the design thinking process step by step.",
+    "I can read a case and write its problem, opportunity and lesson.",
+    "I feel confident starting an answer in the exam hall."
+  ],
+  "days": [
+    {
+      "day": 1,
+      "title": "Key terms: what entrepreneurship means",
+      "goal": "Turn five Unit 1 terms into ten clear sentences.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Take the 2-minute Readiness Check first (link below). It shows you how far you travel in 14 days.",
+        "Read the two Unit 1 pages linked below (about 20 minutes). Note new words in your notebook.",
+        "In the builder, write two full sentences for each term: first what it means, then an example or why it matters.",
+        "Read each sentence aloud. If it sounds unclear, make it shorter.",
+        "Copy your five best sentences into your notebook by hand."
+      ],
+      "links": [
+        { "label": "Readiness Check (before)", "href": "/comeback/mgt115/readiness/?stage=before" },
+        { "label": "1.1 Meaning of entrepreneurship", "href": "/academics/courses/entrepreneurship-innovation-bba/meaning-of-entrepreneurship/" },
+        { "label": "Creativity, invention and innovation", "href": "/academics/courses/entrepreneurship-innovation-bba/creativity-invention-innovation/" },
+        { "label": "Key Terms bank", "href": "/comeback/mgt115/terms/" }
+      ],
+      "writingTask": {
+        "frame": "terms",
+        "prompt": "Write two full sentences for each of these five Unit 1 terms.",
+        "terms": ["Entrepreneurship", "Innovation", "Invention", "Entrepreneurial mindset", "Intrapreneur"],
+        "targetWords": [100, 160]
+      },
+      "selfCheck": [
+        "Every sentence starts with a capital letter and ends with a full stop.",
+        "Each term has one sentence on its meaning and one with an example.",
+        "I wrote the sentences in my own words.",
+        "I copied my best sentences into my notebook by hand."
+      ],
+      "encouragement": "Day 1 is the hardest step, and you have taken it. Ten sentences today is ten more than yesterday."
+    },
+    {
+      "day": 2,
+      "title": "Key terms: types of entrepreneurship and innovation",
+      "goal": "Write clearly about the kinds of entrepreneurs and the sources of new ideas.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Read the Unit 1 pages linked below (about 20 minutes).",
+        "Write two full sentences for each of the five terms in the builder.",
+        "Use a Nepali example in at least two of your sentences.",
+        "Check the tips under the preview and fix one sentence.",
+        "Copy your five best sentences into your notebook by hand."
+      ],
+      "links": [
+        { "label": "Scalable startups", "href": "/academics/courses/entrepreneurship-innovation-bba/scalable-startups/" },
+        { "label": "Social and corporate entrepreneurship", "href": "/academics/courses/entrepreneurship-innovation-bba/social-and-corporate-entrepreneurship/" },
+        { "label": "Drucker's seven sources of innovation", "href": "/academics/courses/entrepreneurship-innovation-bba/seven-sources-of-innovation/" },
+        { "label": "Disruptive innovation", "href": "/academics/courses/entrepreneurship-innovation-bba/disruptive-innovation/" },
+        { "label": "The entrepreneurial ecosystem", "href": "/academics/courses/entrepreneurship-innovation-bba/entrepreneurial-ecosystem/" }
+      ],
+      "writingTask": {
+        "frame": "terms",
+        "prompt": "Write two full sentences for each of these five Unit 1 terms.",
+        "terms": ["Scalable startup", "Social entrepreneurship", "Disruptive innovation", "Sources of innovation", "Entrepreneurial ecosystem"],
+        "targetWords": [100, 160]
+      },
+      "selfCheck": [
+        "Every sentence starts with a capital letter and ends with a full stop.",
+        "At least two sentences use a Nepali example.",
+        "No sentence is longer than about 35 words.",
+        "I copied my best sentences into my notebook by hand."
+      ],
+      "encouragement": "Two days in a row. You are building a habit, and habits are what change results."
+    },
+    {
+      "day": 3,
+      "title": "Key terms: opportunity and design thinking",
+      "goal": "Move into Unit 2 and explain its core ideas in your own words.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Read the Unit 2 pages linked below (about 20 minutes).",
+        "Write two full sentences for each of the five terms in the builder.",
+        "Try a new sentence starter today, such as \"This means that…\" or \"For example, in Nepal…\".",
+        "Read your work aloud once and fix anything that sounds unclear.",
+        "Copy your five best sentences into your notebook by hand."
+      ],
+      "links": [
+        { "label": "Opportunity recognition", "href": "/academics/courses/entrepreneurship-innovation-bba/opportunity-recognition/" },
+        { "label": "Jobs to be Done", "href": "/academics/courses/entrepreneurship-innovation-bba/jobs-to-be-done/" },
+        { "label": "Design thinking", "href": "/academics/courses/entrepreneurship-innovation-bba/design-thinking/" },
+        { "label": "Empathise, define, ideate", "href": "/academics/courses/entrepreneurship-innovation-bba/empathize-define-ideate/" }
+      ],
+      "writingTask": {
+        "frame": "terms",
+        "prompt": "Write two full sentences for each of these five Unit 2 terms.",
+        "terms": ["Opportunity", "Job to be Done", "Design thinking", "Empathy map", "Value proposition"],
+        "targetWords": [100, 160]
+      },
+      "selfCheck": [
+        "Every sentence starts with a capital letter and ends with a full stop.",
+        "I used at least one new sentence starter.",
+        "Each term has a meaning sentence and an example sentence.",
+        "I copied my best sentences into my notebook by hand."
+      ],
+      "encouragement": "Fifteen terms in three days. You now have the vocabulary that every later answer is built on."
+    },
+    {
+      "day": 4,
+      "title": "Paragraphs: are entrepreneurs made or born?",
+      "goal": "Write your first full PEEL paragraph: Point, Explain, Example, Link.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Spend 15 minutes on CaseDeck: flip through the Entrepreneurship deck and mark what you know.",
+        "Read the page on entrepreneurial traits (10 minutes).",
+        "In the builder, write one PEEL paragraph on the statement below. Take a clear side.",
+        "Check the preview: does it read as one connected paragraph?",
+        "Write the final paragraph by hand in your notebook."
+      ],
+      "links": [
+        { "label": "CaseDeck: Entrepreneurship deck", "href": "/toolkit/casedeck/?deck=entrepreneurship" },
+        { "label": "Entrepreneurial traits", "href": "/academics/courses/entrepreneurship-innovation-bba/entrepreneurial-traits/" },
+        { "label": "The entrepreneurial mindset", "href": "/academics/courses/entrepreneurship-innovation-bba/entrepreneurial-mindset/" }
+      ],
+      "writingTask": {
+        "frame": "peel",
+        "prompt": "\"Entrepreneurs are made, not born.\" Write one PEEL paragraph that agrees or disagrees with this statement.",
+        "targetWords": [100, 150]
+      },
+      "selfCheck": [
+        "My first sentence states a clear point.",
+        "I explained the point in one or two sentences.",
+        "I gave a real or realistic example.",
+        "My last sentence links back to the statement."
+      ],
+      "encouragement": "A paragraph is just a few good sentences that agree with each other. You wrote one today."
+    },
+    {
+      "day": 5,
+      "title": "Paragraphs: customers hire products to get a job done",
+      "goal": "Use PEEL to explain a Unit 2 idea with a Nepali example.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Spend 15 minutes on CaseDeck: try a 5-question drill on the Entrepreneurship deck.",
+        "Read the Jobs to be Done page (10 minutes).",
+        "In the builder, write one PEEL paragraph on the statement below.",
+        "Make your example specific: a real product and a real customer in Nepal.",
+        "Write the final paragraph by hand in your notebook."
+      ],
+      "links": [
+        { "label": "CaseDeck drill: Entrepreneurship", "href": "/toolkit/casedeck/?deck=entrepreneurship&mode=drill" },
+        { "label": "Jobs to be Done", "href": "/academics/courses/entrepreneurship-innovation-bba/jobs-to-be-done/" }
+      ],
+      "writingTask": {
+        "frame": "peel",
+        "prompt": "\"Customers do not buy products; they hire them to get a job done.\" Explain this idea in one PEEL paragraph with a Nepali example.",
+        "targetWords": [100, 150]
+      },
+      "selfCheck": [
+        "My point explains the idea in my own words.",
+        "My example names a real product or service and its customer.",
+        "Every sentence is complete and under about 35 words.",
+        "I wrote the paragraph by hand in my notebook."
+      ],
+      "encouragement": "Notice how much easier the second paragraph felt. That is practice working."
+    },
+    {
+      "day": 6,
+      "title": "Paragraphs: social commerce in Nepal",
+      "goal": "Write a confident PEEL paragraph on a Unit 5 topic.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Spend 15 minutes on CaseDeck: flip through the MGT 115 Key Terms deck.",
+        "Read the social commerce page (10 minutes).",
+        "In the builder, write one PEEL paragraph on the statement below.",
+        "Use a linking word in your last sentence, such as \"Therefore\" or \"This shows that\".",
+        "Write the final paragraph by hand in your notebook."
+      ],
+      "links": [
+        { "label": "CaseDeck: MGT 115 Key Terms", "href": "/toolkit/casedeck/?deck=mgt115-terms" },
+        { "label": "Social commerce", "href": "/academics/courses/entrepreneurship-innovation-bba/social-commerce/" }
+      ],
+      "writingTask": {
+        "frame": "peel",
+        "prompt": "\"Social commerce helps small Nepali businesses reach new customers.\" Write one PEEL paragraph on this statement.",
+        "targetWords": [100, 150]
+      },
+      "selfCheck": [
+        "My paragraph has all four parts: point, explain, example, link.",
+        "I used a linking word in the last sentence.",
+        "My example is from Nepal.",
+        "I wrote the paragraph by hand in my notebook."
+      ],
+      "encouragement": "Three paragraphs this week. Tomorrow you start full exam answers, and you are ready for them."
+    },
+    {
+      "day": 7,
+      "title": "Exam answer: invention vs innovation (2 marks)",
+      "goal": "Write a short, complete 2-mark answer with a definition and an example.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Read the page on creativity, invention and innovation (10 minutes).",
+        "Write your answer in the builder using the 2-mark frame. Aim for 60 to 80 words.",
+        "When you have written at least 30 words, open the model answers and compare.",
+        "Note one thing the strong answer does that yours does not, and fix your answer.",
+        "Write your final answer by hand in your notebook."
+      ],
+      "links": [
+        { "label": "Creativity, invention and innovation", "href": "/academics/courses/entrepreneurship-innovation-bba/creativity-invention-innovation/" },
+        { "label": "Chapter 1 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-1-review-questions/" }
+      ],
+      "writingTask": {
+        "frame": "short",
+        "marks": 2,
+        "prompt": "Distinguish between invention and innovation with one example each.",
+        "targetWords": [60, 80]
+      },
+      "selfCheck": [
+        "I defined both terms.",
+        "I gave one example for each.",
+        "My answer is about 60 to 80 words.",
+        "I wrote the final answer by hand in my notebook."
+      ],
+      "encouragement": "Your first exam answer is done. You now know the pattern: say what it is, show it with an example, close cleanly.",
+      "model": {
+        "question": "Distinguish between invention and innovation with one example each. (2 marks)",
+        "weak": "invention is new thing. innovation is also new thing but used. example mobile",
+        "strong": [
+          { "text": "Invention is the creation of a new product, process or idea that did not exist before. Innovation is the application and commercialisation of an idea or invention so that it creates value for customers." },
+          { "text": "For example, the first telephone was an invention. In Nepal, eSewa was an innovation: it used existing mobile and internet technology to create a new way to pay." },
+          { "text": "In short, invention creates something new, while innovation turns an idea into value that people use." }
+        ],
+        "notes": [
+          "It defines both terms clearly in the first two sentences.",
+          "It gives one example for each term, and one example is from Nepal.",
+          "Every sentence is short and complete, with a capital letter and a full stop.",
+          "The last sentence sums up the difference in one line."
+        ],
+        "caseLink": { "label": "Case: eSewa and F1Soft", "href": "/cases/esewa-f1soft-biswas-dhakal/" }
+      }
+    },
+    {
+      "day": 8,
+      "title": "Exam answer: the design thinking process (7 marks)",
+      "goal": "Write a structured 7-mark answer with an introduction, clear points, an example and a conclusion.",
+      "estimatedMinutes": 50,
+      "steps": [
+        "Read the design thinking pages linked below (15 minutes).",
+        "Write your answer in the builder using the 7-mark frame: one heading and one or two sentences per stage.",
+        "When you have written at least 100 words, open the model answers and compare.",
+        "Improve one point and your conclusion.",
+        "Write your final answer by hand in your notebook. Time yourself: aim for about 15 minutes."
+      ],
+      "links": [
+        { "label": "Design thinking", "href": "/academics/courses/entrepreneurship-innovation-bba/design-thinking/" },
+        { "label": "Empathise, define, ideate", "href": "/academics/courses/entrepreneurship-innovation-bba/empathize-define-ideate/" },
+        { "label": "Prototype and test", "href": "/academics/courses/entrepreneurship-innovation-bba/prototype-and-test/" },
+        { "label": "Chapter 2 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-2-review-questions/" }
+      ],
+      "writingTask": {
+        "frame": "long",
+        "marks": 7,
+        "prompt": "Describe the design thinking process. Why is the empathise stage considered its foundation?",
+        "targetWords": [250, 350]
+      },
+      "selfCheck": [
+        "My introduction defines design thinking.",
+        "I wrote one heading and one or two sentences for each of the five stages.",
+        "I gave a Nepali example.",
+        "My conclusion answers why empathise comes first.",
+        "I wrote the final answer by hand in my notebook."
+      ],
+      "encouragement": "A full 7-mark answer is a real achievement. You now have a structure you can use for any long question.",
+      "model": {
+        "question": "Describe the design thinking process. Why is the empathise stage considered its foundation? (7 marks)",
+        "weak": "design thinking is process of design. it have 5 step empathy define idea prototype test. empathy is important because we know customer. it is used in apple company.",
+        "strong": [
+          { "heading": "Introduction", "text": "Design thinking is a human-centred approach to solving problems and creating innovation. Tim Brown of IDEO describes it as bringing together what people need, what technology can do and what a business needs to succeed. The Stanford d.school organises it in five stages." },
+          { "heading": "1. Empathise", "text": "The team observes and talks to real users to understand their feelings, needs and pain points. Interviews and empathy maps are useful tools at this stage." },
+          { "heading": "2. Define", "text": "The team turns what it learned into one clear problem statement. It is often written as a \"How might we…?\" question." },
+          { "heading": "3. Ideate", "text": "The team generates many possible solutions without judging them. Brainstorming, SCAMPER and mind mapping help at this stage." },
+          { "heading": "4. Prototype", "text": "The team builds quick and cheap versions of the best ideas, such as a paper sketch, a simple model or a basic web page." },
+          { "heading": "5. Test", "text": "Users try the prototype and give feedback. The team learns what works and often returns to an earlier stage, so the process is a loop, not a straight line." },
+          { "heading": "Nepali example", "text": "For example, a team designing a service for Chitwan vegetable farmers might first spend a day at a collection centre. They may find that the real problem is late payment from traders, not the price of seeds. Without empathy, they could build the wrong product." },
+          { "heading": "Conclusion", "text": "In conclusion, design thinking moves from understanding people to testing solutions with them. Empathise is the foundation because every later stage depends on it. If the team misunderstands the user, it will define the wrong problem and build the wrong solution." }
+        ],
+        "notes": [
+          "The introduction defines design thinking and says where the five stages come from.",
+          "Each stage has a short heading and one or two clear sentences.",
+          "A Nepali example shows the idea in a real setting.",
+          "The conclusion directly answers the second part of the question: why empathise comes first."
+        ]
+      }
+    },
+    {
+      "day": 9,
+      "title": "Exam answer: what is an MVP? (2 marks)",
+      "goal": "Write a precise 2-mark definition with a Nepali example.",
+      "estimatedMinutes": 45,
+      "steps": [
+        "Read the MVP pages linked below (15 minutes).",
+        "Write your answer in the builder using the 2-mark frame. Aim for 60 to 80 words.",
+        "When you have written at least 30 words, open the model answers and compare.",
+        "Check that your definition says what an MVP is for, not only what the letters mean.",
+        "Write your final answer by hand in your notebook."
+      ],
+      "links": [
+        { "label": "MVP strategies", "href": "/academics/courses/entrepreneurship-innovation-bba/mvp-strategies/" },
+        { "label": "Persona and MVP", "href": "/academics/courses/entrepreneurship-innovation-bba/persona-and-mvp/" },
+        { "label": "Chapter 3 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-3-review-questions/" }
+      ],
+      "writingTask": {
+        "frame": "short",
+        "marks": 2,
+        "prompt": "Define a Minimum Viable Product (MVP).",
+        "targetWords": [60, 80]
+      },
+      "selfCheck": [
+        "My definition says what an MVP is for: learning about customers with little effort.",
+        "I gave one example.",
+        "My answer is about 60 to 80 words.",
+        "I wrote the final answer by hand in my notebook."
+      ],
+      "encouragement": "You are writing answers that are clear and complete. That is exactly what an examiner looks for.",
+      "model": {
+        "question": "Define a Minimum Viable Product (MVP). (2 marks)",
+        "weak": "MVP means minimum viable product. it is small product. startup make it first.",
+        "strong": [
+          { "text": "A Minimum Viable Product (MVP) is the version of a new product that lets a team collect the most validated learning about customers with the least effort. This definition comes from Eric Ries." },
+          { "text": "An MVP is a small experiment, not a small finished product. For example, a Pokhara trekking startup can first plan trips for ten tourists through WhatsApp before it builds an app." },
+          { "text": "In short, an MVP tests whether customers really want the idea before the team spends a lot of money." }
+        ],
+        "notes": [
+          "It gives the full definition, not just the meaning of the letters.",
+          "It names the source of the definition (Eric Ries).",
+          "It explains what an MVP is not, which shows real understanding.",
+          "The example is simple, local and easy to picture."
+        ]
+      }
+    },
+    {
+      "day": 10,
+      "title": "Exam answer: bootstrapping, debt and equity (7 marks)",
+      "goal": "Compare options and give a clear recommendation in a 7-mark answer.",
+      "estimatedMinutes": 50,
+      "steps": [
+        "Read the finance pages linked below (15 minutes).",
+        "Write your answer in the builder using the 7-mark frame. Give each financing option its own point, then a recommendation.",
+        "When you have written at least 100 words, open the model answers and compare.",
+        "Make sure your recommendation says why, not only what.",
+        "Write your final answer by hand in your notebook in about 15 minutes."
+      ],
+      "links": [
+        { "label": "Financing the venture: bootstrapping and debt", "href": "/academics/courses/entrepreneurship-innovation-bba/financing-the-venture/" },
+        { "label": "Equity and funding stages", "href": "/academics/courses/entrepreneurship-innovation-bba/equity-and-funding-stages/" },
+        { "label": "Chapter 4 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-4-review-questions/" }
+      ],
+      "writingTask": {
+        "frame": "long",
+        "marks": 7,
+        "prompt": "Compare bootstrapping, debt and equity financing. Which would you recommend for a technology startup at the idea stage, and why?",
+        "targetWords": [250, 350]
+      },
+      "selfCheck": [
+        "I explained bootstrapping, debt and equity in separate points.",
+        "I compared their risk, cost or control.",
+        "I gave a clear recommendation with a reason.",
+        "I included a Nepali example.",
+        "I wrote the final answer by hand in my notebook."
+      ],
+      "encouragement": "You compared options and made a recommendation. That is analysis, one of the most valuable thinking skills there is.",
+      "model": {
+        "question": "Compare bootstrapping, debt and equity financing. Which would you recommend for a technology startup at the idea stage, and why? (7 marks)",
+        "weak": "bootstrapping is own money. debt is loan from bank. equity is share. i recommend equity because we get more money.",
+        "strong": [
+          { "heading": "Introduction", "text": "Every new venture needs money, and its founders must decide where that money comes from. The three main choices are bootstrapping, debt financing and equity financing. Each choice has different costs, risks and effects on control." },
+          { "heading": "1. Bootstrapping", "text": "Bootstrapping means starting and growing the business with the founders' own savings and the money customers pay. The founders keep full control, but growth can be slow." },
+          { "heading": "2. Debt financing", "text": "Debt means borrowing money that must be repaid with interest within a fixed time. In Nepal, banks usually ask for collateral such as land or a building, which most new founders do not have." },
+          { "heading": "3. Equity financing", "text": "Equity means selling part of the company's shares to investors such as angel investors or venture capital funds. The money does not have to be repaid, but the founders share ownership and some control." },
+          { "heading": "4. Risk and cost", "text": "Debt must be repaid even if the startup earns nothing, so it is risky for a business with no steady income. Equity has no repayment, but it can become the most expensive choice if the company succeeds, because investors share in the value." },
+          { "heading": "5. Recommendation", "text": "For a technology startup at the idea stage, bootstrapping is usually the best first step. The team can build an MVP cheaply, test the idea and keep control. When it has proof of demand, it can raise equity from angel investors on better terms." },
+          { "heading": "Nepali example", "text": "For example, F1Soft, the company behind eSewa, started in 2004 by selling domain registration and hosting. It kept going on income from customers before eSewa became Nepal's first payment wallet." },
+          { "heading": "Conclusion", "text": "In conclusion, bootstrapping gives control, debt brings repayment pressure, and equity brings money but shares ownership. An idea-stage technology startup should bootstrap first and raise equity once it has evidence." }
+        ],
+        "notes": [
+          "Each financing option has its own heading and a clear definition.",
+          "Point 4 compares the options instead of only describing them.",
+          "The recommendation answers \"which\" and \"why\", as the question asks.",
+          "The Nepali example comes from a published BizLab case."
+        ],
+        "caseLink": { "label": "Case: eSewa and F1Soft", "href": "/cases/esewa-f1soft-biswas-dhakal/" }
+      }
+    },
+    {
+      "day": 11,
+      "title": "Case to answer: Hamro Bhandari",
+      "goal": "Read a Nepali case and write half a page on its problem, opportunity and lesson.",
+      "estimatedMinutes": 50,
+      "steps": [
+        "Read the Hamro Bhandari case (15 to 20 minutes). Underline the main problem.",
+        "In the builder, write three short paragraphs: the problem, the opportunity, and the lesson.",
+        "Use facts from the case in each paragraph.",
+        "Keep it to about half a page: 150 to 220 words.",
+        "Write the final version by hand in your notebook."
+      ],
+      "links": [
+        { "label": "Case: Hamro Bhandari", "href": "/cases/hamro-bhandari-restaurant-naudanda/" }
+      ],
+      "writingTask": {
+        "frame": "case",
+        "prompt": "Hamro Bhandari: what is the main problem, what is the opportunity, and what is the lesson for entrepreneurs?",
+        "targetWords": [150, 220]
+      },
+      "selfCheck": [
+        "I named one main problem from the case.",
+        "I described an opportunity the business could act on.",
+        "I wrote one clear lesson for entrepreneurs.",
+        "I used at least two facts from the case."
+      ],
+      "encouragement": "Cases are where theory meets real life. You just turned a story into analysis."
+    },
+    {
+      "day": 12,
+      "title": "Case to answer: Jimbu Thakali Goes Global",
+      "goal": "Apply the same three-part structure to a case about growth.",
+      "estimatedMinutes": 50,
+      "steps": [
+        "Read the Jimbu Thakali case (15 to 20 minutes).",
+        "In the builder, write the problem, the opportunity, and the lesson.",
+        "Link your lesson to a Unit 5 idea, such as growth strategy or scaling.",
+        "Keep it to about half a page: 150 to 220 words.",
+        "Write the final version by hand in your notebook."
+      ],
+      "links": [
+        { "label": "Case: Jimbu Thakali Goes Global", "href": "/cases/jimbu-thakali-goes-global/" }
+      ],
+      "writingTask": {
+        "frame": "case",
+        "prompt": "Jimbu Thakali Goes Global: what is the main challenge, what is the opportunity, and what is the lesson for Nepali founders who want to grow abroad?",
+        "targetWords": [150, 220]
+      },
+      "selfCheck": [
+        "I named the main challenge from the case.",
+        "I described the opportunity clearly.",
+        "My lesson connects to a course idea such as scaling or growth.",
+        "I used at least two facts from the case."
+      ],
+      "encouragement": "Two cases done. You can now read a business story and see the decision inside it."
+    },
+    {
+      "day": 13,
+      "title": "Rewrite: your hardest question",
+      "goal": "Choose the question you find hardest and write a full answer again.",
+      "estimatedMinutes": 50,
+      "steps": [
+        "Look back at Days 7 to 10 and the review questions. Pick the question you find hardest.",
+        "Choose it in the builder and write a full answer using the frame.",
+        "Fix every tip the builder shows you.",
+        "If you have time, choose a second hard question and write it too.",
+        "Write your best answer by hand in your notebook, timed."
+      ],
+      "links": [
+        { "label": "Chapter 1 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-1-review-questions/" },
+        { "label": "Chapter 3 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-3-review-questions/" },
+        { "label": "Chapter 5 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-5-review-questions/" }
+      ],
+      "writingTask": {
+        "frame": "long",
+        "marks": 7,
+        "prompt": "Choose the question you find hardest from the list.",
+        "targetWords": [250, 350],
+        "choices": [
+          { "prompt": "Explain the types of entrepreneurship. How does a scalable startup differ from a small business? Use Nepali examples.", "frame": "long", "marks": 7 },
+          { "prompt": "Explain Drucker's seven sources of innovation, with examples from Nepal's tourism or agriculture sector.", "frame": "long", "marks": 7 },
+          { "prompt": "Compare the Business Model Canvas and the Lean Canvas. Why is the Lean Canvas more suitable for early-stage startups?", "frame": "long", "marks": 7 },
+          { "prompt": "What is an MVP? Explain concierge, Wizard of Oz and smoke test MVPs with examples.", "frame": "long", "marks": 7 },
+          { "prompt": "Compare blitzscaling and sustainable growth. Which strategy suits Nepalese startups better, and why?", "frame": "long", "marks": 7 },
+          { "prompt": "Explain social entrepreneurship and the Triple Bottom Line.", "frame": "long", "marks": 7 },
+          { "prompt": "What is an intrapreneur?", "frame": "short", "marks": 2 },
+          { "prompt": "Differentiate between an incubator and an accelerator.", "frame": "short", "marks": 2 }
+        ]
+      },
+      "selfCheck": [
+        "I chose a question I find hard, not an easy one.",
+        "My answer follows the frame from start to end.",
+        "I fixed the tips the builder showed me.",
+        "I wrote my best answer by hand, timed."
+      ],
+      "encouragement": "Choosing the hardest question takes courage. Facing it now means it will not surprise you later."
+    },
+    {
+      "day": 14,
+      "title": "Rewrite and look back",
+      "goal": "Write two more hard answers, then see how far you have come.",
+      "estimatedMinutes": 55,
+      "steps": [
+        "Choose two more questions you find hard and write a full answer for each in the builder.",
+        "Compare today's answers with your Day 7 answer. Notice the difference.",
+        "Take the Readiness Check again (link below) and see your before-and-after chart.",
+        "Write your best answer by hand in your notebook, timed.",
+        "Plan one daily habit to keep: for example, one 2-mark answer every day until the exam."
+      ],
+      "links": [
+        { "label": "Readiness Check (after)", "href": "/comeback/mgt115/readiness/?stage=after" },
+        { "label": "Chapter 2 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-2-review-questions/" },
+        { "label": "Chapter 4 review questions", "href": "/academics/courses/entrepreneurship-innovation-bba/chapter-4-review-questions/" }
+      ],
+      "writingTask": {
+        "frame": "long",
+        "marks": 7,
+        "prompt": "Choose two more questions you find hard from the list.",
+        "targetWords": [250, 350],
+        "choices": [
+          { "prompt": "Explain the Jobs to be Done framework with a Nepalese example.", "frame": "long", "marks": 7 },
+          { "prompt": "Explain TAM, SAM and SOM with a simple example for a business in your city.", "frame": "long", "marks": 7 },
+          { "prompt": "What is product-market fit? How can a startup know it has achieved it?", "frame": "long", "marks": 7 },
+          { "prompt": "Explain burn rate, runway and the difference between cash flow and profit.", "frame": "long", "marks": 7 },
+          { "prompt": "What is intellectual property? Explain patents, trademarks, copyright and trade secrets.", "frame": "long", "marks": 7 },
+          { "prompt": "Describe the exit strategies available to startups.", "frame": "long", "marks": 7 },
+          { "prompt": "What is bootstrapping?", "frame": "short", "marks": 2 },
+          { "prompt": "What is growth hacking?", "frame": "short", "marks": 2 }
+        ]
+      },
+      "selfCheck": [
+        "I wrote two full answers today.",
+        "I took the Readiness Check again.",
+        "I wrote my best answer by hand, timed.",
+        "I chose one daily habit to keep until the exam."
+      ],
+      "encouragement": "Fourteen days, done. You did not just study: you learned to write. Keep the habit going, one answer a day, all the way to the exam."
+    }
+  ]
+}

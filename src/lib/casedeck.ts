@@ -1,5 +1,6 @@
 /**
- * CaseDeck: revision flashcards and 5-question drills for four Pokhara University courses.
+ * CaseDeck: revision flashcards and 5-question drills for Pokhara University courses.
+ * The MGT 115 Key Terms deck is generated from the Comeback Lab terms (src/data/comeback/mgt115-terms.json).
  * Everything is built into the page; progress is kept in the browser only.
  *
  * Each card has a front (a concept question or a short scenario), a back (a definition plus a
@@ -19,6 +20,8 @@ export interface Card {
 }
 
 export interface Deck {
+  /** Label for the example on the back of each card. Default: "Nepali example". */
+  egLabel?: string;
   id: string;
   title: string;
   code: string;
@@ -421,6 +424,28 @@ export const DECKS: Deck[] = [
     ],
   },
 ];
+
+/** The Comeback Lab key terms as a deck: the definition is the drill cue, the term is the answer. */
+import mgt115Terms from '../data/comeback/mgt115-terms.json';
+const termSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+DECKS.push({
+  id: 'mgt115-terms',
+  title: 'MGT 115 Key Terms',
+  code: 'MGT 115 · Comeback Lab',
+  icon: '🔤',
+  blurb: 'Sixty key terms in simple English, with an example sentence for each.',
+  courseHref: '/comeback/mgt115/terms/',
+  egLabel: 'Example sentence',
+  cards: (mgt115Terms as { term: string; def: string; example: string }[]).map((t) => ({
+    id: termSlug(t.term),
+    title: t.term,
+    kind: 'concept' as const,
+    front: `What does “${t.term}” mean?`,
+    def: t.def,
+    eg: t.example,
+    cue: t.def,
+  })),
+});
 
 /** Course page → deck, for the "Revise with CaseDeck" links. */
 export const DECK_FOR_COURSE: Record<string, string> = {

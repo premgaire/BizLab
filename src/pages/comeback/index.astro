@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PLANS } from '../../lib/comeback/plans';
+import TargetDate from '../../components/retention/TargetDate.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+---
+<Base title="Comeback Lab: Your 14-day Comeback Plan" description="A free 14-day guided writing plan for Pokhara University BBA students: 45 minutes a day from key terms to sentences, paragraphs, 2-mark and 7-mark exam answers, with an Answer Builder, model answers and a key terms bank. Works on your phone, no login.">
+  <section class="border-b border-line bg-white">
+    <div class="container-x py-12 md:py-16">
+      <p class="eyebrow">Comeback Lab</p>
+      <h1 class="mt-2 max-w-3xl text-3xl font-bold md:text-5xl">Your 14-day Comeback Plan</h1>
+      <p class="mt-3 font-serif text-xl text-cobalt md:text-2xl">Small daily steps. Better answers. Real confidence.</p>
+      <p class="mt-5 max-w-2xl font-serif text-lg leading-relaxed text-ink">Writing is a skill, like riding a bike: it grows with practice, not talent. This lab gives you 45 minutes of guided practice a day. You start with key terms, build them into sentences and paragraphs, and finish with full exam answers you can be proud of.</p>
+      <p class="mt-4 text-sm text-muted">No login · Works on your phone · Your work stays on this device</p>
+      <TargetDate defaultLabel="exam" class="mt-4" />
+    </div>
+  </section>
+
+  <div id="cblanding" class="container-x py-10">
+    <section data-today hidden class="mb-10 rounded-2xl border-2 border-cobalt bg-indigo-soft p-6">
+      <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">Today's task</p>
+      <p class="mt-1 text-xl font-bold text-navy" data-today-title></p>
+      <p class="mt-1 text-ink" data-today-goal></p>
+      <p class="mt-1 text-sm text-muted"><span data-today-meta></span></p>
+      <p data-missed hidden class="mt-3 text-sm font-semibold text-amber-900">Missed a day? That's okay. Start again today.</p>
+      <a href="#" class="btn-primary mt-4 px-5 py-3 text-base" data-today-link>Continue →</a>
+    </section>
+
+    <h2 class="text-xl font-bold">Choose your course</h2>
+    <ul class="mt-4 grid gap-4 md:grid-cols-2">
+      {PLANS.map((p) => (
+        <li class="card flex flex-col p-6" data-plan={p.id} data-total={p.days.length} data-days={JSON.stringify(p.days.map((d) => ({ title: d.title, goal: d.goal, min: d.estimatedMinutes })))}>
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">{p.programme} · {p.code}</p>
+          <h3 class="mt-1 text-xl font-bold">{p.title}</h3>
+          <p class="mt-2 flex-1 text-ink">{p.blurb}</p>
+          <div class="mt-4 h-2 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-emerald-500" style="width:0%" data-bar></div></div>
+          <p class="mt-1 text-xs text-muted"><span data-count>0</span> of {p.days.length} days complete</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href={`/comeback/${p.id}/day-01/`} class="btn-primary px-5 py-3 text-base" data-cta>Start Day 1 →</a>
+            <a href={`/comeback/${p.id}/`} class="btn-ghost">See all 14 days</a>
+          </div>
+        </li>
+      ))}
+      <li class="flex flex-col justify-center rounded-2xl border border-dashed border-line p-6 text-muted">
+        <p class="font-semibold text-navy">More courses</p>
+        <p class="mt-1 text-sm">Plans for more Pokhara University courses will be added here.</p>
+      </li>
+    </ul>
+
+    <section class="mt-12 grid gap-6 md:grid-cols-3">
+      <div>
+        <p class="font-bold text-navy">45 minutes a day</p>
+        <p class="mt-1 text-sm text-ink">Read a little, write a little, check your work. Short and steady beats long and rushed.</p>
+      </div>
+      <div>
+        <p class="font-bold text-navy">An Answer Builder</p>
+        <p class="mt-1 text-sm text-ink">Boxes, sentence starters and friendly tips guide you from a blank page to a structured answer.</p>
+      </div>
+      <div>
+        <p class="font-bold text-navy">Your words, by hand</p>
+        <p class="mt-1 text-sm text-ink">Model answers come only after you try. Write your final answers by hand: the exam is handwritten.</p>
+      </div>
+    </section>
+  </div>
+  <ToolGuide id="comeback" />
+</Base>
+
+<script>
+  import { dayPath, loadProgress, summary } from '../../lib/comeback/core';
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-plan]')];
+  let best: { course: string; next: number; days: { title: string; goal: string; min: number }[]; missed: boolean; streak: number; done: number; total: number } | null = null;
+  for (const card of cards) {
+    const course = card.dataset.plan!;
+    const total = Number(card.dataset.total);
+    const s = summary(loadProgress(course), total);
+    card.querySelector<HTMLElement>('[data-bar]')!.style.width = `${(s.doneCount / total) * 100}%`;
+    card.querySelector('[data-count]')!.textContent = String(s.doneCount);
+    const cta = card.querySelector<HTMLAnchorElement>('[data-cta]')!;
+    if (s.finished) {
+      cta.textContent = 'All done: see your progress →';
+      cta.href = `/comeback/${course}/readiness/?stage=after`;
+    } else if (s.started && s.next) {
+      cta.textContent = `Continue Day ${s.next} →`;
+      cta.href = dayPath(course, s.next);
+      if (!best) best = { course, next: s.next, days: JSON.parse(card.dataset.days!), missed: s.missed, streak: s.streak, done: s.doneCount, total };
+    }
+  }
+  if (best) {
+    const box = document.querySelector<HTMLElement>('[data-today]')!;
+    const d = best.days[best.next - 1];
+    box.hidden = false;
+    box.querySelector('[data-today-title]')!.textContent = `Day ${best.next}: ${d.title}`;
+    box.querySelector('[data-today-goal]')!.textContent = d.goal;
+    box.querySelector('[data-today-meta]')!.textContent = `About ${d.min} minutes · ${best.done} of ${best.total} days done · ${best.streak}-day streak`;
+    box.querySelector<HTMLElement>('[data-missed]')!.hidden = !best.missed;
+    const a = box.querySelector<HTMLAnchorElement>('[data-today-link]')!;
+    a.href = dayPath(best.course, best.next);
+    a.textContent = `Continue Day ${best.next} →`;
+  }
+</script>

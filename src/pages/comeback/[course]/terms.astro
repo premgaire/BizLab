@@ -1,0 +1,100 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import AnswerBuilder from '../../../components/comeback/AnswerBuilder.astro';
+import { PLANS, termsFor } from '../../../lib/comeback/plans';
+import type { Plan, Term } from '../../../lib/comeback/core';
+
+export function getStaticPaths() {
+  return PLANS.filter((p) => termsFor(p.id).length).map((plan) => ({ params: { course: plan.id }, props: { plan, terms: termsFor(plan.id) } }));
+}
+interface Props { plan: Plan; terms: Term[] }
+const { plan, terms } = Astro.props;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const first = terms[0];
+---
+<Base title={`${plan.code} Key Terms: ${terms.length} Terms in Simple English`} description={`${terms.length} key terms for Pokhara University ${plan.programme} ${plan.code} ${plan.title}, each with a simple definition, a Nepali gloss and an example sentence, plus a practice box to write your own.`}>
+  <PageHeader eyebrow={`Comeback Lab · ${plan.code}`} title="Key Terms bank" lede={`${terms.length} terms from all five units, in simple English. Read the definition, then press Practise and write the term in two sentences of your own.`}>
+    <p class="mt-4 text-sm"><a href={`/comeback/${plan.id}/`}>← Back to the 14-day plan</a> · <a href={`/toolkit/casedeck/?deck=${plan.id}-terms`}>Revise these as flashcards in CaseDeck →</a></p>
+  </PageHeader>
+
+  <div id="cbterms" class="container-x py-8">
+    <div class="sticky top-16 z-10 -mx-4 bg-canvas/95 px-4 py-3 backdrop-blur md:top-20">
+      <label class="sr-only" for="term-q">Search terms</label>
+      <input id="term-q" type="search" class="field w-full text-base" placeholder="Search a term or word…" data-q />
+      <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filter by unit">
+        <button type="button" class="cb-pill" aria-pressed="true" data-unit="all">All units</button>
+        {plan.units.map((u) => <button type="button" class="cb-pill" aria-pressed="false" data-unit={u.n} title={u.title}>Unit {u.n}</button>)}
+      </div>
+      <p class="mt-2 text-xs text-muted" data-count>{terms.length} terms</p>
+    </div>
+
+    <ul class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2" data-list>
+      {terms.map((t) => (
+        <li class="min-w-0 rounded-xl border border-line bg-white p-4" data-term={t.term} data-unit-of={t.unit} data-search={`${t.term} ${t.def} ${t.example}`.toLowerCase()} id={slug(t.term)}>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 break-words">
+              <p class="text-lg font-bold text-navy">{t.term}{t.ne && <span class="ml-2 text-base font-normal text-muted" lang="ne">{t.ne}</span>}</p>
+              <p class="text-xs text-muted">Unit {t.unit}</p>
+            </div>
+            <button type="button" class="btn-ghost shrink-0 px-3 py-2 text-sm" data-practise={t.term}>Practise</button>
+          </div>
+          <p class="mt-2 leading-relaxed text-ink">{t.def}</p>
+          <p class="mt-2 font-serif text-[15px] italic text-muted">“{t.example}”</p>
+        </li>
+      ))}
+    </ul>
+    <p data-empty hidden class="mt-6 text-center text-muted">No terms match. Try another word.</p>
+
+    <div class="mt-10 scroll-mt-24" id="practise">
+      <AnswerBuilder course={plan.id} dayKey={`term-${slug(first.term)}`} question={`Write two sentences about “${first.term}”: what it means, and an example.`} frame="terms" terms={[first.term]} target={[20, 50]} heading="Practise a term" />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cb-pill { border: 1px solid var(--color-line); background: #fff; border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.875rem; min-height: 2.5rem; color: var(--color-ink); }
+  .cb-pill[aria-pressed='true'] { background: var(--color-navy); border-color: var(--color-navy); color: #fff; font-weight: 600; }
+</style>
+
+<script>
+  import { mountBuilder } from '../../../lib/comeback/builder';
+  const root = document.getElementById('cbterms')!;
+  const items = [...root.querySelectorAll<HTMLElement>('[data-term]')];
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  let unit = 'all';
+  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  function filter() {
+    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const it of items) {
+      const ok = (unit === 'all' || it.dataset.unitOf === unit) && words.every((w) => it.dataset.search!.includes(w));
+      it.hidden = !ok;
+      if (ok) n++;
+    }
+    root.querySelector('[data-count]')!.textContent = `${n} term${n === 1 ? '' : 's'}`;
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+  }
+  q.addEventListener('input', filter);
+  root.querySelectorAll<HTMLButtonElement>('[data-unit]').forEach((b) =>
+    b.addEventListener('click', () => {
+      unit = b.dataset.unit!;
+      root.querySelectorAll('[data-unit]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      filter();
+    }),
+  );
+
+  const builder = mountBuilder(root.querySelector<HTMLElement>('[data-builder]')!);
+  const practise = (term: string) => {
+    builder.load({ dayKey: `term-${slug(term)}`, question: `Write two sentences about “${term}”: what it means, and an example.`, terms: [term] });
+    document.getElementById('practise')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    root.querySelector<HTMLTextAreaElement>('[data-builder] textarea')?.focus({ preventScroll: true });
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-practise]').forEach((b) => b.addEventListener('click', () => practise(b.dataset.practise!)));
+  const want = new URLSearchParams(location.search).get('practise');
+  if (want) {
+    const hit = items.find((i) => slug(i.dataset.term!) === want);
+    if (hit) practise(hit.dataset.term!);
+  }
+</script>

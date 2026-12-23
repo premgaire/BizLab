@@ -1,0 +1,41 @@
+---
+/** Editorial guide rendered below an interactive tool (content in src/lib/toolGuides.ts), with FAQPage data. */
+import { GUIDES } from '../lib/toolGuides';
+interface Props { id: keyof typeof GUIDES; class?: string }
+const { id, class: cls } = Astro.props;
+const g = GUIDES[id];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: g.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })),
+});
+---
+<section class:list={['tool-guide no-print border-t border-line bg-white', cls]} aria-labelledby={`guide-${id}`}>
+  <div class="container-x py-12 md:py-16">
+    <div class="mx-auto max-w-3xl">
+      <p class="eyebrow">Guide</p>
+      <h2 id={`guide-${id}`} class="mt-2 text-2xl font-bold md:text-3xl">{g.title}</h2>
+      <div class="reading mt-6">
+        {g.sections.map((s) => (
+          <>
+            <h3>{s.h}</h3>
+            {s.p.map((p) => <p set:html={md(p)} />)}
+          </>
+        ))}
+        <h3>Frequently asked questions</h3>
+      </div>
+      <dl class="mt-4 space-y-3">
+        {g.faqs.map((f) => (
+          <div class="rounded-xl border border-line bg-canvas p-4">
+            <dt class="font-semibold text-navy">{f.q}</dt>
+            <dd class="mt-1 text-[15px] leading-relaxed text-ink" set:html={md(f.a)} />
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={faqLd} />
+</section>

@@ -6,6 +6,8 @@ import { getAllTextbooks, pageHref, readMinutes, type Textbook, type TextbookPag
 import { getDownloads, type DownloadFile } from '../../../../lib/downloads';
 import { getCases } from '../../../../lib/cases';
 import { TOOLS } from '../../../../lib/tools';
+import { DECK_FOR_COURSE, deckById } from '../../../../lib/casedeck';
+import { updatedOf } from '../../../../lib/contentDates';
 
 export async function getStaticPaths() {
   const books = await getAllTextbooks();
@@ -55,6 +57,20 @@ const nextLink = next
   : extra ? { title: extra.links[0].label, href: extra.links[0].href, label: 'Additional resource' } : undefined;
 const prevLink = prev ? { title: prev.data.title, href: pageHref(prev) } : undefined;
 
+// "Read the theory? Now test it": the two most relevant next steps, so no page is a dead end.
+type Step = { kicker: string; title: string; href: string; icon: string };
+const steps: Step[] = [];
+const canvas = d.tools.map((t) => TOOLS[t]).find((t) => t?.href.startsWith('/toolkit/canvas/'));
+if (canvas) steps.push({ kicker: 'Apply it', title: `Fill in the ${canvas.label}`, href: canvas.href, icon: '🧩' });
+if (cases[0]) steps.push({ kicker: 'Nepali case', title: cases[0].title, href: cases[0].href, icon: '📘' });
+const deckId = DECK_FOR_COURSE[tb.course.id];
+const drill: Step | undefined = deckId ? { kicker: 'Test yourself', title: `5-question ${deckById(deckId)?.title ?? 'CaseDeck'} drill`, href: `/toolkit/casedeck/?deck=${deckId}&mode=drill`, icon: '🃏' } : undefined;
+const comeback: Step | undefined = tb.course.id === 'bba' ? { kicker: 'Exam practice', title: '14-day Comeback Lab: write better answers', href: '/comeback/mgt115/', icon: '✍️' } : undefined;
+for (const s of tb.course.id === 'bba' ? [comeback, drill] : [drill]) if (s) steps.push(s);
+const other = tools.find((t) => !t.href.startsWith('/toolkit/canvas/'));
+if (other) steps.push({ kicker: 'Try the tool', title: other.label, href: other.href, icon: other.icon });
+const nextSteps = steps.slice(0, 2);
+
 const unitCrumb = unit.inSyllabus ? `${unit.label}: ${unit.title}` : unit.label;
 const description = `${d.title}: ${unit.label} of ${tb.course.title} (${tb.course.code}), Pokhara University. Free online textbook page with downloads, tools and Nepali cases.`;
 ---
@@ -80,6 +96,10 @@ const description = `${d.title}: ${unit.label} of ${tb.course.title} (${tb.cours
   downloadsHeading={unit.inSyllabus ? `Downloads for Unit ${d.unit}` : 'Downloads'}
   tools={tools}
   cases={cases}
+  courseSlug={tb.slug}
+  pageId={page.id}
+  nextSteps={nextSteps}
+  updated={updatedOf(page.filePath)}
 >
   <Content />
 </TextbookLayout>

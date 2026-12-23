@@ -43,6 +43,16 @@ const unitFiles = (n: number) => {
 
 <section class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
   <div class="min-w-0">
+    {tb.course.id === 'bba' && (
+      <a href="/comeback/mgt115/" class="group mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy p-5 text-white no-underline shadow-lg transition hover:bg-indigo md:p-6">
+        <span>
+          <span class="block text-xs font-bold uppercase tracking-[0.14em] text-blue-200">Comeback Lab · 14 days · 45 minutes a day</span>
+          <span class="mt-1 block text-lg font-bold text-white md:text-xl">Preparing for the end-term? Start the 14-day Comeback Lab</span>
+          <span class="mt-1 block text-sm text-slate-300">Key terms, paragraphs and 2- and 7-mark answers, with an Answer Builder that works on your phone.</span>
+        </span>
+        <span class="rounded-lg bg-white px-4 py-2.5 font-semibold text-navy group-hover:bg-blue-50">Start →</span>
+      </a>
+    )}
     <h2 id="contents" class="scroll-mt-24 text-2xl font-bold">Syllabus and contents</h2>
     <p class="mt-1 text-muted">Each unit opens into short pages of 300 to 1,000 words. Slides, notes, tools and cases for a unit sit beside its pages.</p>
     <ol class="mt-6 space-y-4">

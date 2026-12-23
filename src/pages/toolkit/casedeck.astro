@@ -3,15 +3,16 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { DECKS } from '../../lib/casedeck';
 const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
-<Base title="CaseDeck: Flashcards and Quick Drills for PU Business Courses" description={`Free revision flashcards and 5-question drills for Pokhara University BBA and MBA courses: Entrepreneurship & Innovation, Strategic Management, Business Environment of Nepal, and Operations & Unit Economics. ${total} cards with Nepali examples, progress saved on your phone.`}>
-  <PageHeader eyebrow="Founder Toolkit · Revision" title="CaseDeck: revise in five-minute bursts" lede={`${total} flashcards across four Pokhara University courses, each with a crisp definition and a Nepali example. Flip, mark what you know, and test yourself with a quick 5-question drill.`}>
+<Base title="CaseDeck: Flashcards and Quick Drills for PU Business Courses" description={`Free revision flashcards and 5-question drills for Pokhara University BBA and MBA courses: Entrepreneurship & Innovation, Strategic Management, Business Environment of Nepal, and Operations & Unit Economics, plus MGT 115 key terms. ${total} cards with examples, progress saved on your phone.`}>
+  <PageHeader eyebrow="Founder Toolkit · Revision" title="CaseDeck: revise in five-minute bursts" lede={`${total} flashcards across Pokhara University business courses, each with a crisp definition and an example. Flip, mark what you know, and test yourself with a quick 5-question drill.`}>
     <p class="mt-4 text-sm text-muted">Works best on your phone · Progress stays on this device · Nothing is sent anywhere.</p>
   </PageHeader>
 
   <div id="cd" class="container-x py-6 md:py-10">
     <!-- Deck picker -->
-    <nav aria-label="Decks" class="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+    <nav aria-label="Decks" class="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-5 md:px-0">
       {DECKS.map((d) => (
         <button type="button" data-deck={d.id} class="cd-deck snap-start">
           <span class="text-2xl" aria-hidden="true">{d.icon}</span>
@@ -57,7 +58,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
               <span class="block text-xs font-bold uppercase tracking-[0.14em] text-cobalt" data-title></span>
               <span class="mt-2 block text-[15px] leading-relaxed text-ink md:text-base" data-def></span>
               <span class="mt-4 block rounded-xl bg-indigo-soft px-4 py-3 text-sm leading-relaxed text-ink">
-                <span class="block text-xs font-bold text-indigo">Nepali example</span>
+                <span class="block text-xs font-bold text-indigo" data-eg-label>Nepali example</span>
                 <span class="mt-0.5 block" data-eg></span>
               </span>
             </span>
@@ -94,7 +95,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
           <p class="mt-1 text-sm text-muted">Five random situations. Pick the concept that fits; you get the explanation straight away.</p>
           <div class="mt-4 flex flex-wrap gap-2 text-sm" role="radiogroup" aria-label="Questions from">
             <label class="cd-pill"><input type="radio" name="scope" value="deck" checked /> <span>This deck</span></label>
-            <label class="cd-pill"><input type="radio" name="scope" value="all" /> <span>All four decks</span></label>
+            <label class="cd-pill"><input type="radio" name="scope" value="all" /> <span>All decks</span></label>
           </div>
           <button type="button" class="btn-primary mt-5 w-full sm:w-auto" data-start>Start drill →</button>
           <p class="meta mt-3" data-best></p>
@@ -124,6 +125,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
           <div class="mt-5 flex flex-wrap justify-center gap-2">
             <button type="button" class="btn-primary" data-again>New drill</button>
             <button type="button" class="btn-ghost" data-review-missed hidden>Review missed cards</button>
+            <button type="button" class="btn-ghost" data-share-copy data-share-text="">Copy share card text</button>
           </div>
         </div>
       </section>
@@ -138,6 +140,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
       </aside>
     </div>
   </div>
+  <ToolGuide id="casedeck" />
 </Base>
 
 <style>
@@ -204,6 +207,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
 </style>
 
 <script>
+  import { saveResult, SITE_ORIGIN } from '../../lib/retention';
   import { DECKS, deckById, type Card, type Deck } from '../../lib/casedeck';
 
   type Mark = 'got' | 'review';
@@ -313,6 +317,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
     $('[data-title]').textContent = c.title;
     $('[data-def]').textContent = c.def;
     $('[data-eg]').textContent = c.eg;
+    $('[data-eg-label]').textContent = deck.egLabel ?? 'Nepali example';
     const m = marks()[c.id];
     const mark = $('[data-mark]');
     mark.hidden = !m;
@@ -442,7 +447,7 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
     });
     const ex = $('[data-explain]');
     ex.className = `mt-3 rounded-xl border p-4 text-sm leading-relaxed ${right ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'}`;
-    ex.innerHTML = `<p class="font-bold ${right ? 'text-emerald-800' : 'text-rose-800'}">${right ? '✓ Correct' : `✗ It’s ${esc(q.card.title)}`}</p><p class="mt-1 text-ink">${esc(q.card.def)}</p><p class="mt-2 text-muted"><strong class="text-ink">Nepali example:</strong> ${esc(q.card.eg)}</p>`;
+    ex.innerHTML = `<p class="font-bold ${right ? 'text-emerald-800' : 'text-rose-800'}">${right ? '✓ Correct' : `✗ It’s ${esc(q.card.title)}`}</p><p class="mt-1 text-ink">${esc(q.card.def)}</p><p class="mt-2 text-muted"><strong class="text-ink">${esc(q.deck.egLabel ?? 'Nepali example')}:</strong> ${esc(q.card.eg)}</p>`;
     ex.hidden = false;
     $('[data-qscore]').textContent = String(score);
     const next = $<HTMLButtonElement>('[data-qnext]');
@@ -456,6 +461,10 @@ const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
     $('[data-quiz]').hidden = true;
     $('[data-summary]').hidden = false;
     $('[data-final]').textContent = String(score);
+    const deckNames = [...new Set(quiz.map((q) => q.deck.title))];
+    const scope = deckNames.length === 1 ? deckNames[0] : 'mixed decks';
+    $('[data-share-copy]').dataset.shareText = `I scored ${score}/5 on a BizLab CaseDeck drill (${scope}). Test yourself free at ${SITE_ORIGIN}/toolkit/casedeck/`;
+    saveResult('casedeck', `Drill ${score}/5 · ${scope}`, '/toolkit/casedeck/?mode=drill');
     $('[data-verdict]').textContent =
       score === 5 ? 'Perfect. Exam-ready on these concepts.' : score >= 4 ? 'Strong. Tidy up the one you missed.' : score >= 3 ? 'Getting there. Review the misses below.' : 'Worth another pass through the flashcards.';
     const missed = quiz.filter((_, k) => !results[k]);

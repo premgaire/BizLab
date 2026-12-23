@@ -4,7 +4,7 @@ import PageHeader from '../../../components/PageHeader.astro';
 import ProgramBadges from '../../../components/ProgramBadges.astro';
 import { COURSES } from '../../../lib/courses';
 ---
-<Base title="All Courses" description="Entrepreneurship & Innovation (MBA and BBA) with online textbooks, plus Business Environment of Nepal, Strategic Management, Business & Society, Society & Politics and Operations Management.">
+<Base noindex title="All Courses" description="Entrepreneurship & Innovation (MBA and BBA) with online textbooks, plus Business Environment of Nepal, Strategic Management, Business & Society, Society & Politics and Operations Management.">
   <PageHeader eyebrow="Academics" title="All courses" lede="Pokhara University courses taught through Nepali cases, online textbooks, slides and interactive tools." />
   <section class="container-x grid gap-6 py-10 md:grid-cols-2 lg:grid-cols-3">
     {COURSES.map((c) => (

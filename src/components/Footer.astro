@@ -29,6 +29,7 @@ const c = SITE.contact;
         <li><a class="text-slate-300 hover:text-white" href="/toolkit/ideabank/">IdeaBank</a></li>
         <li><a class="text-slate-300 hover:text-white" href="/toolkit/pitchready/">PitchReady</a></li>
         <li><a class="text-slate-300 hover:text-white" href="/toolkit/casedeck/">CaseDeck</a></li>
+        <li><a class="text-slate-300 hover:text-white" href="/comeback/">Comeback Lab</a></li>
         <li><a class="text-slate-300 hover:text-white" href="/impact/">Impact &amp; pedagogy</a></li>
         <li><a class="text-slate-300 hover:text-white" href={c.bhm}>BHM textbook portal ↗</a></li>
       </ul>
@@ -46,9 +47,49 @@ const c = SITE.contact;
     </div>
   </div>
   <div class="border-t border-white/10">
+    <form
+      class="container-x flex flex-col gap-3 py-5 md:flex-row md:items-center md:justify-between"
+      data-newsletter
+      data-form-action={SITE.newsletter.formAction}
+      data-email={c.email}
+      action={SITE.newsletter.formAction || undefined}
+      method="post"
+    >
+      <label for="bz-news" class="text-sm font-semibold text-white">Get 1 new Nepali business case &amp; strategy tool every week.</label>
+      <div class="flex w-full gap-2 md:w-auto">
+        <input id="bz-news" type="email" name={SITE.newsletter.emailField} required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 rounded-md border-0 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:bg-white/15 focus:outline-2 focus:outline-cobalt md:w-64" />
+        <button type="submit" class="shrink-0 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-blue-50">Subscribe</button>
+      </div>
+      <p class="text-xs text-slate-400 md:hidden" data-news-note>{SITE.newsletter.formAction ? 'One email a week. Unsubscribe any time.' : 'Opens your email app with a ready-made request.'}</p>
+    </form>
+  </div>
+  <div class="border-t border-white/10 md:hidden">
+    <p class="container-x py-3 text-sm"><a href="#" class="text-slate-300 no-underline hover:text-white" data-a2hs>📲 Add BizLab to your Home Screen</a></p>
+  </div>
+  <div class="border-t border-white/10">
     <div class="container-x flex flex-col gap-2 py-5 text-xs text-slate-400 sm:flex-row sm:justify-between">
       <p>© {year} BizLab · Founder &amp; Editor: {SITE.founder.name}</p>
-      <p><a class="text-slate-400 hover:text-white" href="/privacy-policy/">Privacy policy</a> · <a class="text-slate-400 hover:text-white" href="/contact/">Contact</a> · <a class="text-slate-400 hover:text-white" href="/sitemap-index.xml">Sitemap</a></p>
+      <nav aria-label="Site information"><ul class="flex flex-wrap gap-x-3 gap-y-1">
+        <li><a class="text-slate-400 hover:text-white" href="/about/">About</a></li>
+        <li><a class="text-slate-400 hover:text-white" href="/contact/">Contact</a></li>
+        <li><a class="text-slate-400 hover:text-white" href="/privacy-policy/">Privacy policy</a></li>
+        <li><a class="text-slate-400 hover:text-white" href="/terms/">Terms of use</a></li>
+        <li><a class="text-slate-400 hover:text-white" href="/disclaimer/">Disclaimer</a></li>
+        <li><a class="text-slate-400 hover:text-white" href="/sitemap-index.xml">Sitemap</a></li>
+      </ul></nav>
     </div>
   </div>
 </footer>
+
+<script>
+  // Footer signup: posts to the configured form service, or falls back to a mailto request when none is set.
+  const form = document.querySelector<HTMLFormElement>('[data-newsletter]');
+  form?.addEventListener('submit', (e) => {
+    if (form.dataset.formAction) return; // native POST to Formspree / Mailchimp / Beehiiv
+    e.preventDefault();
+    const input = form.querySelector('input')!;
+    if (!input.checkValidity()) return input.reportValidity();
+    const body = `Please add me to the BizLab weekly update.\n\nEmail: ${input.value.trim()}`;
+    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('BizLab weekly update')}&body=${encodeURIComponent(body)}`;
+  });
+</script>

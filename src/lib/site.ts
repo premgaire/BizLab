@@ -7,6 +7,17 @@ export const SITE = {
   description:
     'BizLab is a business education portal from Nepal: mini-cases, frameworks, calculators and teaching insights on entrepreneurship, innovation, strategy and the business environment.',
   adsenseClient: 'ca-pub-2456507055874040',
+  /**
+   * Weekly-update signup in the footer. Paste your form URL into formAction:
+   *   Formspree  https://formspree.io/f/xxxxxxx                           (emailField 'email')
+   *   Mailchimp  the embed form's action URL, …list-manage.com/subscribe/post?u=…&id=…  (emailField 'EMAIL')
+   *   Beehiiv    https://embeds.beehiiv.com/…/subscribe or your publication's form action  (emailField 'email')
+   * Left blank, the button opens the visitor's email app with a ready-made request instead.
+   */
+  newsletter: {
+    formAction: '',
+    emailField: 'email',
+  },
   analytics: {
     /** GA4 property 565811237. The tag needs the stream's Measurement ID (G-…):
      *  GA4 → Admin → Data streams → Web → Measurement ID. Paste it here to switch GA4 on. */
@@ -37,6 +48,7 @@ export const SITE = {
     { href: '/cases/', label: 'Cases' },
     { href: '/academics/', label: 'Courses' },
     { href: '/toolkit/', label: 'Toolkit' },
+    { href: '/comeback/', label: 'Comeback Lab' },
     { href: '/insights/', label: 'Insights' },
     { href: '/impact/', label: 'Impact' },
     { href: '/about/', label: 'About' },

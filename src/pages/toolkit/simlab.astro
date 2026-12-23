@@ -5,6 +5,7 @@ import { SCENARIOS, short } from '../../lib/simlab';
 
 const scenarios = Object.values(SCENARIOS);
 const BBA = '/academics/courses/entrepreneurship-innovation-bba';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 <Base title="SimLab: Run a Nepali Venture for Six Quarters" description="SimLab is a free, turn-based business simulation for BBA and MBA students. Run a Pokhara café, a D2C Nepali brand or a B2B SaaS startup for six quarters: set price, marketing and quality, face local events like Dashain and transport strikes, and see your grade and valuation.">
   <PageHeader eyebrow="Founder Toolkit · Simulation" title="SimLab: run a Nepali venture for six quarters" lede="Pick a venture, set price, marketing and quality each quarter, and react to Dashain surges, strikes and viral reviews. Six quarters later, the board grades you.">
@@ -172,6 +173,7 @@ const BBA = '/academics/courses/entrepreneurship-innovation-bba';
             <div class="mt-4 flex flex-wrap gap-2">
               <button type="button" class="btn-primary" data-print>Print / Save summary</button>
               <button type="button" class="btn-ghost" data-again>Play again</button>
+              <button type="button" class="btn-ghost" data-share-copy data-share-text="">Copy share card text</button>
               <button type="button" class="btn-ghost" data-new>Choose another venture</button>
             </div>
           </section>
@@ -180,6 +182,7 @@ const BBA = '/academics/courses/entrepreneurship-innovation-bba';
     </section>
     <noscript><p class="callout-amber mt-6 p-4">SimLab needs JavaScript to run.</p></noscript>
   </div>
+  <ToolGuide id="simlab" />
 </Base>
 
 <style>
@@ -206,6 +209,7 @@ const BBA = '/academics/courses/entrepreneurship-innovation-bba';
 </style>
 
 <script>
+  import { saveResult, SITE_ORIGIN } from '../../lib/retention';
   import {
     SCENARIOS, QUARTERS, QUARTER_LABELS, newGame, advance, defaultDecision, eventFor, scorecard, npr, short, runwayText,
     type GameState, type Decision, type Level, type ScenarioId, type QuarterResult, type Grade,
@@ -445,6 +449,9 @@ const BBA = '/academics/courses/entrepreneurship-innovation-bba';
       tile('Cash · Trust', `NPR ${short(s.totals.cash)} · ${Math.round(s.totals.trust)}`),
     ].join('');
     $('[data-lesson]').textContent = s.lesson;
+    const share = `I ran a ${sc.name} for six quarters on BizLab's SimLab and finished "${s.grade}". Can you do better? Play free at ${SITE_ORIGIN}/toolkit/simlab/`;
+    $('[data-share-copy]').dataset.shareText = share;
+    saveResult('simlab', `${s.grade} · ${sc.name}`, '/toolkit/simlab/');
     const head = ['Quarter', 'Event', 'Price · Marketing · Ops', 'Revenue', 'Profit', 'Cash', 'Trust'];
     $('[data-table]').innerHTML =
       `<thead><tr class="border-b border-line text-left text-[11px] uppercase tracking-wide text-muted">${head.map((h, i) => `<th class="py-2 pr-3 font-semibold ${i > 2 ? 'text-right' : ''}">${h}</th>`).join('')}</tr></thead><tbody>` +

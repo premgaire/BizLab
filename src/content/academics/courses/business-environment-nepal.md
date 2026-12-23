@@ -7,7 +7,7 @@ description: How politics, law, the economy and society shape business in Nepal,
 order: 3
 credit: "3 credit hours"
 hours: 48
-syllabusSource: Outline from the Pokhara University BBA-BI syllabus (then MGT 411), nine units; now MGT 120 (BBA) and MGT 550 (MBA). Unit-level objectives are still to be written.
+syllabusSource: Outline from the Pokhara University BBA-BI syllabus (then MGT 411), nine units; now MGT 120 (BBA) and MGT 550 (MBA).
 objectives:
   - Analyse the opportunities, limitations and constraints of business in Nepal.
   - Pinpoint changes in the environment and their impact on Nepali businesses.

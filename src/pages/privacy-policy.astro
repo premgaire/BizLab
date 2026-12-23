@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../lib/site';
-const updated = '18 December 2026';
+const updated = '23 December 2026';
 ---
 <Base title="Privacy Policy" description="How BizLab handles data, cookies and advertising.">
   <PageHeader eyebrow="Legal" title="Privacy Policy" lede={`Last updated: ${updated}`} />
@@ -10,11 +10,13 @@ const updated = '18 December 2026';
     <div class="reading">
       <p>BizLab ({SITE.url}) is an educational website founded and edited by {SITE.founder.name}. This policy explains what data is collected when you use the site.</p>
       <h2>Information we collect</h2>
-      <p>BizLab has no user accounts and does not ask you to submit personal information. If you email us, we use your email address and message only to reply.</p>
+      <p>BizLab has no user accounts and does not ask you to submit personal information. If you email us, we use your email address and message only to reply. BizLab does not sell, rent or trade personal data, and it does not keep a database of visitors: your tool entries, progress and saved items stay in your own browser and are not stored on BizLab's servers.</p>
       <h2>Tools and calculators</h2>
-      <p>The toolkit calculators run entirely in your browser. The Value Proposition Canvas saves your entries in your browser's local storage so you can return to them. This data never leaves your device, and you can delete it with the Clear button or by clearing your browser data.</p>
-      <h2 id="ai-assistant">AI Study Assistant</h2>
-      <p>The AI Study Assistant sends the question you type, the last few messages of the conversation and the page you are on to BizLab's server on Cloudflare. The server adds matching text from BizLab's published cases and course outlines and forwards it to the Google Gemini API to write an answer. BizLab does not store your questions or keep a log of them. Google processes the request under the <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a>. The conversation is kept in your browser's session storage until you close the tab or press the clear button. Please do not type personal or sensitive information into the assistant.</p>
+      <p>The toolkit calculators run entirely in your browser. The canvases, SimLab, SME-Meter, PitchReady, CaseDeck and Comeback Lab save your entries and progress in your browser's local storage so you can return to them. BizLab also uses local storage to remember the last page you visited (for the "Continue" bar), the textbook pages you have read, the items you save to My BizLab, your daily challenge streak and any target date you set. This data never leaves your device, and you can delete it with each tool's Clear or Start over button, or by clearing your browser data.</p>
+      <h2 id="updates">Weekly updates</h2>
+      <p>If you sign up for the weekly update in the site footer, your email address goes to the email service that sends the update, and is used only for that. Every email has an unsubscribe link. Until a service is connected, the signup button opens your own email app instead and nothing is sent unless you send the email.</p>
+      <h2 id="ai-assistant">AI features: Study Assistant, PitchReady and Comeback Lab coach</h2>
+      <p>PitchReady sends the five pitch sections you write, and the Comeback Lab coach sends only the practice question, the answer frame and your answer, to BizLab's server on Cloudflare, which forwards them to the Google Gemini API for feedback. Nothing else about you is sent, and BizLab does not store or log the text. The AI Study Assistant sends the question you type, the last few messages of the conversation and the page you are on to BizLab's server on Cloudflare. The server adds matching text from BizLab's published cases and course outlines and forwards it to the Google Gemini API to write an answer. BizLab does not store your questions or keep a log of them. Google processes the request under the <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a>. The conversation is kept in your browser's session storage until you close the tab or press the clear button. Please do not type personal or sensitive information into the assistant.</p>
       <h2>Advertising and cookies</h2>
       <p>BizLab uses Google AdSense to show ads. Google and its partners use cookies to serve ads based on your previous visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the Internet.</p>
       <p>You can opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Learn more about <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</p>
@@ -35,6 +37,14 @@ const updated = '18 December 2026';
       <p>Videos may be embedded from YouTube in privacy-enhanced mode (youtube-nocookie.com). Embedded content behaves as if you visited the other website.</p>
       <h2>Student data</h2>
       <p>Impact figures on BizLab are anonymised aggregates. No student names, emails, roll numbers or individual marks are published.</p>
+      <h2 id="choices">Your choices</h2>
+      <ul>
+        <li><strong>Personalised ads:</strong> turn them off at <a href="https://www.google.com/settings/ads">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/">aboutads.info</a>. You will still see ads, but they will not be based on your browsing.</li>
+        <li><strong>Cookies:</strong> you can block or delete cookies in your browser settings. The site works without them.</li>
+        <li><strong>Local storage:</strong> clear BizLab's saved progress, bookmarks and drafts with each tool's Clear or Start over button, or by clearing site data for biz.premgaire.com.np in your browser.</li>
+        <li><strong>Email:</strong> ask us at any time to delete an email conversation, or unsubscribe from the weekly update with the link in any email.</li>
+      </ul>
+      <p>See also the <a href="/terms/">Terms of Use</a> and the <a href="/disclaimer/">Disclaimer</a>.</p>
       <h2>Children</h2>
       <p>BizLab is intended for university students and adults. It does not knowingly collect information from children under 13.</p>
       <h2>Contact</h2>

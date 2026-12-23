@@ -1,0 +1,113 @@
+---
+/**
+ * Answer Builder shell. The question is in the HTML; the boxes, preview and tips are built in the
+ * browser by src/lib/comeback/builder.ts, and drafts stay in localStorage.
+ */
+import { FRAME_NAMES, type Choice, type FrameId } from '../../lib/comeback/core';
+interface Props {
+  course: string;
+  dayKey: string;
+  question: string;
+  frame: FrameId;
+  target: [number, number];
+  marks?: number;
+  terms?: string[];
+  choices?: Choice[];
+  heading?: string;
+}
+const { heading = 'Answer Builder', ...cfg } = Astro.props;
+---
+<section class="cb-builder card overflow-hidden" data-builder data-config={JSON.stringify(cfg)} aria-label="Answer Builder">
+  <div class="border-b border-line bg-indigo-soft px-5 py-4 md:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-lg font-bold">{heading}</h2>
+      <span class="chip text-xs" data-frame-name>{FRAME_NAMES[cfg.frame]}</span>
+    </div>
+    <div data-choice-wrap hidden class="mt-3">
+      <label class="cb-label" for={`choice-${cfg.dayKey}`}>Choose a question</label>
+      <select id={`choice-${cfg.dayKey}`} class="field mt-1 w-full" data-choice></select>
+    </div>
+    <p class="mt-2 font-semibold leading-snug text-navy" data-question>{cfg.question}{cfg.marks ? ` (${cfg.marks} marks)` : ''}</p>
+  </div>
+
+  <div class="grid gap-6 p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <div class="space-y-5" data-fields>
+      <noscript><p class="text-sm text-muted">The Answer Builder needs JavaScript. You can still write your answer in your notebook.</p></noscript>
+    </div>
+
+    <div class="lg:sticky lg:top-24 lg:self-start">
+      <div class="rounded-xl border border-line bg-white p-4">
+        <div class="flex items-center justify-between gap-2">
+          <p class="label">Your answer</p>
+          <p class="text-xs text-muted" data-words></p>
+        </div>
+        <div class="cb-preview mt-2" data-preview aria-live="polite"></div>
+      </div>
+      <div class="mt-4">
+        <p class="label">Writing tips</p>
+        <ul class="mt-2 space-y-1.5" data-tips aria-live="polite"></ul>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button type="button" class="btn-primary col-span-2 justify-center" data-coach>Get feedback</button>
+        <button type="button" class="btn-ghost justify-center" data-copy>Copy answer</button>
+        <button type="button" class="btn-ghost justify-center" data-print>Print / Save as PDF</button>
+        <button type="button" class="cb-link col-span-2" data-reset>Start again</button>
+      </div>
+      <p class="mt-2 min-h-[1.25rem] text-center text-sm font-semibold text-emerald-700" role="status" data-status></p>
+      <div class="mt-3 space-y-3" data-feedback hidden aria-live="polite"></div>
+      <p class="mt-3 text-xs text-muted">Your draft saves on this device as you type. “Get feedback” sends only the question and your answer to an AI coach.</p>
+    </div>
+  </div>
+  <div class="cb-print-area" data-print-area></div>
+</section>
+
+<style is:global>
+  .cb-label { display: block; font-size: 0.95rem; font-weight: 700; color: var(--color-navy); }
+  .cb-hint { margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-muted); }
+  .cb-ta, .cb-head { margin-top: 0.5rem; width: 100%; font-size: 1rem; line-height: 1.55; }
+  .cb-ta { resize: vertical; min-height: 5.5rem; }
+  .cb-sub .cb-label { font-size: 0.8rem; font-weight: 600; color: var(--color-muted); margin-top: 0.6rem; }
+  .cb-sub .cb-hint { display: none; }
+  .cb-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .cb-chip {
+    border: 1px solid var(--color-line); background: var(--color-canvas); color: var(--color-navy); border-radius: 999px;
+    padding: 0.45rem 0.8rem; font-size: 0.85rem; min-height: 2.25rem; transition: border-color 0.15s, background-color 0.15s;
+  }
+  .cb-chip:hover, .cb-chip:focus-visible { border-color: var(--color-cobalt); background: var(--color-indigo-soft); }
+  .cb-points { display: grid; gap: 1rem; }
+  .cb-point { border-left: 3px solid var(--color-cobalt); padding-left: 0.85rem; }
+  .cb-point-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .cb-remove { font-size: 0.8rem; font-weight: 600; color: #be123c; padding: 0.4rem; }
+  .cb-add { width: 100%; justify-content: center; }
+  .cb-add:disabled { opacity: 0.5; }
+  .cb-link { color: var(--color-cobalt); font-weight: 600; padding: 0.6rem; font-size: 0.9rem; }
+  .cb-preview { font-family: var(--font-serif, Georgia, serif); font-size: 1rem; line-height: 1.65; color: var(--color-ink); }
+  .cb-preview .cb-ph { margin-top: 0.75rem; font-family: var(--font-sans, Inter, sans-serif); font-weight: 700; color: var(--color-navy); font-size: 0.95rem; }
+  .cb-preview .cb-ph:first-child { margin-top: 0; }
+  .cb-preview .cb-pt + .cb-pt { margin-top: 0.6rem; }
+  .cb-preview .cb-empty { color: var(--color-muted); font-style: italic; font-size: 0.9rem; }
+  .cb-tip { position: relative; padding-left: 1.4rem; font-size: 0.875rem; line-height: 1.45; color: var(--color-ink); }
+  .cb-tip::before { content: '💡'; position: absolute; left: 0; top: 0; font-size: 0.85rem; }
+  .cb-tip.is-good::before { content: '✓'; color: #047857; font-weight: 700; }
+  .cb-fb-box { border-radius: 0.75rem; padding: 0.85rem 1rem; font-size: 0.9rem; line-height: 1.5; border: 1px solid var(--color-line); }
+  .cb-fb-box ul { margin-top: 0.35rem; padding-left: 1.1rem; list-style: disc; }
+  .cb-fb-box li + li { margin-top: 0.3rem; }
+  .cb-fb-box.is-good { background: #ecfdf5; border-color: #a7f3d0; }
+  .cb-fb-box.is-improve { background: #fffbeb; border-color: #fde68a; }
+  .cb-fb-box.is-sentence { background: var(--color-indigo-soft); }
+  .cb-fb-title { font-weight: 700; color: var(--color-navy); }
+  .cb-fb-orig { margin-top: 0.35rem; color: var(--color-muted); }
+  .cb-fb-new { margin-top: 0.25rem; font-weight: 600; color: var(--color-navy); }
+  .cb-fb-note, .cb-fb-wait { font-size: 0.8rem; color: var(--color-muted); }
+  .cb-print-area { display: none; }
+  @media print {
+    body.cb-print > *:not(.cb-print-area) { display: none !important; }
+    body.cb-print .cb-print-area { display: block !important; width: 100%; font-size: 12pt; line-height: 1.6; color: #111; }
+    body.cb-print .cb-print-brand { font-size: 9pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #1d4ed8; }
+    body.cb-print .cb-print-q { margin: 6pt 0 12pt; font-size: 13pt; font-weight: 700; padding-bottom: 8pt; border-bottom: 1px solid #ccc; }
+    body.cb-print .cb-print-area .cb-ph { margin-top: 10pt; font-weight: 700; }
+    body.cb-print .cb-print-area .cb-pt { margin-top: 3pt; }
+    body.cb-print .cb-print-foot { margin-top: 18pt; font-size: 9pt; color: #555; }
+    @page { size: A4; margin: 16mm; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { FIELDS, SUBS } from '../../lib/pitchready';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 <Base title="PitchReady: AI Investor Feedback on Your Startup Pitch" description="Paste your startup pitch in five short sections and get investor-style feedback in seconds: a readiness score, sub-scores for clarity, market pain, moat and unit economics, two strengths, two red flags and three tough questions to prepare for. Printable for assignments.">
   <div class="no-print">
@@ -108,6 +109,7 @@ import { FIELDS, SUBS } from '../../lib/pitchready';
       <div class="no-print mt-6 flex flex-wrap gap-2">
         <button type="button" class="btn-primary" data-print>Print / Save Feedback</button>
         <button type="button" class="btn-ghost" data-edit>Edit my pitch</button>
+        <button type="button" class="btn-ghost" data-share-copy data-share-text="">Copy share card text</button>
         <button type="button" class="btn-ghost" data-retry hidden>Try the AI again</button>
       </div>
 
@@ -127,6 +129,7 @@ import { FIELDS, SUBS } from '../../lib/pitchready';
       <p class="pr-print-only mt-5 hidden text-[10px] text-muted" data-p-foot></p>
     </section>
   </div>
+  <ToolGuide id="pitchready" />
 </Base>
 
 <style>
@@ -163,6 +166,7 @@ import { FIELDS, SUBS } from '../../lib/pitchready';
 </style>
 
 <script>
+  import { saveResult, SITE_ORIGIN } from '../../lib/retention';
   import { FIELDS, SAMPLE, SUBS, heuristic, readiness, type Field, type Pitch, type Report } from '../../lib/pitchready';
 
   const KEY = 'bizlab:pitchready:v1';
@@ -224,6 +228,8 @@ import { FIELDS, SUBS } from '../../lib/pitchready';
     const ring = $('[data-ring]');
     ring.style.setProperty('--c', tone.ring);
     $('[data-score]').textContent = String(r.overall);
+    $('[data-share-copy]').dataset.shareText = `My startup pitch scored ${r.overall}/100 on BizLab's PitchReady investor check. Get feedback on yours at ${SITE_ORIGIN}/toolkit/pitchready/`;
+    saveResult('pitchready', `Pitch readiness ${r.overall}/100 (${band.label})`, '/toolkit/pitchready/');
     const pill = $('[data-band]');
     pill.className = `mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold ${tone.pill}`;
     pill.textContent = band.label;

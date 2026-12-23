@@ -1,0 +1,60 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { PLANS } from '../../../lib/comeback/plans';
+import type { Plan } from '../../../lib/comeback/core';
+
+export function getStaticPaths() {
+  return PLANS.map((plan) => ({ params: { course: plan.id }, props: { plan } }));
+}
+interface Props { plan: Plan }
+const { plan } = Astro.props;
+const cols = ['Read', 'Wrote', 'By hand', 'Self-check'];
+---
+<Base noindex title={`${plan.code} 14-day Comeback Tracker (Printable)`} description={`A printable one-page 14-day tracker for the ${plan.code} ${plan.title} Comeback Plan.`}>
+  <div class="container-x py-8 md:py-10">
+    <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm"><a href={`/comeback/${plan.id}/`}>← Back to the 14-day plan</a></p>
+      <button type="button" class="btn-primary" data-print>Print / Save as PDF</button>
+    </div>
+    <div class="cb-sheet mx-auto max-w-3xl">
+      <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">BizLab Comeback Lab · {plan.programme} {plan.code}</p>
+      <h1 class="mt-1 text-2xl font-bold md:text-3xl">My 14-day Comeback Tracker</h1>
+      <p class="mt-1 text-sm text-ink">Small daily steps. Better answers. Real confidence. Tick each box as you go.</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="cb-table w-full border-collapse text-sm">
+          <thead>
+            <tr><th class="w-12">Day</th><th class="text-left">Task</th><th class="w-20">Date</th>{cols.map((c) => <th class="w-16">{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {plan.days.map((d) => (
+              <tr>
+                <td class="text-center font-bold">{d.day}</td>
+                <td>{d.title}</td>
+                <td></td>
+                {cols.map(() => <td class="text-center"><span class="cb-box-tick" aria-hidden="true"></span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink">My one habit after Day 14: ____________________________________________</p>
+      <p class="mt-3 text-xs text-muted">biz.premgaire.com.np/comeback/{plan.id}/ · Write it by hand in your notebook too. The exam is handwritten.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cb-table th, .cb-table td { border: 1px solid var(--color-line); padding: 0.55rem 0.5rem; vertical-align: middle; }
+  .cb-table th { background: var(--color-indigo-soft); color: var(--color-navy); font-size: 0.75rem; }
+  .cb-box-tick { display: inline-block; width: 1rem; height: 1rem; border: 1.5px solid var(--color-muted); border-radius: 0.2rem; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    :global(html) { font-size: 12px; }
+    .cb-table th, .cb-table td { padding: 0.45rem 0.4rem; }
+    .cb-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script>
+  document.querySelector('[data-print]')!.addEventListener('click', () => window.print());
+</script>

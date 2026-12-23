@@ -7,6 +7,9 @@
  */
 import Base from './Base.astro';
 import TextbookOutline from '../components/textbook/TextbookOutline.astro';
+import SaveButton from '../components/retention/SaveButton.astro';
+import { SITE } from '../lib/site';
+import { longDate } from '../lib/contentDates';
 import type { TextbookUnit } from '../lib/textbook';
 import type { DownloadFile } from '../lib/downloads';
 import type { ToolLink } from '../lib/tools';
@@ -29,24 +32,41 @@ interface Props {
   downloadsHeading?: string;
   tools: ToolLink[];
   cases: { href: string; title: string; company: string }[];
+  /** Route slug of the course, for reading progress. */
+  courseSlug: string;
+  pageId: string;
+  nextSteps: { kicker: string; title: string; href: string; icon: string }[];
+  /** ISO date of the page's last content change. */
+  updated?: string;
 }
 const p = Astro.props;
+const articleLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: p.title,
+  description: p.description,
+  author: { '@type': 'Person', name: SITE.founder.name, url: new URL('/about/', Astro.site).href },
+  publisher: { '@type': 'Organization', name: SITE.name, url: Astro.site?.href },
+  ...(p.updated ? { dateModified: p.updated } : {}),
+  isPartOf: { '@type': 'Book', name: p.courseTitle, url: new URL(p.courseHref, Astro.site).href },
+});
 ---
 <Base title={p.title} description={p.description} type="article">
+  <script type="application/ld+json" slot="head" set:html={articleLd} />
   <div class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:py-10">
     <details class="tb-drawer mb-6 rounded-xl border border-line bg-white lg:hidden">
       <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-navy">
         <span>☰ Course outline</span><span class="meta">{p.eyebrow}</span>
       </summary>
       <div class="max-h-[70vh] overflow-y-auto border-t border-line px-3 py-4">
-        <TextbookOutline units={p.units} currentId={p.currentId} courseHref={p.courseHref} courseTitle={p.courseTitle} />
+        <TextbookOutline units={p.units} currentId={p.currentId} courseHref={p.courseHref} courseTitle={p.courseTitle} courseSlug={p.courseSlug} />
       </div>
     </details>
 
     <div class="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_270px] xl:gap-10">
       <aside class="hidden lg:block">
         <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
-          <TextbookOutline units={p.units} currentId={p.currentId} courseHref={p.courseHref} courseTitle={p.courseTitle} />
+          <TextbookOutline units={p.units} currentId={p.currentId} courseHref={p.courseHref} courseTitle={p.courseTitle} courseSlug={p.courseSlug} />
         </div>
       </aside>
 
@@ -64,7 +84,10 @@ const p = Astro.props;
         <header class="mt-5 max-w-[68ch]">
           <p class="eyebrow">{p.eyebrow}</p>
           <h1 class="mt-2 text-3xl font-bold leading-tight md:text-4xl">{p.title}</h1>
-          <p class="meta mt-2">{p.meta}</p>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="meta">By <a href="/about/" class="no-underline">{SITE.founder.name}</a>{p.updated && <> · Last updated <time datetime={p.updated}>{longDate(p.updated)}</time></>} · {p.meta}</p>
+            <SaveButton url={Astro.url.pathname} title={p.title} kind="Page" />
+          </div>
         </header>
         <article class="tb-content reading mt-6">
           <slot />
@@ -143,7 +166,52 @@ const p = Astro.props;
       </aside>
     </div>
   </div>
+  {p.nextSteps.length > 0 && (
+    <section class="no-print -mb-16 mt-4 border-t border-line bg-indigo-soft/60" aria-labelledby="tb-next-h">
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:gap-8">
+        <h2 id="tb-next-h" class="shrink-0 text-base font-bold text-navy">Read the theory? Now test it <span aria-hidden="true">→</span></h2>
+        <ul class="grid flex-1 gap-3 sm:grid-cols-2">
+          {p.nextSteps.map((s) => (
+            <li>
+              <a href={s.href} class="flex h-full items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 no-underline transition hover:border-cobalt hover:shadow-sm">
+                <span class="text-xl" aria-hidden="true">{s.icon}</span>
+                <span class="min-w-0">
+                  <span class="block text-[11px] font-bold uppercase tracking-wide text-cobalt">{s.kicker}</span>
+                  <span class="block font-semibold leading-snug text-navy">{s.title}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 </Base>
+
+<script is:inline define:vars={{ course: p.courseSlug, pageId: p.pageId }}>
+  window.__bzPage = { course, pageId };
+</script>
+<script>
+  import { markRead, readPages, CHANGE_EVENT } from '../lib/retention';
+  const meta = (window as unknown as { __bzPage: { course: string; pageId: string } }).__bzPage;
+  // Visiting a page counts as reading it.
+  markRead(meta.course, meta.pageId);
+  function paint() {
+    const read = new Set(readPages(meta.course));
+    document.querySelectorAll<HTMLElement>('[data-tb-progress]').forEach((box) => {
+      const total = Number(box.dataset.total);
+      const n = [...box.closest('.tb-outline')!.querySelectorAll<HTMLElement>('[data-page-id]')].filter((a) => read.has(a.dataset.pageId!)).length;
+      if (!total || n === 0) return void (box.hidden = true);
+      box.hidden = false;
+      box.querySelector('[data-tb-count]')!.textContent = `${n} of ${total} pages read`;
+      box.querySelector<HTMLElement>('[data-tb-bar]')!.style.width = `${Math.round((n / total) * 100)}%`;
+      box.querySelector('[role=progressbar]')!.setAttribute('aria-valuenow', String(n));
+    });
+    document.querySelectorAll<HTMLElement>('.tb-outline [data-page-id]').forEach((a) => a.classList.toggle('is-read', read.has(a.dataset.pageId!)));
+  }
+  paint();
+  addEventListener(CHANGE_EVENT, paint);
+</script>
 
 <style is:global>
   .tb-content { max-width: 68ch; line-height: 1.7; }
@@ -157,5 +225,6 @@ const p = Astro.props;
   .tb-content blockquote p:first-of-type::before, .tb-content blockquote p:last-of-type::after { content: none; }
   .tb-content pre { background: #f8fafc !important; color: var(--color-ink) !important; border: 1px solid var(--color-line); font-size: 0.74em; line-height: 1.45; }
   .tb-content pre span { color: inherit !important; }
+  .tb-outline a.is-read:not([aria-current])::after { content: ' ✓'; color: var(--color-emerald); font-weight: 700; }
   .tb-drawer summary::-webkit-details-marker, .tb-outline summary::-webkit-details-marker { display: none; }
 </style>

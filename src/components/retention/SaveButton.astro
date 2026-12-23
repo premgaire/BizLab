@@ -1,0 +1,6 @@
+---
+/** Save / Saved toggle for My BizLab. Behaviour lives in SavedDrawer.astro (delegated on [data-bookmark]). */
+interface Props { url: string; title: string; kind: 'Case' | 'Page' | 'Idea'; class?: string }
+const { url, title, kind, class: cls } = Astro.props;
+---
+<button type="button" class:list={['no-print', cls]} data-bookmark data-url={url} data-title={title} data-kind={kind} aria-pressed="false" title="Save to My BizLab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>Save</span></button>

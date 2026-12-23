@@ -1,0 +1,257 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AnswerBuilder from '../../../components/comeback/AnswerBuilder.astro';
+import { PLANS } from '../../../lib/comeback/plans';
+import { dayPath, type Day, type Plan } from '../../../lib/comeback/core';
+import { SITE } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return PLANS.flatMap((plan) =>
+    plan.days.map((day) => ({ params: { course: plan.id, day: `day-${String(day.day).padStart(2, '0')}` }, props: { plan, day } })),
+  );
+}
+interface Props { plan: Plan; day: Day }
+const { plan, day } = Astro.props;
+const total = plan.days.length;
+const t = day.writingTask;
+const unlockWords = t.marks === 7 || t.frame === 'long' ? 100 : 30;
+const prev = day.day > 1 ? dayPath(plan.id, day.day - 1) : null;
+const next = day.day < total ? dayPath(plan.id, day.day + 1) : null;
+const teacher = plan.teacherEmail ?? SITE.contact.email;
+---
+<Base title={`Day ${day.day}: ${day.title} · ${plan.code} Comeback Lab`} description={`Day ${day.day} of the ${total}-day ${plan.code} ${plan.title} Comeback Plan: ${day.goal} Guided writing practice with an Answer Builder, for Pokhara University BBA students.`}>
+  <div id="cbday" class="container-x py-6 md:py-10" data-course={plan.id} data-day={day.day} data-total={total} data-unlock={unlockWords}>
+    <!-- Progress -->
+    <nav class="text-sm" aria-label="Breadcrumb"><a href="/comeback/" class="no-underline">Comeback Lab</a> <span class="text-muted">/</span> <a href={`/comeback/${plan.id}/`} class="no-underline">{plan.code}</a></nav>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <p class="font-bold text-navy">Day {day.day} of {total}</p>
+      <p class="text-sm text-muted"><span data-done-count>0</span> days complete · <span data-streak>0</span>-day streak 🔥</p>
+    </div>
+    <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`Day ${day.day} of ${total}`} aria-valuemin="1" aria-valuemax={total} aria-valuenow={day.day}>
+      <div class="h-full rounded-full bg-cobalt" style={`width:${(day.day / total) * 100}%`}></div>
+    </div>
+    <p data-missed hidden class="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm text-amber-900">Missed a day? That's okay. Start again today.</p>
+
+    <!-- Day header -->
+    <header class="mt-6 max-w-3xl">
+      <h1 class="text-2xl font-bold leading-tight md:text-4xl">{day.title}</h1>
+      <p class="mt-2 font-serif text-lg text-ink">{day.goal}</p>
+      <p class="mt-2 text-sm text-muted">About {day.estimatedMinutes} minutes</p>
+    </header>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <section class="card p-5 md:p-6">
+        <h2 class="text-lg font-bold">Today's steps</h2>
+        <ol class="mt-3 space-y-3">
+          {day.steps.map((s, i) => (
+            <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-indigo-soft text-sm font-bold text-indigo">{i + 1}</span><span class="pt-0.5 leading-relaxed">{s}</span></li>
+          ))}
+        </ol>
+      </section>
+      <section class="card p-5 md:p-6">
+        <h2 class="text-lg font-bold">Open these</h2>
+        <ul class="mt-3 space-y-2">
+          {day.links.map((l) => (
+            <li><a href={l.href} class="flex min-h-[3rem] items-center justify-between gap-3 rounded-lg border border-line px-4 py-2.5 no-underline hover:border-cobalt"><span>{l.label}</span><span aria-hidden="true">→</span></a></li>
+          ))}
+        </ul>
+        <p class="mt-4 rounded-lg bg-indigo-soft px-4 py-3 text-sm font-semibold text-navy">✍️ Write it by hand in your notebook too. The exam is handwritten.</p>
+      </section>
+    </div>
+
+    <div class="mt-8">
+      <AnswerBuilder course={plan.id} dayKey={String(day.day)} question={t.prompt} frame={t.frame} target={t.targetWords} marks={t.marks} terms={t.terms} choices={t.choices} heading="Today's writing task" />
+    </div>
+
+    {day.model && (
+      <section class="mt-8" aria-labelledby="model-h">
+        <h2 id="model-h" class="text-xl font-bold">Compare: weak vs strong answer</h2>
+        <p class="mt-1 text-sm text-muted">Write your own attempt first (at least {unlockWords} words), then compare.</p>
+        <p class="mt-3 font-semibold text-navy">{day.model.question}</p>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <div class="rounded-2xl border border-line bg-white p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-amber-700">A weak answer</p>
+            <p class="mt-2 font-serif leading-relaxed text-ink">{day.model.weak}</p>
+            <p class="mt-3 text-xs text-muted">Short phrases, no structure and no example.</p>
+          </div>
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">A strong answer</p>
+            <div data-model-locked class="mt-3 text-sm text-ink">
+              <p>Write <strong data-words-left>{unlockWords}</strong> more words in the builder to unlock the model answer.</p>
+              <button type="button" class="btn-primary mt-3" data-show-model disabled>Show model answer</button>
+            </div>
+            <div data-model hidden class="mt-2 font-serif leading-relaxed text-ink">
+              {day.model.strong.map((b) => (
+                <>
+                  {b.heading && <p class="mt-3 font-sans text-sm font-bold text-navy first:mt-0">{b.heading}</p>}
+                  <p class="mt-1">{b.text}</p>
+                </>
+              ))}
+              <p class="mt-4 rounded-lg bg-white px-3 py-2 font-sans text-xs font-semibold text-emerald-900">Model answer for practice: write in your own words in the exam.</p>
+            </div>
+          </div>
+        </div>
+        <div data-model-notes hidden class="mt-4 rounded-2xl border border-line bg-white p-5">
+          <p class="font-bold text-navy">What makes the strong answer better</p>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-ink">{day.model.notes.map((n) => <li>{n}</li>)}</ul>
+          {day.model.caseLink && <p class="mt-3 text-sm"><a href={day.model.caseLink.href}>{day.model.caseLink.label} →</a></p>}
+        </div>
+      </section>
+    )}
+
+    <!-- Self-check and completion -->
+    <section class="mt-8 grid gap-6 lg:grid-cols-2">
+      <div class="card p-5 md:p-6">
+        <h2 class="text-lg font-bold">Self-check</h2>
+        <p class="mt-1 text-sm text-muted">Tick each one honestly. Then mark the day complete.</p>
+        <ul class="mt-4 space-y-2">
+          {day.selfCheck.map((c, i) => (
+            <li>
+              <label class="flex min-h-[3rem] cursor-pointer items-start gap-3 rounded-lg border border-line px-4 py-3 hover:border-cobalt">
+                <input type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-cobalt)]" data-check={i} />
+                <span class="leading-snug">{c}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="btn-primary mt-4 w-full justify-center py-3 text-base" data-complete disabled>Mark Day {day.day} complete</button>
+        <div data-celebrate hidden class="mt-4 rounded-xl bg-emerald-50 p-4" role="status">
+          <p class="font-bold text-emerald-900">Day {day.day} complete ✓</p>
+          <p class="mt-1 text-ink">{day.encouragement}</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {next ? <a href={next} class="btn-primary">Go to Day {day.day + 1} →</a> : <a href={`/comeback/${plan.id}/readiness/?stage=after`} class="btn-primary">See how far you've come →</a>}
+            <button type="button" class="btn-ghost" data-share>Share my progress</button>
+          </div>
+          <p class="mt-2 hidden text-sm" data-share-links></p>
+        </div>
+      </div>
+
+      <div class="card p-5 md:p-6">
+        <h2 class="text-lg font-bold">Send your handwritten work</h2>
+        <p class="mt-1 text-sm text-muted">Photograph your notebook pages and email them to your teacher. Your name goes only into the email subject; it is not saved here.</p>
+        <label class="cb-label mt-4" for="cb-name">Your name</label>
+        <input id="cb-name" type="text" class="field mt-1 w-full" autocomplete="name" placeholder="Type your name" maxlength="60" data-name />
+        <a href="#" class="btn-ghost mt-3 w-full justify-center" data-mail data-teacher={teacher}>Email my work to my teacher</a>
+        <p class="mt-2 text-xs text-muted">This opens your email app. Attach photos of your pages before you send.</p>
+        <hr class="my-5 border-line" />
+        <p class="text-sm">Prefer paper? <a href={`/comeback/${plan.id}/tracker/`}>Print the one-page 14-day tracker →</a></p>
+      </div>
+    </section>
+
+    <nav class="mt-10 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm" aria-label="Days">
+      {prev ? <a href={prev} class="no-underline">← Day {day.day - 1}</a> : <span></span>}
+      <a href={`/comeback/${plan.id}/`} class="no-underline">All 14 days</a>
+      {next ? <a href={next} class="no-underline">Day {day.day + 1} →</a> : <span></span>}
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { mountBuilder } from '../../../lib/comeback/builder';
+  import { loadProgress, saveProgress, store, summary, localDate } from '../../../lib/comeback/core';
+
+  const root = document.getElementById('cbday')!;
+  const course = root.dataset.course!;
+  const day = Number(root.dataset.day);
+  const total = Number(root.dataset.total);
+  const unlock = Number(root.dataset.unlock);
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s);
+  const checkKey = `bizlab:comeback:${course}:check:${day}`;
+
+  function paintProgress() {
+    const s = summary(loadProgress(course), total);
+    $('[data-done-count]')!.textContent = String(s.doneCount);
+    $('[data-streak]')!.textContent = String(s.streak);
+    $('[data-missed]')!.hidden = !s.missed;
+    return s;
+  }
+  paintProgress();
+
+  // Answer Builder and the model-answer lock.
+  const builder = mountBuilder(root.querySelector<HTMLElement>('[data-builder]')!);
+  const showBtn = $<HTMLButtonElement>('[data-show-model]');
+  if (showBtn) {
+    const opened = store.get<boolean>(`bizlab:comeback:${course}:model:${day}`, false);
+    const open = () => {
+      $('[data-model-locked]')!.hidden = true;
+      $('[data-model]')!.hidden = false;
+      $('[data-model-notes]')!.hidden = false;
+    };
+    if (opened) open();
+    builder.onWords((n) => {
+      const left = Math.max(0, unlock - n);
+      $('[data-words-left]')!.textContent = String(left);
+      showBtn.disabled = left > 0;
+      showBtn.textContent = left > 0 ? 'Show model answer' : 'Show model answer →';
+    });
+    showBtn.addEventListener('click', () => {
+      store.set(`bizlab:comeback:${course}:model:${day}`, true);
+      open();
+    });
+  }
+
+  // Self-check → complete.
+  const checks = [...root.querySelectorAll<HTMLInputElement>('[data-check]')];
+  const completeBtn = $<HTMLButtonElement>('[data-complete]')!;
+  const saved = store.get<number[]>(checkKey, []);
+  checks.forEach((c, i) => (c.checked = saved.includes(i)));
+  const syncChecks = () => {
+    completeBtn.disabled = !checks.every((c) => c.checked);
+    store.set(checkKey, checks.flatMap((c, i) => (c.checked ? [i] : [])));
+  };
+  checks.forEach((c) => c.addEventListener('change', syncChecks));
+  syncChecks();
+
+  const celebrate = () => {
+    $('[data-celebrate]')!.hidden = false;
+    completeBtn.textContent = `Day ${day} complete ✓`;
+    completeBtn.disabled = true;
+  };
+  if (loadProgress(course).done[day]) celebrate();
+  completeBtn.addEventListener('click', () => {
+    const p = loadProgress(course);
+    p.done[day] = p.done[day] ?? localDate();
+    saveProgress(course, p);
+    paintProgress();
+    celebrate();
+    $('[data-celebrate]')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // Share (no personal data).
+  $('[data-share]')!.addEventListener('click', async () => {
+    const done = summary(loadProgress(course), total).doneCount;
+    const text = `I've finished Day ${day} of my 14-day Comeback Plan on BizLab! ${done > 1 ? `${done} days done so far. ` : ''}https://biz.premgaire.com.np/comeback/`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch {
+        /* cancelled: fall through to the links */
+      }
+    }
+    const out = $('[data-share-links]')!;
+    out.classList.remove('hidden');
+    const enc = encodeURIComponent(text);
+    out.innerHTML = `<a href="https://wa.me/?text=${enc}" rel="noopener">WhatsApp</a> · <a href="viber://forward?text=${enc}">Viber</a> · <button type="button" class="cb-link" data-copy-share>Copy text</button>`;
+    out.querySelector('[data-copy-share]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        out.querySelector('[data-copy-share]')!.textContent = 'Copied ✓';
+      } catch {
+        /* ignore */
+      }
+    });
+  });
+
+  // Email helper: short body only; the student attaches photos themselves.
+  const mail = $<HTMLAnchorElement>('[data-mail]')!;
+  const name = $<HTMLInputElement>('[data-name]')!;
+  const setMail = () => {
+    const who = name.value.trim() || '[your name]';
+    const subject = `Comeback Plan – Day ${day} – ${who}`;
+    const body = `Hello,\n\nI have finished Day ${day} of my 14-day Comeback Plan. I have attached photos of my handwritten pages.\n\nThank you.`;
+    mail.href = `mailto:${mail.dataset.teacher}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+  name.addEventListener('input', setMail);
+  setMail();
+</script>

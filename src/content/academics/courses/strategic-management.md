@@ -7,7 +7,7 @@ description: From vision and environment analysis to strategic choice, implement
 order: 4
 credit: "3 credit hours"
 hours: 48
-syllabusSource: Outline from the Pokhara University BBA syllabus (then MGT 412), seven units; now MGT 119 (BBA) and MGT 550 (MBA). Unit-level objectives are still to be written.
+syllabusSource: Outline from the Pokhara University BBA syllabus (then MGT 412), seven units; now MGT 119 (BBA) and MGT 550 (MBA).
 objectives:
   - Set and evaluate a mission, vision, long-term objectives and short-term plans.
   - Analyse the external and internal environment and formulate strategy from it.

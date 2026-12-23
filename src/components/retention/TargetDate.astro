@@ -1,0 +1,72 @@
+---
+/** Optional "My target date": an exam or pitch date kept on this device, shown as "X days left to prepare". */
+interface Props { defaultLabel?: 'exam' | 'pitch'; class?: string }
+const { defaultLabel = 'exam', class: cls } = Astro.props;
+---
+<div class:list={['bz-target text-sm', cls]} data-target data-default={defaultLabel}>
+  <p data-t-show hidden class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-soft px-3 py-1 font-semibold text-navy"><span aria-hidden="true">🗓️</span><span data-t-text></span></span>
+    <button type="button" class="text-xs font-semibold text-cobalt hover:underline" data-t-edit>Change</button>
+  </p>
+  <button type="button" class="font-semibold text-cobalt hover:underline" data-t-open>🗓️ Set my target date</button>
+  <form data-t-form hidden class="mt-2 flex flex-wrap items-end gap-2 rounded-xl border border-line bg-white p-3">
+    <label class="text-xs font-semibold text-muted">Preparing for
+      <select class="field mt-1 block py-2 text-sm" data-t-label>
+        <option value="exam">my exam</option>
+        <option value="pitch">my pitch</option>
+        <option value="deadline">a deadline</option>
+      </select>
+    </label>
+    <label class="text-xs font-semibold text-muted">Date
+      <input type="date" class="field mt-1 block py-2 text-sm" data-t-date required />
+    </label>
+    <button type="submit" class="btn-primary py-2">Save</button>
+    <button type="button" class="px-2 py-2 text-xs font-semibold text-muted hover:text-navy" data-t-clear>Remove</button>
+  </form>
+</div>
+
+<script>
+  import { daysLeft, KEYS, remove, target, today, write, CHANGE_EVENT } from '../../lib/retention';
+  const NAMES: Record<string, string> = { exam: 'your exam', pitch: 'your pitch', deadline: 'your deadline' };
+  document.querySelectorAll<HTMLElement>('[data-target]').forEach((root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const form = $<HTMLFormElement>('[data-t-form]');
+    const date = $<HTMLInputElement>('[data-t-date]');
+    const label = $<HTMLSelectElement>('[data-t-label]');
+    date.min = today();
+    function paint() {
+      const t = target();
+      $('[data-t-open]').hidden = !!t || !form.hidden;
+      $('[data-t-show]').hidden = !t || !form.hidden;
+      if (!t) return;
+      const n = daysLeft(t);
+      const what = NAMES[t.label] ?? 'your target';
+      $('[data-t-text]').textContent =
+        n > 1 ? `${n} days left to prepare for ${what}` : n === 1 ? `1 day left: ${what} is tomorrow` : n === 0 ? `Today is the day. You've prepared for this.` : `Your target date has passed. Set a new one?`;
+    }
+    const open = () => {
+      const t = target();
+      date.value = t?.date ?? '';
+      label.value = t?.label ?? root.dataset.default ?? 'exam';
+      form.hidden = false;
+      paint();
+      date.focus();
+    };
+    $('[data-t-open]').addEventListener('click', open);
+    $('[data-t-edit]').addEventListener('click', open);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!/^\d{4}-\d\d-\d\d$/.test(date.value)) return date.reportValidity();
+      write(KEYS.target, { date: date.value, label: label.value });
+      form.hidden = true;
+      paint();
+    });
+    $('[data-t-clear]').addEventListener('click', () => {
+      remove(KEYS.target);
+      form.hidden = true;
+      paint();
+    });
+    addEventListener(CHANGE_EVENT, () => form.hidden && paint());
+    paint();
+  });
+</script>

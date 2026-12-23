@@ -5,6 +5,8 @@ import AdSlot from '../../components/AdSlot.astro';
 import CaseCard from '../../components/CaseCard.astro';
 import { getCases, sector, isBhmLink, type Case } from '../../lib/cases';
 import { SITE } from '../../lib/site';
+import SaveButton from '../../components/retention/SaveButton.astro';
+import { updatedOf, longDate } from '../../lib/contentDates';
 
 export async function getStaticPaths() {
   const cases = await getCases();
@@ -14,10 +16,30 @@ interface Props { c: Case; all: Case[] }
 const { c, all } = Astro.props;
 const d = c.data;
 const { Content } = await render(c);
-const related = all.filter((x) => x.id !== c.id && sector(x) === sector(c)).slice(0, 3);
+// Read next: the next case in the same sector (wrapping round); else one with a contrasting framework lens.
+const i = all.findIndex((x) => x.id === c.id);
+const ring = [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))];
+const sameSector = ring.find((x) => sector(x) === sector(c));
+const contrast = ring.find((x) => !x.data.frameworkLens.some((f) => d.frameworkLens.includes(f)));
+const nextCase = sameSector ?? contrast ?? ring[0];
+const nextWhy = sameSector ? `More from ${sector(c)}` : 'A contrasting strategy';
+const related = all.filter((x) => x.id !== c.id && x.id !== nextCase?.id && sector(x) === sector(c)).slice(0, 3);
 const isSummary = d.format === 'summary-pointer';
+const updated = updatedOf(c.filePath);
+const canonical = new URL(`/cases/${c.id}/`, Astro.site).href;
+const articleLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  author: { '@type': 'Person', name: SITE.founder.name, url: new URL('/about/', Astro.site).href },
+  publisher: { '@type': 'Organization', name: SITE.name, url: Astro.site?.href },
+  ...(updated ? { dateModified: updated } : {}),
+  mainEntityOfPage: canonical,
+});
 ---
 <Base title={d.title} description={d.summary} type="article" noindex={!d.published}>
+  <script type="application/ld+json" slot="head" set:html={articleLd} />
   <article>
     <header class="border-b border-line bg-white">
       <div class="container-x py-10 md:py-14">
@@ -26,10 +48,12 @@ const isSummary = d.format === 'summary-pointer';
         <p class="mt-4 max-w-3xl font-serif text-lg leading-relaxed text-muted md:text-xl">{d.summary}</p>
         <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <span>By <a href="/about/" class="font-semibold no-underline">{SITE.founder.name}</a>, {SITE.founder.role}</span>
+          {updated && <><span aria-hidden="true">·</span><span>Last updated <time datetime={updated}>{longDate(updated)}</time></span></>}
           <span aria-hidden="true">·</span><span>{isSummary ? 'Case summary' : `${d.readTime} read`}</span>
           <span aria-hidden="true">·</span><span>{d.difficulty}</span>
           <span aria-hidden="true">·</span><span>{d.programs.join(' / ')}</span>
           {!d.published && <span class="chip border-amber text-amber">Draft: hidden in production</span>}
+          <SaveButton url={`/cases/${c.id}/`} title={d.title} kind="Case" class="sm:ml-auto" />
         </div>
       </div>
     </header>
@@ -66,6 +90,17 @@ const isSummary = d.format === 'summary-pointer';
                 <a href={d.originalUrl} rel="noopener">{isBhmLink(d.originalUrl) ? 'Read the full case on the BHM textbook portal ↗' : 'Visit the publisher ↗'}</a>
               </p>
             )}
+          </section>
+        )}
+        {nextCase && (
+          <section class="no-print mt-10 max-w-[68ch]" aria-label="Read next case">
+            <a href={`/cases/${nextCase.id}/`} class="group block rounded-2xl border border-line bg-white p-5 no-underline shadow-sm transition hover:border-cobalt hover:shadow-md md:p-6">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">Read next case · {nextWhy}</p>
+              <p class="mt-2 text-xl font-bold leading-snug text-navy group-hover:text-cobalt">{nextCase.data.title}</p>
+              <p class="mt-1 line-clamp-2 font-serif text-ink">{nextCase.data.summary}</p>
+              <p class="mt-3 text-sm font-semibold text-cobalt">Read the case <span aria-hidden="true">→</span></p>
+            </a>
+            <p class="mt-4 text-sm text-muted">Building a venture in Nepal? <a href="/nepal-connect/" class="font-semibold">Explore Nepal Connect →</a></p>
           </section>
         )}
       </div>

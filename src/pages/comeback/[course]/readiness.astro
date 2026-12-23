@@ -1,0 +1,148 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { PLANS } from '../../../lib/comeback/plans';
+import type { Plan } from '../../../lib/comeback/core';
+
+export function getStaticPaths() {
+  return PLANS.map((plan) => ({ params: { course: plan.id }, props: { plan } }));
+}
+interface Props { plan: Plan }
+const { plan } = Astro.props;
+const scale = ['Not yet', 'A little', 'Somewhat', 'Mostly', 'Yes, confidently'];
+---
+<Base title={`${plan.code} Readiness Check: Before and After`} description={`A 10-statement self-rating for the ${plan.code} Comeback Plan. Rate yourself on Day 1 and Day 14 and see your growth. Your ratings stay on your device.`}>
+  <PageHeader eyebrow={`Comeback Lab · ${plan.code}`} title="Readiness Check" lede="Rate each statement from 1 (not yet) to 5 (yes, confidently). Do it on Day 1 and again on Day 14 to see how much you have grown.">
+    <p class="mt-4 text-sm text-muted">Your ratings stay on this device. Nobody else sees them.</p>
+  </PageHeader>
+
+  <div id="cbready" class="container-x py-8" data-course={plan.id} data-n={plan.readiness.length}>
+    <div class="inline-flex rounded-xl border border-line bg-white p-1" role="tablist" aria-label="When">
+      <button type="button" role="tab" class="cb-tab" data-stage="before" aria-selected="true">Day 1: before</button>
+      <button type="button" role="tab" class="cb-tab" data-stage="after" aria-selected="false">Day 14: after</button>
+    </div>
+
+    <form class="mt-6 max-w-3xl space-y-4" data-form>
+      {plan.readiness.map((s, i) => (
+        <fieldset class="rounded-xl border border-line bg-white p-4">
+          <legend class="sr-only">{s}</legend>
+          <p class="font-semibold leading-snug text-navy" aria-hidden="true">{i + 1}. {s}</p>
+          <div class="mt-3 grid grid-cols-5 gap-1.5">
+            {scale.map((label, v) => (
+              <label class="cb-rate" title={label}>
+                <input type="radio" name={`r${i}`} value={v + 1} aria-label={`${v + 1}: ${label}`} />
+                <span class="text-base font-bold">{v + 1}</span>
+              </label>
+            ))}
+          </div>
+          <div class="mt-1 flex justify-between text-[11px] text-muted" aria-hidden="true"><span>Not yet</span><span>Confidently</span></div>
+        </fieldset>
+      ))}
+      <button type="submit" class="btn-primary w-full justify-center py-3 text-base" data-save disabled>Save my ratings</button>
+      <p class="text-center text-sm font-semibold text-emerald-700" role="status" data-saved></p>
+    </form>
+
+    <section data-chart hidden class="mt-10 max-w-3xl">
+      <h2 class="text-xl font-bold">Before and after</h2>
+      <p class="mt-1 text-ink" data-read></p>
+      <div class="mt-3 flex gap-4 text-xs text-muted"><span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-slate-300 align-middle"></span>Day 1</span><span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-cobalt align-middle"></span>Day 14</span></div>
+      <ul class="mt-4 space-y-4" data-bars></ul>
+    </section>
+    <p class="mt-8 text-sm"><a href={`/comeback/${plan.id}/`}>← Back to the 14-day plan</a></p>
+  </div>
+</Base>
+
+<style>
+  .cb-tab { border-radius: 0.6rem; padding: 0.55rem 0.95rem; font-size: 0.9rem; font-weight: 600; color: var(--color-muted); min-height: 2.75rem; }
+  .cb-tab[aria-selected='true'] { background: var(--color-navy); color: #fff; }
+  .cb-rate { position: relative; display: grid; place-items: center; min-height: 2.9rem; border: 1px solid var(--color-line); border-radius: 0.6rem; cursor: pointer; color: var(--color-navy); }
+  .cb-rate input { position: absolute; opacity: 0; pointer-events: none; }
+  .cb-rate:has(input:checked) { background: var(--color-cobalt); border-color: var(--color-cobalt); color: #fff; }
+  .cb-rate:has(input:focus-visible) { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
+</style>
+
+<script>
+  import { loadProgress, saveProgress } from '../../../lib/comeback/core';
+  const root = document.getElementById('cbready')!;
+  const course = root.dataset.course!;
+  const n = Number(root.dataset.n);
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const statements = [...form.querySelectorAll('fieldset p')].map((p) => p.textContent!.replace(/^\d+\.\s*/, ''));
+  // Kept in memory too, so the chart still works for this visit when storage is blocked.
+  const mem = loadProgress(course);
+  let stage: 'before' | 'after' = new URLSearchParams(location.search).get('stage') === 'after' ? 'after' : 'before';
+
+  function values(): number[] {
+    const fd = new FormData(form);
+    return Array.from({ length: n }, (_, i) => Number(fd.get(`r${i}`) ?? 0));
+  }
+  function fill() {
+    root.querySelectorAll('[data-stage]').forEach((t) => t.setAttribute('aria-selected', String((t as HTMLElement).dataset.stage === stage)));
+    const saved = mem.readiness[stage] ?? [];
+    for (let i = 0; i < n; i++) {
+      form.querySelectorAll<HTMLInputElement>(`input[name="r${i}"]`).forEach((r) => (r.checked = Number(r.value) === saved[i]));
+    }
+    sync();
+    root.querySelector('[data-saved]')!.textContent = '';
+  }
+  function sync() {
+    const v = values();
+    const left = v.filter((x) => !x).length;
+    const btn = root.querySelector<HTMLButtonElement>('[data-save]')!;
+    btn.disabled = left > 0;
+    btn.textContent = left ? `Rate ${left} more statement${left === 1 ? '' : 's'}` : `Save my ${stage === 'before' ? 'Day 1' : 'Day 14'} ratings`;
+  }
+  function chart() {
+    const r = mem.readiness;
+    const box = root.querySelector<HTMLElement>('[data-chart]')!;
+    if (!r.before && !r.after) return void (box.hidden = true);
+    box.hidden = false;
+    const avg = (a?: number[]) => (a?.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+    const read = root.querySelector('[data-read]')!;
+    if (r.before && r.after) {
+      const gain = avg(r.after) - avg(r.before);
+      const grew = r.after.filter((x, i) => x > (r.before![i] ?? 0)).length;
+      read.textContent =
+        gain > 0
+          ? `Your average rose from ${avg(r.before).toFixed(1)} to ${avg(r.after).toFixed(1)}, and you grew on ${grew} of ${n} statements. That growth came from your daily practice. Keep the habit going until the exam.`
+          : `Your ratings are about the same as on Day 1 (${avg(r.after).toFixed(1)} out of 5). That often means you now judge yourself more honestly. Pick the lowest statement and practise it a little every day.`;
+    } else if (r.before) read.textContent = `Your Day 1 average is ${avg(r.before).toFixed(1)} out of 5. This is your starting line. Come back on Day 14 and rate yourself again.`;
+    else read.textContent = `Your Day 14 average is ${avg(r.after).toFixed(1)} out of 5.`;
+    root.querySelector('[data-bars]')!.replaceChildren(
+      ...statements.map((s, i) => {
+        const li = document.createElement('li');
+        const b = r.before?.[i] ?? 0;
+        const a = r.after?.[i] ?? 0;
+        li.innerHTML = `<p class="text-sm text-navy"></p>
+          <div class="mt-1 space-y-1">
+            <div class="flex items-center gap-2"><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-slate-300" style="width:${b * 20}%"></div></div><span class="w-6 text-right text-xs text-muted">${b || '–'}</span></div>
+            <div class="flex items-center gap-2"><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full bg-cobalt" style="width:${a * 20}%"></div></div><span class="w-6 text-right text-xs font-bold text-navy">${a || '–'}</span></div>
+          </div>`;
+        li.querySelector('p')!.textContent = `${i + 1}. ${s}`;
+        return li;
+      }),
+    );
+  }
+
+  form.addEventListener('change', sync);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = values();
+    if (v.some((x) => !x)) return;
+    const latest = loadProgress(course);
+    mem.done = { ...mem.done, ...latest.done };
+    mem.readiness[stage] = v;
+    const ok = saveProgress(course, mem);
+    root.querySelector('[data-saved]')!.textContent = ok ? 'Saved on this device ✓' : 'Could not save here (storage is blocked), but your chart is shown below.';
+    chart();
+    root.querySelector('[data-chart]')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  root.querySelectorAll<HTMLElement>('[data-stage]').forEach((t) =>
+    t.addEventListener('click', () => {
+      stage = t.dataset.stage as 'before' | 'after';
+      fill();
+    }),
+  );
+  fill();
+  chart();
+</script>

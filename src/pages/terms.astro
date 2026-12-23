@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../lib/site';
+const updated = '23 December 2026';
+---
+<Base title="Terms of Use" description="The terms for using BizLab: educational purpose, intellectual property, fair use of cases and tools, AI features, advertising and liability.">
+  <PageHeader eyebrow="Legal" title="Terms of Use" lede={`Last updated: ${updated}`} />
+  <section class="container-x py-12">
+    <div class="reading">
+      <p>These terms apply to everyone who uses BizLab ({SITE.url}), including its cases, textbooks, Toolkit, Comeback Lab and Nepal Connect pages. BizLab is an educational website founded and edited by {SITE.founder.name}. By using the site you agree to these terms. If you do not agree, please do not use the site.</p>
+
+      <h2>1. Educational purpose</h2>
+      <p>BizLab exists to teach entrepreneurship, innovation, strategy and the business environment, with a focus on Nepal. Everything on the site, including cases, textbook chapters, model answers, calculators, simulations, scores and AI feedback, is general educational material. It is not professional advice for your situation. Read the <a href="/disclaimer/">Disclaimer</a> before you rely on any figure, score or framework for a real business, financial, legal or tax decision.</p>
+      <p>Course pages follow the Pokhara University syllabus as closely as possible, but BizLab is an independent website. It is not an official publication of Pokhara University or any college, and it does not replace your syllabus, your teacher's instructions or official exam notices.</p>
+
+      <h2>2. Intellectual property</h2>
+      <p>Unless a page says otherwise, the text, cases, diagrams, tools and design of BizLab are © {new Date().getFullYear()} {SITE.founder.name}. You may:</p>
+      <ul>
+        <li>read, print and download pages and files for your own study or teaching;</li>
+        <li>use a case or chapter in a class, workshop or training session, provided you credit "BizLab ({SITE.url})" and link to the page;</li>
+        <li>quote short passages with a credit and a link.</li>
+      </ul>
+      <p>You may not republish whole cases, chapters or tools on another website, sell them, or present them as your own work without written permission. To ask for permission, email <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.</p>
+      <p>Some cases are adapted from published work by other authors and publishers. Those pages name the original source, and the original authors keep their rights. Company names and trademarks belong to their owners and are used only to describe and discuss real businesses.</p>
+
+      <h2>3. Using the tools and calculators</h2>
+      <p>The Toolkit (including SimLab, SME-Meter, IdeaBank, PitchReady, CaseDeck, the canvases and the calculators) and the Comeback Lab are provided free for learning. Please use them fairly:</p>
+      <ul>
+        <li>Do not try to break, overload or scrape the site, or send automated requests to its AI features.</li>
+        <li>Do not enter other people's personal information, confidential documents you have no right to share, or anything unlawful into a tool.</li>
+        <li>Simulated scores, health checks and pitch ratings are teaching aids built on simplified models. They are not valuations, credit assessments or investment ratings.</li>
+        <li>When you submit work for a course, follow your institution's rules on originality. Model answers on BizLab are for practice: write exam answers in your own words.</li>
+      </ul>
+
+      <h2>4. AI features</h2>
+      <p>The Study Assistant, PitchReady and the Comeback Lab coach send the text you type to an AI model to generate a reply. AI replies can be wrong or incomplete, so check anything important against your textbook or a qualified person. Do not type personal, sensitive or confidential information into them. See the <a href="/privacy-policy/">Privacy Policy</a> for how this text is handled.</p>
+
+      <h2>5. Advertising and external links</h2>
+      <p>BizLab is supported by advertising from Google AdSense. Ads are chosen by Google, not by BizLab, and an ad is not an endorsement. BizLab also links to other websites, such as publishers, research papers and partner organisations. We are not responsible for their content or their privacy practices.</p>
+
+      <h2>6. Accuracy and corrections</h2>
+      <p>We work to keep cases and chapters accurate and up to date, and each case and textbook page shows when it was last updated. Businesses, laws and figures change, though, and mistakes happen. If you find an error, or you are named in a case and want something reviewed, email <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a> with the page link. We review every request and correct or remove material where that is warranted.</p>
+
+      <h2>7. Limitation of liability</h2>
+      <p>BizLab is provided "as is", without warranties of any kind. To the extent the law allows, {SITE.founder.name} and BizLab are not liable for any loss or damage arising from your use of the site, its tools or its content, including business, investment or academic decisions made on the basis of it.</p>
+
+      <h2>8. Changes and governing law</h2>
+      <p>We may update these terms as the site grows. The date at the top shows the latest version, and continued use of the site means you accept the updated terms. These terms are governed by the laws of Nepal.</p>
+
+      <h2>Contact</h2>
+      <p>Questions about these terms: <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>, or see the <a href="/contact/">Contact</a> page.</p>
+    </div>
+  </section>
+</Base>

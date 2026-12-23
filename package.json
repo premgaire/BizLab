@@ -8,7 +8,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "sync-cases": "node scripts/sync-cases.mjs"
+    "sync-cases": "node scripts/sync-cases.mjs",
+    "content-dates": "node scripts/content-dates.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

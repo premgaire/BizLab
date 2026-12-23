@@ -1,0 +1,247 @@
+---
+/**
+ * Site-wide retention runtime, included once from Base.astro:
+ * the "My BizLab Saved" slide-over, "where you left off" tracking, Save buttons ([data-bookmark]),
+ * Copy share text buttons ([data-share-copy]) and the Add to Home Screen tip ([data-a2hs]).
+ * Everything lives in localStorage (src/lib/retention.ts); nothing is sent anywhere.
+ */
+import { PLANS } from '../../lib/comeback/plans';
+import { TOOLS } from '../../lib/tools';
+
+const comeback = PLANS.map((p) => ({ id: p.id, code: p.code, total: p.days.length }));
+const canvases = Object.fromEntries(
+  Object.entries(TOOLS)
+    .filter(([, t]) => t.href.startsWith('/toolkit/canvas/#'))
+    .map(([, t]) => [t.href.split('#')[1], t.label]),
+);
+---
+<dialog id="bz-saved" class="bz-drawer" aria-labelledby="bz-saved-h" data-comeback={JSON.stringify(comeback)} data-canvases={JSON.stringify(canvases)}>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between border-b border-line px-5 py-4">
+      <h2 id="bz-saved-h" class="text-lg font-bold text-navy">My BizLab</h2>
+      <button type="button" class="grid h-10 w-10 place-items-center rounded-md text-navy hover:bg-canvas" data-saved-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5 text-sm">
+      <section data-sec="resume" hidden>
+        <h3 class="label">Pick up where you left off</h3>
+        <ul class="mt-2 space-y-2" data-list="resume"></ul>
+      </section>
+      <section data-sec="bookmarks" hidden>
+        <h3 class="label">Saved pages, cases and ideas</h3>
+        <ul class="mt-2 space-y-2" data-list="bookmarks"></ul>
+      </section>
+      <section data-sec="results" hidden>
+        <h3 class="label">Your latest results</h3>
+        <ul class="mt-2 space-y-2" data-list="results"></ul>
+      </section>
+      <div data-empty class="rounded-xl border border-dashed border-line p-5 text-center text-muted">
+        <p class="font-semibold text-navy">Nothing saved yet</p>
+        <p class="mt-1">Tap <span class="font-semibold text-navy">Save</span> on any case, idea or textbook page to keep it here. Your Comeback Lab day, canvas drafts and tool results appear here too.</p>
+      </div>
+    </div>
+    <p class="border-t border-line px-5 py-3 text-xs text-muted">Saved on this device only. No account, nothing sent to BizLab. Clearing your browser data removes it.</p>
+  </div>
+</dialog>
+
+<div class="bz-a2hs-tip" id="bz-a2hs-tip" role="status" hidden>
+  <p class="font-semibold text-navy">Add BizLab to your Home Screen</p>
+  <p class="mt-1 text-ink"><strong>iPhone (Safari):</strong> tap Share <span aria-hidden="true">⎙</span>, then <em>Add to Home Screen</em>.</p>
+  <p class="mt-1 text-ink"><strong>Android (Chrome):</strong> tap the menu <span aria-hidden="true">⋮</span>, then <em>Add to Home screen</em> or <em>Install app</em>.</p>
+  <button type="button" class="mt-3 text-sm font-semibold text-cobalt" data-a2hs-close>Got it</button>
+</div>
+
+<style is:global>
+  .bz-drawer {
+    margin: 0 0 0 auto; padding: 0; border: 0; width: min(24rem, 100%); max-width: 100%;
+    height: 100dvh; max-height: 100dvh; background: #fff; color: var(--color-ink);
+    box-shadow: -12px 0 40px rgb(15 23 42 / 0.18);
+  }
+  .bz-drawer::backdrop { background: rgb(15 23 42 / 0.45); }
+  .bz-drawer[open] { animation: bz-slide 0.22s ease-out; }
+  @keyframes bz-slide { from { transform: translateX(100%); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .bz-drawer[open] { animation: none; } }
+  .bz-item { display: flex; align-items: center; gap: 0.6rem; border: 1px solid var(--color-line); border-radius: 0.6rem; padding: 0.55rem 0.7rem; }
+  .bz-item a { flex: 1; min-width: 0; text-decoration: none; }
+  .bz-item a:hover .bz-t { color: var(--color-cobalt); }
+  .bz-t { display: block; font-weight: 600; color: var(--color-navy); line-height: 1.3; overflow-wrap: anywhere; }
+  .bz-k { display: block; font-size: 0.72rem; color: var(--color-muted); margin-top: 0.1rem; }
+  .bz-x { flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 0.4rem; color: var(--color-muted); }
+  .bz-x:hover { background: var(--color-canvas); color: var(--color-navy); }
+  [data-bookmark] { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--color-line); border-radius: 999px; padding: 0.4rem 0.8rem; font-size: 0.8rem; font-weight: 600; color: var(--color-navy); background: #fff; min-height: 2.25rem; }
+  [data-bookmark]:hover { border-color: var(--color-cobalt); color: var(--color-cobalt); }
+  [data-bookmark][aria-pressed='true'] { background: var(--color-indigo-soft); border-color: var(--color-cobalt); color: var(--color-cobalt); }
+  [data-bookmark] svg { width: 0.95rem; height: 0.95rem; }
+  [data-bookmark][aria-pressed='true'] svg { fill: currentColor; }
+  .bz-a2hs-tip { position: fixed; left: 1rem; right: 1rem; bottom: 5.5rem; z-index: 60; max-width: 26rem; margin: 0 auto; background: #fff; border: 1px solid var(--color-line); border-radius: 0.9rem; padding: 1rem 1.1rem; font-size: 0.875rem; box-shadow: 0 12px 40px rgb(15 23 42 / 0.2); }
+  @media print { .bz-drawer, .bz-a2hs-tip, [data-bookmark], [data-share-copy] { display: none !important; } }
+</style>
+
+<script>
+  import {
+    bookmarks, classify, copyText, isBookmarked, KEYS, read, results, toggleBookmark, write, CHANGE_EVENT,
+    type Bookmark, type LastVisited,
+  } from '../../lib/retention';
+  import { loadProgress, summary, dayPath } from '../../lib/comeback/core';
+
+  /* ---------- where you left off ---------- */
+  const h1 = document.querySelector('main h1')?.textContent ?? '';
+  const hit = classify(location.pathname, h1);
+  if (hit) write(KEYS.last, { ...hit, timestamp: Date.now() } satisfies LastVisited);
+
+  /* ---------- Save buttons ---------- */
+  const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+  function paintBookmarks() {
+    document.querySelectorAll<HTMLButtonElement>('[data-bookmark]').forEach((b) => {
+      const on = isBookmarked(b.dataset.url ?? location.pathname);
+      b.setAttribute('aria-pressed', String(on));
+      b.innerHTML = `${STAR}<span>${on ? 'Saved' : 'Save'}</span>`;
+      b.title = on ? 'Remove from My BizLab' : 'Save to My BizLab';
+    });
+    const n = bookmarks().length;
+    document.querySelectorAll<HTMLElement>('[data-saved-count]').forEach((el) => {
+      el.textContent = String(n);
+      el.hidden = n === 0;
+    });
+    document.querySelectorAll<HTMLElement>('[data-saved-open]').forEach((el) => el.setAttribute('aria-label', n ? `My BizLab: ${n} saved` : 'My BizLab saved items'));
+  }
+
+  /* ---------- drawer ---------- */
+  const dlg = document.getElementById('bz-saved') as HTMLDialogElement;
+  const comeback = JSON.parse(dlg.dataset.comeback || '[]') as { id: string; code: string; total: number }[];
+  const canvases = JSON.parse(dlg.dataset.canvases || '{}') as Record<string, string>;
+  const TOOL_LABEL: Record<string, string> = { simlab: 'SimLab', 'sme-meter': 'SME-Meter', pitchready: 'PitchReady', casedeck: 'CaseDeck drill' };
+
+  function item(href: string, title: string, kind: string, onRemove?: () => void) {
+    const li = document.createElement('li');
+    li.className = 'bz-item';
+    const a = document.createElement('a');
+    a.href = href;
+    const t = document.createElement('span');
+    t.className = 'bz-t';
+    t.textContent = title;
+    const k = document.createElement('span');
+    k.className = 'bz-k';
+    k.textContent = kind;
+    a.append(t, k);
+    li.append(a);
+    if (onRemove) {
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'bz-x';
+      x.setAttribute('aria-label', `Remove ${title}`);
+      x.textContent = '✕';
+      x.addEventListener('click', onRemove);
+      li.append(x);
+    } else {
+      const arrow = document.createElement('span');
+      arrow.className = 'text-muted';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '→';
+      li.append(arrow);
+    }
+    return li;
+  }
+  function fill(name: string, items: HTMLLIElement[]) {
+    dlg.querySelector(`[data-list="${name}"]`)!.replaceChildren(...items);
+    (dlg.querySelector(`[data-sec="${name}"]`) as HTMLElement).hidden = items.length === 0;
+    return items.length;
+  }
+  function hasDraft(key: string) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return false;
+      return /"[^"]*"\s*:\s*"[^"\s][^"]*"/.test(raw); // at least one non-empty text field
+    } catch {
+      return false;
+    }
+  }
+  function renderDrawer() {
+    const resume: HTMLLIElement[] = [];
+    const last = read<LastVisited | null>(KEYS.last, null);
+    if (last?.url?.startsWith('/')) resume.push(item(last.url, last.title, `Last visited · ${last.category}`));
+    for (const c of comeback) {
+      const s = summary(loadProgress(c.id), c.total);
+      if (!s.started) continue;
+      const url = s.finished ? `/comeback/${c.id}/readiness/?stage=after` : dayPath(c.id, s.next!);
+      if (url === last?.url) continue;
+      resume.push(item(url, s.finished ? `${c.code} Comeback Plan complete: see your growth` : `${c.code} Comeback Lab: Day ${s.next}`, `${s.doneCount} of ${c.total} days done`));
+    }
+    for (const [id, label] of Object.entries(canvases)) {
+      if (hasDraft(`bizlab:canvas:${id}:v1`) || (id === 'value-proposition-canvas' && hasDraft('bizlab:vpc:v1'))) resume.push(item(`/toolkit/canvas/#${id}`, label, 'Canvas draft'));
+    }
+    const kinds: Record<string, string> = { Case: 'Mini-case', Page: 'Textbook page', Idea: 'IdeaBank problem' };
+    const bm = bookmarks().map((b: Bookmark) =>
+      item(b.url, b.title, kinds[b.kind] ?? b.kind, () => {
+        toggleBookmark(b);
+        renderDrawer();
+      }),
+    );
+    const res = Object.entries(results())
+      .filter(([, r]) => r?.url?.startsWith('/'))
+      .sort((a, b) => b[1].at - a[1].at)
+      .map(([tool, r]) => item(r.url, r.text, TOOL_LABEL[tool] ?? tool));
+    const n = fill('resume', resume) + fill('bookmarks', bm) + fill('results', res);
+    (dlg.querySelector('[data-empty]') as HTMLElement).hidden = n > 0;
+  }
+
+  document.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const open = t.closest('[data-saved-open]');
+    if (open) {
+      renderDrawer();
+      dlg.showModal();
+      return;
+    }
+    if (t.closest('[data-saved-close]') || t === dlg) {
+      dlg.close();
+      return;
+    }
+    const bm = t.closest<HTMLButtonElement>('[data-bookmark]');
+    if (bm) {
+      toggleBookmark({ url: bm.dataset.url ?? location.pathname, title: bm.dataset.title ?? document.title, kind: (bm.dataset.kind as Bookmark['kind']) ?? 'Page' });
+      paintBookmarks();
+      return;
+    }
+    const share = t.closest<HTMLButtonElement>('[data-share-copy]');
+    if (share?.dataset.shareText) {
+      const ok = await copyText(share.dataset.shareText);
+      const label = share.dataset.label ?? share.textContent ?? '';
+      share.dataset.label = label;
+      share.textContent = ok ? 'Copied ✓ Paste it in WhatsApp, Viber or LinkedIn' : 'Could not copy. Select and copy the text below.';
+      if (!ok && !share.nextElementSibling?.hasAttribute('data-share-fallback')) {
+        const p = document.createElement('p');
+        p.dataset.shareFallback = '';
+        p.className = 'w-full basis-full select-all rounded-lg bg-canvas p-3 text-left text-sm text-ink';
+        p.textContent = share.dataset.shareText;
+        share.after(p);
+      }
+      setTimeout(() => (share.textContent = label), 3500);
+      return;
+    }
+    if (t.closest('[data-a2hs]')) {
+      e.preventDefault();
+      if (deferred) {
+        deferred.prompt();
+        deferred = null;
+      } else (document.getElementById('bz-a2hs-tip') as HTMLElement).hidden = false;
+      return;
+    }
+    if (t.closest('[data-a2hs-close]')) (document.getElementById('bz-a2hs-tip') as HTMLElement).hidden = true;
+  });
+
+  /* ---------- Add to Home Screen ---------- */
+  type InstallPrompt = Event & { prompt: () => void };
+  let deferred: InstallPrompt | null = null;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e as InstallPrompt;
+  });
+  // Already installed: the tip has nothing to offer.
+  if (matchMedia('(display-mode: standalone)').matches) document.querySelectorAll<HTMLElement>('[data-a2hs]').forEach((el) => (el.hidden = true));
+
+  addEventListener(CHANGE_EVENT, paintBookmarks);
+  addEventListener('storage', paintBookmarks);
+  paintBookmarks();
+</script>

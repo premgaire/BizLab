@@ -7,7 +7,7 @@ description: Operations strategy, quality, supply chains and lean systems, from 
 order: 7
 credit: "3 credit hours"
 hours: 48
-syllabusSource: Course plan for Fundamentals of Operations Management (BBA 5th), eight chapters. Chapter-level objectives are still to be written.
+syllabusSource: Course plan for Fundamentals of Operations Management (BBA 5th), eight chapters.
 units:
   - title: "Chapter 1: Operations and productivity"
     hours: 5

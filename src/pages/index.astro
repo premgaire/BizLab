@@ -13,6 +13,8 @@ import { getCollection } from 'astro:content';
 import LogoMark from '../components/LogoMark.astro';
 import ProgramBadges from '../components/ProgramBadges.astro';
 import BhmCard from '../components/BhmCard.astro';
+import ResumeBar from '../components/retention/ResumeBar.astro';
+import DailyChallenge from '../components/retention/DailyChallenge.astro';
 
 const FEATURED = ['hamro-bhandari-restaurant-naudanda', 'esewa-f1soft-biswas-dhakal', 'tootle-ride-sharing', 'jimbu-thakali-goes-global', 'daraz-nepal-strategic-intent', 'toyota-aisin-fire-jit'];
 const cases = await getCases();
@@ -65,6 +67,7 @@ const [flagship, ...otherCourses] = courseCards;
       </a>
     </div>
   </section>
+  <ResumeBar />
 
   <section class="border-b border-line bg-white">
     <dl class="container-x grid grid-cols-2 py-5 md:grid-cols-4 md:divide-x md:divide-line">
@@ -75,6 +78,20 @@ const [flagship, ...otherCourses] = courseCards;
         </div>
       ))}
     </dl>
+  </section>
+
+  <section class="container-x pt-12" aria-label="Daily practice">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <DailyChallenge />
+      <div class="card flex flex-col p-5">
+        <p class="text-sm font-bold text-navy">Keep the habit going</p>
+        <ul class="mt-3 flex-1 space-y-2 text-sm">
+          <li><a href="/comeback/" class="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5 no-underline hover:border-cobalt"><span aria-hidden="true">✍️</span><span><span class="block font-semibold text-navy">Comeback Lab</span><span class="block text-xs text-muted">14 days of guided exam-answer practice</span></span></a></li>
+          <li><a href="/toolkit/casedeck/" class="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5 no-underline hover:border-cobalt"><span aria-hidden="true">🃏</span><span><span class="block font-semibold text-navy">CaseDeck</span><span class="block text-xs text-muted">Flashcards and 5-question drills</span></span></a></li>
+          <li><a href="/toolkit/simlab/" class="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5 no-underline hover:border-cobalt"><span aria-hidden="true">🎮</span><span><span class="block font-semibold text-navy">SimLab</span><span class="block text-xs text-muted">Run a Nepali venture for six quarters</span></span></a></li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="courses" class="container-x scroll-mt-20 py-12">
@@ -161,6 +178,7 @@ const [flagship, ...otherCourses] = courseCards;
         <li><a href="/toolkit/simlab/">SimLab: six-quarter venture simulation →</a></li>
         <li><a href="/toolkit/sme-meter/">SME-Meter: 3-minute business health check →</a></li>
         <li><a href="/toolkit/ideabank/">IdeaBank: 20 Nepali problems worth building for →</a></li>
+        <li><a href="/comeback/">Comeback Lab: 14-day writing plan for MGT 115 →</a></li>
         <li><a href="/toolkit/casedeck/">CaseDeck: revision flashcards and drills →</a></li>
         <li><a href="/toolkit/pitchready/">PitchReady: AI investor feedback on your pitch →</a></li>
         <li><a href="/toolkit/#unit-economics">Unit economics: CAC vs LTV →</a></li>

@@ -3,9 +3,10 @@ import Base from '../../../layouts/Base.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import InsightCard from '../../../components/InsightCard.astro';
 import { getInsights } from '../../../lib/insights';
+import { MIN_LISTING_ITEMS } from '../../../lib/indexing';
 const items = await getInsights('video');
 ---
-<Base title="Videos & explainers" description="BizLab insights: Videos & explainers.">
+<Base noindex={items.length < MIN_LISTING_ITEMS} title="Videos & explainers" description="BizLab insights: Videos & explainers.">
   <PageHeader eyebrow="Insights" title="Videos & explainers" />
   <section class="container-x py-10">
     {items.length ? <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{items.map((i) => <InsightCard i={i} />)}</div>

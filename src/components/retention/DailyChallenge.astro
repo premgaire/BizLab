@@ -1,0 +1,164 @@
+---
+/**
+ * "Today's BizLab Challenge": one item a day, the same for everyone, chosen in the browser from the
+ * local date (no backend). Even days: a CaseDeck concept question with 3 options. Odd days: a
+ * mini-dilemma from a published case. Answering keeps a daily streak in localStorage.
+ */
+import { DECKS } from '../../lib/casedeck';
+import { getCases } from '../../lib/cases';
+
+interface Props { class?: string }
+
+// Small, stable hash for a deterministic order that survives rebuilds.
+const hash = (s: string) => [...s].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim();
+
+const concepts = DECKS.filter((d) => d.id !== 'mgt115-terms').flatMap((deck) =>
+  deck.cards.map((card) => {
+    const others = deck.cards.filter((c) => c.id !== card.id).sort((a, b) => hash(card.id + a.id) - hash(card.id + b.id));
+    const options = [card.title, others[0].title, others[1].title].sort((a, b) => hash(card.id + a) - hash(card.id + b));
+    return {
+      t: 'c' as const,
+      q: card.cue,
+      o: options,
+      a: options.indexOf(card.title),
+      x: `${card.title}: ${firstSentence(card.def)}`,
+      deck: deck.title,
+      href: `/toolkit/casedeck/?deck=${deck.id}`,
+      k: hash(card.id),
+    };
+  }),
+).sort((a, b) => a.k - b.k);
+
+const dilemmas = (await getCases())
+  .filter((c) => c.data.dilemma && c.data.dilemma.length < 420)
+  .map((c) => ({ t: 'd' as const, q: c.data.dilemma, co: c.data.company, title: c.data.title, href: `/cases/${c.id}/`, k: hash(c.id) }))
+  .sort((a, b) => a.k - b.k);
+
+const pool = { c: concepts.map(({ k, ...r }) => r), d: dilemmas.map(({ k, ...r }) => r) };
+const { class: cls } = Astro.props;
+---
+<section class:list={['bz-challenge card overflow-hidden', cls]} aria-labelledby="bz-ch-h" data-challenge data-pool={JSON.stringify(pool)}>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
+    <h2 id="bz-ch-h" class="text-sm font-bold text-navy">Today's BizLab Challenge <span class="font-normal text-muted">· 60 seconds</span></h2>
+    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800" data-ch-streak hidden></span>
+  </div>
+  <div class="p-5" data-ch-body>
+    <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt" data-ch-kicker>Loading today's challenge…</p>
+    <p class="mt-2 font-serif text-lg leading-relaxed text-navy" data-ch-q></p>
+    <div class="mt-4 grid gap-2" data-ch-opts role="group" aria-label="Choose an answer"></div>
+    <div class="mt-4 rounded-xl px-4 py-3 text-sm" data-ch-explain role="status" hidden></div>
+    <p class="mt-4 text-sm" data-ch-link hidden></p>
+  </div>
+  <noscript><p class="px-5 pb-5 text-sm text-muted">Turn on JavaScript to play today's challenge, or try a <a href="/toolkit/casedeck/">CaseDeck drill</a>.</p></noscript>
+</section>
+
+<style is:global>
+  .bz-opt { display: flex; width: 100%; align-items: center; gap: 0.6rem; min-height: 2.9rem; border: 1px solid var(--color-line); border-radius: 0.6rem; padding: 0.55rem 0.85rem; text-align: left; font-weight: 600; color: var(--color-navy); background: #fff; }
+  .bz-opt:hover:not(:disabled) { border-color: var(--color-cobalt); }
+  .bz-opt .bz-l { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; border-radius: 999px; background: var(--color-indigo-soft); font-size: 0.75rem; color: var(--color-indigo); }
+  .bz-opt.is-right { border-color: #34d399; background: #ecfdf5; }
+  .bz-opt.is-wrong { border-color: #fda4af; background: #fff1f2; }
+  .bz-opt:disabled { cursor: default; }
+</style>
+
+<script>
+  import { challengeState, dayNumber, liveStreak, recordChallenge, today } from '../../lib/retention';
+
+  type Concept = { t: 'c'; q: string; o: string[]; a: number; x: string; deck: string; href: string };
+  type Dilemma = { t: 'd'; q: string; co: string; title: string; href: string };
+
+  document.querySelectorAll<HTMLElement>('[data-challenge]').forEach((root) => {
+    const pool = JSON.parse(root.dataset.pool!) as { c: Concept[]; d: Dilemma[] };
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const date = today();
+    const n = dayNumber(date);
+    const useDilemma = n % 2 === 1 && pool.d.length > 0;
+    const item: Concept | Dilemma = useDilemma ? pool.d[Math.floor(n / 2) % pool.d.length] : pool.c[Math.floor(n / 2) % pool.c.length];
+
+    function streakBadge() {
+      const s = challengeState();
+      const live = liveStreak(s, date);
+      const done = s.answers[date] !== undefined;
+      const badge = $('[data-ch-streak]');
+      if (live < 1) return void (badge.hidden = true);
+      badge.hidden = false;
+      badge.innerHTML = '';
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = done ? '✓' : '🔥';
+      badge.append(icon, ` ${live}-day streak${done ? '' : ' · keep it going'}`);
+    }
+
+    function link(href: string, text: string) {
+      const p = $('[data-ch-link]');
+      p.hidden = false;
+      p.innerHTML = '';
+      const a = document.createElement('a');
+      a.href = href;
+      a.className = 'font-semibold';
+      a.textContent = text;
+      p.append(a);
+    }
+
+    function revealConcept(it: Concept, choice: number) {
+      root.querySelectorAll<HTMLButtonElement>('.bz-opt').forEach((b, i) => {
+        b.disabled = true;
+        if (i === it.a) b.classList.add('is-right');
+        else if (i === choice) b.classList.add('is-wrong');
+      });
+      const ex = $('[data-ch-explain]');
+      ex.hidden = false;
+      const right = choice === it.a;
+      ex.className = `mt-4 rounded-xl px-4 py-3 text-sm ${right ? 'bg-emerald-50 text-emerald-900' : 'bg-indigo-soft text-navy'}`;
+      ex.textContent = `${right ? 'Correct. ' : 'Not quite. '}${it.x}`;
+      link(it.href, `Revise more ${it.deck} cards in CaseDeck →`);
+    }
+
+    function revealDilemma(it: Dilemma) {
+      root.querySelectorAll<HTMLButtonElement>('.bz-opt').forEach((b) => (b.disabled = true));
+      const ex = $('[data-ch-explain]');
+      ex.hidden = false;
+      ex.className = 'mt-4 rounded-xl bg-indigo-soft px-4 py-3 text-sm text-navy';
+      ex.textContent = 'Good. Hold on to your answer, then see what the founders actually did and why.';
+      link(it.href, `Read the case: ${it.title} →`);
+    }
+
+    const answered = challengeState().answers[date];
+    if (item.t === 'c') {
+      $('[data-ch-kicker]').textContent = `Concept check · ${item.deck}`;
+      $('[data-ch-q]').textContent = `${item.q} Which concept is this?`;
+      item.o.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bz-opt';
+        const l = document.createElement('span');
+        l.className = 'bz-l';
+        l.textContent = 'ABC'[i];
+        b.append(l, o);
+        b.addEventListener('click', () => {
+          recordChallenge(i, date);
+          revealConcept(item, i);
+          streakBadge();
+        });
+        $('[data-ch-opts]').append(b);
+      });
+      if (answered !== undefined) revealConcept(item, answered);
+    } else {
+      $('[data-ch-kicker]').textContent = `Nepali business dilemma · ${item.co}`;
+      $('[data-ch-q]').textContent = item.q;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bz-opt justify-center';
+      b.textContent = "I've decided what I would do";
+      b.addEventListener('click', () => {
+        recordChallenge(0, date);
+        revealDilemma(item);
+        streakBadge();
+      });
+      $('[data-ch-opts]').append(b);
+      if (answered !== undefined) revealDilemma(item);
+    }
+    streakBadge();
+  });
+</script>
