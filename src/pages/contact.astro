@@ -3,10 +3,33 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../lib/site';
 const c = SITE.contact;
-const topics = ['Startup mentoring', 'Guest lecture or workshop', 'Case writing or BizLab content', 'Research collaboration', 'Feedback on a case'];
+const advisoryBody = `Hello,
+
+I'd like a Nepal Connect Venture Feasibility & Sanity Check.
+
+What I'm considering (pitch deck, café or hospitality concept, startup, or investment):
+Stage and amount I'm thinking of committing:
+Where I'm based (time zone):
+Ideal timing:
+
+I'll attach the deck, concept note or financial model, or share a link.
+`;
+const topics = ['Nepal Connect: venture feasibility review', 'Startup mentoring', 'Guest lecture or workshop', 'Case writing or BizLab content', 'Research collaboration', 'Feedback on a case'];
 ---
 <Base title="Contact" description="Contact BizLab and its founder and editor, Prem Nath Gaire.">
   <PageHeader eyebrow="Contact" title="Get in touch" lede="Questions about a case, corrections, or ideas for collaboration are all welcome. Replies usually come within 24 hours." />
+  <section id="diaspora-advisory" hidden class="container-x pt-10">
+    <div class="rounded-2xl border-2 border-cobalt bg-indigo-soft p-6 md:p-8">
+      <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">Nepal Connect · Advisory enquiry</p>
+      <h2 class="mt-1 text-2xl font-bold">Venture Feasibility &amp; Sanity Check</h2>
+      <p class="mt-2 max-w-2xl text-ink">Email a short note about the venture and attach the deck, concept note or model. You'll get a reply with timing and next steps, usually within 24 hours.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="btn-primary" href={`mailto:${c.email}?subject=${encodeURIComponent('Nepal Connect: Venture Feasibility & Sanity Check')}&body=${encodeURIComponent(advisoryBody)}`}>Email an enquiry</a>
+        <a class="btn-ghost" href={c.booking}>Or book a free 30-minute intro call ↗</a>
+      </div>
+      <p class="meta mt-4"><a href="/nepal-connect/#offers">← Back to Nepal Connect offers</a></p>
+    </div>
+  </section>
   <section class="container-x grid gap-8 py-12 md:grid-cols-2">
     <div class="card p-6">
       <h2 class="text-xl font-bold">Email</h2>
@@ -34,3 +57,10 @@ const topics = ['Startup mentoring', 'Guest lecture or workshop', 'Case writing 
     </div>
   </section>
 </Base>
+
+<script>
+  if (new URLSearchParams(location.search).get('topic') === 'diaspora-advisory') {
+    const box = document.getElementById('diaspora-advisory');
+    if (box) box.hidden = false;
+  }
+</script>

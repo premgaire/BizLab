@@ -1,0 +1,282 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCases } from '../lib/cases';
+import { SITE } from '../lib/site';
+import { NEPAL_CONNECT as NC, MISTAKES, KIT_CONTENTS, CONNECT_CASES } from '../lib/nepalConnect';
+
+const published = await getCases();
+const bySlug = new Map(published.filter((c) => c.data.published).map((c) => [c.id, c]));
+const cases = CONNECT_CASES.map((x) => ({ ...x, c: bySlug.get(x.slug) })).filter((x) => x.c);
+const kitLive = Boolean(NC.kitCheckoutUrl);
+
+const faqs = [
+  {
+    q: 'Who is Nepal Connect for?',
+    a: 'Nepali professionals, founders and investors living in the US, UK, Australia, Canada, Japan, Europe and elsewhere who want to start, fund or partner with a business in Nepal, and want an independent, numbers-first view before committing money or reputation.',
+  },
+  {
+    q: 'Is this legal, tax or investment advice?',
+    a: 'No. Nepal Connect is strategic and educational: market reality, business-model review, financial sanity checks and the right questions to ask. It is not legal counsel, tax advice or a recommendation to invest. For company registration, FDI approval, tax filings and contracts, work with a licensed Nepali lawyer and chartered accountant; we will tell you what to ask them.',
+  },
+  {
+    q: 'How are payments handled?',
+    a: 'The digital kit and the advisory are priced in US dollars and paid by international card through a secure checkout (Gumroad or Lemon Squeezy), so you can pay from abroad without a Nepali bank account. You receive a receipt by email. The checklist is free.',
+  },
+  {
+    q: 'How fast is the advisory turnaround?',
+    a: `You get the written memo within ${NC.advisoryDays} of sending your deck, concept note or financial model, then a 45-minute video call at a time that suits your time zone. Need it faster? Say so when you enquire.`,
+  },
+];
+---
+<Base title="Nepal Connect: Build, Invest & Partner in Nepal with Clarity" description="BizLab Nepal Connect helps Nepali diaspora professionals, founders and investors start, fund or partner with businesses in Nepal: a free checklist of 7 mistakes NRNs make, a remote playbook kit, and independent venture feasibility reviews.">
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-navy text-white">
+    <div class="pointer-events-none absolute inset-0 opacity-40" style="background: radial-gradient(60rem 30rem at 85% -10%, #1d4ed8 0%, transparent 60%), radial-gradient(40rem 25rem at -10% 110%, #1e3a5f 0%, transparent 60%);" aria-hidden="true"></div>
+    <div class="container-x relative py-16 md:py-24">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-blue-200">BizLab Nepal Connect · For the Nepali diaspora</p>
+      <h1 class="mt-4 max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight text-white md:text-6xl">Build, Invest &amp; Partner in Nepal — With Clarity, Not Guesswork.</h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200 md:text-xl">You bring capital, global standards and ambition. We bring grounded, on-the-ground knowledge of how Nepali markets, partners and regulations actually behave, so your money and your name go into ventures that can work.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#checklist" class="inline-flex items-center rounded-lg bg-white px-5 py-3 font-semibold text-navy no-underline shadow-lg transition hover:bg-blue-50">Get the Free Checklist</a>
+        <a href="#offers" class="inline-flex items-center rounded-lg border border-white/40 px-5 py-3 font-semibold text-white no-underline transition hover:bg-white/10">Explore Offers →</a>
+      </div>
+      <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
+        <li>For owners in the US, UK, Australia, Canada, Japan and Europe</li>
+        <li>Independent: no commissions or deal fees</li>
+        <li>Prices in USD</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="container-x grid gap-6 py-14 md:grid-cols-3 md:py-20">
+    {[
+      ['Grounded in Nepal', 'Research, teaching and mentoring inside Nepal’s startup and SME scene, not a desk view from abroad.'],
+      ['Numbers first', 'Unit economics, Nepali taxes and realistic timelines before logos and launch parties.'],
+      ['Independent', 'An academic, arm’s-length review. We do not broker deals or take a cut of your investment.'],
+    ].map(([t, d]) => (
+      <div>
+        <p class="text-lg font-bold text-navy">{t}</p>
+        <p class="mt-2 leading-relaxed text-ink">{d}</p>
+      </div>
+    ))}
+  </section>
+
+  <!-- Value ladder -->
+  <section id="offers" class="scroll-mt-20 bg-canvas py-14 md:py-20">
+    <div class="container-x">
+      <p class="eyebrow">Three ways to work with us</p>
+      <h2 class="mt-1 max-w-2xl text-3xl font-bold md:text-4xl">Start free. Go deeper when the stakes rise.</h2>
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        <!-- Tier 1 -->
+        <article class="flex flex-col rounded-2xl border border-line bg-white p-7">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Tier 1 · Free</p>
+          <h3 class="mt-2 text-xl font-bold">7 Mistakes NRNs Make When Investing in Nepal</h3>
+          <p class="mt-3 leading-relaxed text-ink">A plain-English checklist of the traps that cost diaspora investors money, control and family goodwill, with what to do instead.</p>
+          <p class="mt-6 text-3xl font-extrabold text-navy">$0</p>
+          <a href="#checklist" class="btn-ghost mt-6 justify-center">Get the checklist</a>
+        </article>
+        <!-- Tier 2 -->
+        <article class="relative flex flex-col rounded-2xl border-2 border-cobalt bg-white p-7 shadow-xl">
+          <span class="absolute -top-3 left-7 rounded-full bg-cobalt px-3 py-1 text-xs font-bold text-white">{kitLive ? 'Remote playbook' : 'Launching soon'}</span>
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">Tier 2 · Digital kit</p>
+          <h3 class="mt-2 text-xl font-bold">Start or Invest in Nepal: The Remote Playbook</h3>
+          <ul class="mt-4 space-y-3 text-[15px]">
+            {KIT_CONTENTS.map((k) => (
+              <li class="flex gap-2.5"><span class="mt-0.5 text-cobalt" aria-hidden="true">✓</span><span><strong class="text-navy">{k.title}.</strong> <span class="text-ink">{k.detail}</span></span></li>
+            ))}
+          </ul>
+          <p class="mt-6 text-3xl font-extrabold text-navy">${NC.kitPrice} <span class="text-base font-medium text-muted">one-time</span></p>
+          {kitLive ? (
+            <a href={NC.kitCheckoutUrl} class="btn-primary mt-6 justify-center" rel="noopener">Get the Playbook →</a>
+          ) : (
+            <a href="#checklist" class="btn-primary mt-6 justify-center" data-interest="kit">Get notified at launch →</a>
+          )}
+        </article>
+        <!-- Tier 3 -->
+        <article class="flex flex-col rounded-2xl border border-line bg-white p-7">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-indigo">Tier 3 · Advisory</p>
+          <h3 class="mt-2 text-xl font-bold">Venture Feasibility &amp; Sanity Check</h3>
+          <p class="mt-3 leading-relaxed text-ink">An independent academic and market review of a Nepali pitch deck, café or hospitality concept, or startup before you commit capital.</p>
+          <ul class="mt-4 space-y-2 text-[15px] text-ink">
+            <li class="flex gap-2.5"><span class="text-indigo" aria-hidden="true">✓</span> Written memo: market, model, numbers, risks, questions to ask</li>
+            <li class="flex gap-2.5"><span class="text-indigo" aria-hidden="true">✓</span> 45-minute video call in your time zone</li>
+            <li class="flex gap-2.5"><span class="text-indigo" aria-hidden="true">✓</span> Memo within {NC.advisoryDays}</li>
+          </ul>
+          <p class="mt-6 text-3xl font-extrabold text-navy">${NC.advisoryPrice} <span class="text-base font-medium text-muted">per review</span></p>
+          <a href={NC.advisoryHref} class="btn-ghost mt-6 justify-center">Enquire about a review →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lead magnet -->
+  <section id="checklist" class="container-x scroll-mt-20 py-14 md:py-20">
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+      <div>
+        <p class="eyebrow">Free checklist · preview</p>
+        <h2 class="mt-1 text-3xl font-bold md:text-4xl">7 Mistakes NRNs Make When Investing in Nepal</h2>
+        <p class="mt-3 text-ink">Tick any that could apply to you. Tap a mistake to see why it matters.</p>
+        <ol class="mt-6 space-y-2.5" data-mistakes>
+          {MISTAKES.map((m, i) => (
+            <li>
+              <details class="nc-m group rounded-xl border border-line bg-white">
+                <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5">
+                  <input type="checkbox" class="h-5 w-5 shrink-0 accent-[var(--color-cobalt)]" aria-label={`This could apply to me: ${m.title}`} data-tick />
+                  <span class="flex-1 font-semibold text-navy"><span class="mr-1 text-muted">{i + 1}.</span> {m.title}</span>
+                  <span class="text-muted transition group-open:rotate-180" aria-hidden="true">⌄</span>
+                </summary>
+                <p class="px-4 pb-4 pl-12 text-[15px] leading-relaxed text-ink">{m.why}</p>
+              </details>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-4 hidden rounded-xl bg-indigo-soft px-4 py-3 text-sm text-navy" data-tally></p>
+      </div>
+
+      <div class="rounded-2xl bg-navy p-7 text-white shadow-xl lg:sticky lg:top-24">
+        <p class="text-lg font-bold">Get the full printable checklist</p>
+        <p class="mt-1 text-sm text-slate-300">Each mistake with the questions to ask and the documents to request, plus occasional Nepal Connect updates. Unsubscribe any time.</p>
+        <form class="mt-5 space-y-3" data-form data-endpoint={NC.checklistFormEndpoint} data-email={SITE.contact.email} novalidate>
+          <label class="block text-sm"><span class="text-slate-200">Email</span>
+            <input type="email" name="email" required autocomplete="email" class="mt-1 w-full rounded-lg border-0 bg-white px-3 py-2.5 text-navy" placeholder="you@example.com" />
+          </label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block text-sm"><span class="text-slate-200">I am a…</span>
+              <select name="role" class="mt-1 w-full rounded-lg border-0 bg-white px-3 py-2.5 text-navy">
+                <option>Professional</option><option>Founder</option><option>Investor</option><option>Other</option>
+              </select>
+            </label>
+            <label class="block text-sm"><span class="text-slate-200">Based in</span>
+              <select name="country" class="mt-1 w-full rounded-lg border-0 bg-white px-3 py-2.5 text-navy">
+                <option>USA</option><option>UK</option><option>Australia</option><option>Canada</option><option>Japan</option><option>Europe</option><option>Gulf</option><option>Other</option>
+              </select>
+            </label>
+          </div>
+          <input type="hidden" name="interest" value="checklist" />
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+          <button type="submit" class="w-full rounded-lg bg-white px-5 py-3 font-semibold text-navy transition hover:bg-blue-50">Send me the checklist →</button>
+          <p class="text-xs text-slate-400" data-note>{NC.checklistFormEndpoint ? 'We use your email only for the checklist and Nepal Connect updates. See the privacy policy.' : 'This opens your email app with a ready-made request. Your address is used only to send the checklist.'}</p>
+          <p class="hidden rounded-lg bg-white/10 px-3 py-2 text-sm" role="status" data-msg></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cases -->
+  <section class="bg-canvas py-14 md:py-20">
+    <div class="container-x">
+      <p class="eyebrow">Cross-border case library</p>
+      <h2 class="mt-1 text-3xl font-bold md:text-4xl">How emerging-market founders win in Nepal</h2>
+      <p class="mt-3 max-w-2xl text-ink">Short, sourced BizLab cases on companies that built, scaled or stumbled in Nepal and beyond. Free to read.</p>
+      <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {cases.map(({ c, lesson }) => (
+          <a href={`/cases/${c!.id}/`} class="group flex flex-col rounded-2xl border border-line bg-white p-6 no-underline transition hover:border-cobalt hover:shadow-lg">
+            <p class="text-xs font-semibold text-cobalt">{c!.data.company}</p>
+            <h3 class="mt-1.5 text-lg font-bold leading-snug text-navy group-hover:text-cobalt">{c!.data.title}</h3>
+            <p class="mt-3 flex-1 font-serif text-[15px] leading-relaxed text-ink">{lesson}</p>
+            <span class="mt-4 text-sm font-semibold text-cobalt">Read the case →</span>
+          </a>
+        ))}
+      </div>
+      <p class="mt-6"><a href="/cases/" class="font-semibold no-underline">Browse the full case library →</a></p>
+    </div>
+  </section>
+
+  <!-- Tools strip -->
+  <section class="container-x py-12">
+    <div class="flex flex-col gap-4 rounded-2xl border border-line p-6 md:flex-row md:items-center md:justify-between">
+      <div>
+        <p class="font-bold text-navy">Try the free analytical tools first</p>
+        <p class="text-sm text-muted">The same frameworks we use in a review, open to everyone.</p>
+      </div>
+      <ul class="flex flex-wrap gap-2 text-sm">
+        <li><a href="/toolkit/sme-meter/" class="chip no-underline hover:border-cobalt hover:text-cobalt">🩺 SME-Meter health check</a></li>
+        <li><a href="/toolkit/pitchready/" class="chip no-underline hover:border-cobalt hover:text-cobalt">🎤 PitchReady pitch feedback</a></li>
+        <li><a href="/toolkit/ideabank/" class="chip no-underline hover:border-cobalt hover:text-cobalt">💡 IdeaBank opportunities</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container-x pb-16 md:pb-24">
+    <div class="mx-auto max-w-3xl">
+      <h2 class="text-3xl font-bold">Questions</h2>
+      <div class="mt-6 divide-y divide-line rounded-2xl border border-line bg-white">
+        {faqs.map((f) => (
+          <details class="group px-6 py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-navy">{f.q}<span class="text-xl text-muted transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+            <p class="mt-3 leading-relaxed text-ink">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <div class="mt-10 rounded-2xl bg-indigo-soft p-6 text-center">
+        <p class="text-lg font-bold text-navy">Weighing a specific venture in Nepal?</p>
+        <p class="mt-1 text-ink">Send the deck or concept. You’ll get an honest, independent read before you commit.</p>
+        <a href={NC.advisoryHref} class="btn-primary mt-4 inline-flex">Enquire about a review →</a>
+      </div>
+      <p class="mt-6 text-center text-xs text-muted">Nepal Connect is run by {SITE.founder.name}, {SITE.founder.affiliation}. Strategic and educational guidance only: not legal, tax or investment advice.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nc-m summary::-webkit-details-marker { display: none; }
+  details summary::-webkit-details-marker { display: none; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+  const interest = form.querySelector<HTMLInputElement>('input[name="interest"]')!;
+  const ticks = [...document.querySelectorAll<HTMLInputElement>('[data-tick]')];
+  const tally = document.querySelector<HTMLElement>('[data-tally]')!;
+
+  // A tick shouldn't open or close the accordion row.
+  ticks.forEach((t) => t.addEventListener('click', (e) => e.stopPropagation()));
+  document.querySelector('[data-mistakes]')!.addEventListener('change', () => {
+    const n = ticks.filter((t) => t.checked).length;
+    tally.classList.toggle('hidden', n === 0);
+    tally.textContent =
+      n >= 3
+        ? `${n} of 7 could apply to you. Worth fixing before any money moves: the full checklist shows how.`
+        : `${n} of 7 could apply to you. The full checklist lists the questions to ask for each.`;
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-interest]').forEach((a) =>
+    a.addEventListener('click', () => {
+      interest.value = a.dataset.interest!;
+      form.querySelector<HTMLButtonElement>('button[type="submit"]')!.textContent = 'Notify me when the Playbook launches →';
+    }),
+  );
+
+  const say = (text: string) => {
+    msg.textContent = text;
+    msg.classList.remove('hidden');
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const email = String(fd.get('email') ?? '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Please enter a valid email address.');
+    if (fd.get('_gotcha')) return;
+    const data = { email, role: String(fd.get('role')), country: String(fd.get('country')), interest: String(fd.get('interest')) };
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      const kit = data.interest === 'kit';
+      const subject = kit ? 'Nepal Connect: notify me when the Remote Playbook launches' : 'Nepal Connect: send me the 7 Mistakes checklist';
+      const body = `Hello,\n\n${kit ? 'Please let me know when the Remote Playbook kit launches.' : 'Please send me the 7 Mistakes NRNs Make checklist.'}\n\nI am a: ${data.role}\nBased in: ${data.country}\n`;
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      return say('Your email app should open with the request ready to send.');
+    }
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      say(data.interest === 'kit' ? 'Thanks: you’ll hear first when the Playbook launches.' : 'Thanks: the checklist is on its way. Check your inbox (and spam folder).');
+    } catch {
+      say(`Something went wrong. Please try again, or email ${form.dataset.email}.`);
+    }
+  });
+</script>
