@@ -9,7 +9,7 @@
  * Environment (Cloudflare dashboard → Workers & Pages → bizlab → Settings → Variables and Secrets):
  *   GEMINI_API_KEY  secret, required for AI answers. Without it the route still
  *                   answers, with links to the most relevant BizLab pages.
- *   GEMINI_MODEL    optional text variable. Default: gemini-flash-latest.
+ *   GEMINI_MODEL    optional text variable, tried first. Default chain: gemini-3.5-flash-lite, then gemini-flash-latest.
  * See CHATBOT_SETUP.md.
  */
 
@@ -59,12 +59,12 @@ function legacyRedirect(path: string): string | null {
 }
 
 /**
- * Fastest first. Each model is tried in turn when the one before it is busy, slow or unavailable;
+ * Fastest first. The 2.5 models were dropped in December 2026: Google returned 404 NOT_FOUND for both. Each model is tried in turn when the one before it is busy, slow or unavailable;
  * GEMINI_MODEL (dashboard variable), if set, goes first.
  */
-const MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
 const DEFAULT_MODEL = MODELS[0];
-const MODEL_TIMEOUT_MS = 7_000; // per model
+const MODEL_TIMEOUT_MS = 9_000; // per model; the backup gets what is left of the total
 const TOTAL_TIMEOUT_MS = 16_000; // all models together; the widget gives up at 20 s
 const MAX_OUTPUT_TOKENS = 420; // about 300 words at most: short classroom answers
 const MAX_PAGE_CONTEXT = 2_000; // characters of the page the student is reading
