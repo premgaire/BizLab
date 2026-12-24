@@ -6,15 +6,15 @@ const path = Astro.url.pathname;
 const active = (href: string) => path === href || path.startsWith(href);
 ---
 <header class="site-header sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-  <div class="container-x flex h-16 items-center justify-between gap-6">
+  <div class="container-x flex h-16 items-center justify-between gap-3 xl:gap-6">
     <a href="/" class="flex items-center gap-2.5 text-navy no-underline hover:text-navy" aria-label="BizLab home">
       <LogoMark class="h-8 w-8" />
       <span class="leading-none">
         <span class="block text-lg font-bold tracking-tight">BizLab</span>
-        <span class="hidden text-[11px] font-medium text-muted lg:block">{SITE.tagline}</span>
+        <span class="hidden text-[11px] font-medium text-muted 2xl:block">{SITE.tagline}</span>
       </span>
     </a>
-    <nav aria-label="Main" class="hidden md:block">
+    <nav aria-label="Main" class="hidden lg:block">
       <ul class="flex items-center gap-0.5">
         {SITE.nav.map((n) =>
           n.label === 'Courses' ? (
@@ -56,16 +56,17 @@ const active = (href: string) => path === href || path.startsWith(href);
     <div class="flex items-center gap-1.5">
       <button type="button" class="relative inline-flex h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-ink hover:bg-canvas hover:text-navy" data-saved-open aria-label="My BizLab saved items" aria-haspopup="dialog" aria-controls="bz-saved">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-        <span class="hidden xl:inline">Saved</span>
-        <span class="absolute -right-0.5 -top-0.5 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-cobalt px-1 text-[10px] font-bold leading-none text-white xl:static xl:h-5 xl:min-w-5" data-saved-count hidden>0</span>
+        <span class="hidden 2xl:inline">Saved</span>
+        <span class="absolute -right-0.5 -top-0.5 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-cobalt px-1 text-[10px] font-bold leading-none text-white 2xl:static 2xl:h-5 2xl:min-w-5" data-saved-count hidden>0</span>
       </button>
+      <a href="/nepal-connect/" class:list={['hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold no-underline transition lg:inline-flex', active('/nepal-connect/') ? 'border-cobalt bg-indigo-soft text-cobalt' : 'border-gold/50 bg-amber-50/60 text-navy hover:border-amber hover:text-navy']} aria-current={active('/nepal-connect/') ? 'page' : undefined}><span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>Nepal Connect</a>
       <a href="/contact/" class="hidden rounded-md bg-indigo px-3.5 py-2 text-sm font-semibold text-white no-underline hover:bg-navy hover:text-white sm:inline-flex">Contact</a>
-      <button id="nav-toggle" class="rounded-md p-2 text-navy md:hidden" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu">
+      <button id="nav-toggle" class="rounded-md p-2 text-navy lg:hidden" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
     </div>
   </div>
-  <nav id="mobile-nav" aria-label="Mobile" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-white md:hidden">
+  <nav id="mobile-nav" aria-label="Mobile" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
     <ul class="container-x flex flex-col py-3">
       {SITE.nav.map((n) =>
         n.label === 'Courses' ? (
@@ -81,6 +82,7 @@ const active = (href: string) => path === href || path.startsWith(href);
         ),
       )}
       <li><a href="/contact/" class="block py-2 text-navy no-underline">Contact</a></li>
+      <li class="mt-2"><a href="/nepal-connect/" class="flex items-center justify-between gap-3 rounded-xl border border-gold/50 bg-amber-50/60 px-4 py-3 text-navy no-underline"><span><span class="block font-semibold">Nepal Connect</span><span class="block text-xs text-muted">For diaspora founders and investors</span></span><span aria-hidden="true">→</span></a></li>
       <li class="mt-2 border-t border-line pt-3"><a href="#" class="flex items-center gap-2 py-2 text-sm font-semibold text-cobalt no-underline" data-a2hs><span aria-hidden="true">📲</span>Add BizLab to your Home Screen</a></li>
     </ul>
   </nav>
@@ -89,14 +91,16 @@ const active = (href: string) => path === href || path.startsWith(href);
 <style>
   .nav-link {
     display: block;
+    white-space: nowrap;
     border-radius: 0.375rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.5rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-ink);
     text-decoration: none;
     transition: background-color 0.15s, color 0.15s;
   }
+  @media (min-width: 80rem) { .nav-link { padding: 0.5rem 0.75rem; } }
   .nav-dd > .nav-link { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
   .nav-link:hover { background: var(--color-canvas); color: var(--color-navy); }
   .nav-link.is-active { color: var(--color-cobalt); background: var(--color-indigo-soft); }
