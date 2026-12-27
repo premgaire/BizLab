@@ -1,0 +1,182 @@
+---
+/**
+ * Site-wide XP runtime, included once from Base.astro: the toast, the Progress drawer,
+ * and the level pills ([data-xp-pill]) in the header and mobile menu.
+ * Points, ranks, badges and missions live in src/lib/bizlab-xp.ts.
+ */
+import { BADGES, WEEKLY_GOAL } from '../../lib/bizlab-xp';
+---
+<div class="bz-xp-toasts no-print" aria-live="polite" aria-atomic="true" data-xp-toasts></div>
+
+<dialog id="bz-xp" class="bz-drawer" aria-labelledby="bz-xp-h">
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between border-b border-line px-5 py-4">
+      <h2 id="bz-xp-h" class="text-lg font-bold text-navy">My progress</h2>
+      <button type="button" class="grid h-10 w-10 place-items-center rounded-md text-navy hover:bg-canvas" data-xp-close aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5 text-sm">
+      <section class="rounded-2xl bg-navy p-5 text-white">
+        <p class="text-xs font-semibold uppercase tracking-wider text-gold" data-xp="level">Level 1</p>
+        <p class="mt-1 text-2xl font-extrabold" data-xp="rank">Observer</p>
+        <p class="mt-1 text-slate-300"><span class="font-semibold text-white" data-xp="total">0</span> XP</p>
+        <div class="mt-4 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-xp="bar-wrap">
+          <div class="h-full rounded-full bg-gold transition-[width]" style="width:0%" data-xp="bar"></div>
+        </div>
+        <p class="mt-2 text-xs text-slate-300" data-xp="next">100 XP to Analyst</p>
+      </section>
+
+      <section>
+        <div class="flex items-baseline justify-between">
+          <h3 class="label">This week</h3>
+          <p class="text-xs text-muted"><span class="font-semibold text-navy" data-xp="week">0</span> / {WEEKLY_GOAL} XP</p>
+        </div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-canvas ring-1 ring-line" role="progressbar" aria-label="Weekly goal" aria-valuemin="0" aria-valuemax={WEEKLY_GOAL} aria-valuenow="0" data-xp="week-wrap">
+          <div class="h-full rounded-full bg-cobalt transition-[width]" style="width:0%" data-xp="week-bar"></div>
+        </div>
+        <p class="mt-1.5 text-xs text-muted" data-xp="week-note">Resets every Monday.</p>
+      </section>
+
+      <section>
+        <div class="flex items-baseline justify-between">
+          <h3 class="label">Badges</h3>
+          <p class="text-xs text-muted"><span data-xp="badge-count">0</span> of {BADGES.length}</p>
+        </div>
+        <ul class="mt-2 grid grid-cols-2 gap-2">
+          {BADGES.map((b) => (
+            <li class="bz-badge" data-badge={b.id} title={b.how}>
+              <span class="bz-badge-i" aria-hidden="true">{b.icon}</span>
+              <span class="min-w-0"><span class="block font-semibold leading-tight">{b.label}</span><span class="block text-[11px] leading-snug text-muted">{b.how}</span></span>
+              <span class="sr-only" data-badge-state>Locked</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="rounded-xl border border-line p-4">
+        <h3 class="label">Earn more</h3>
+        <p class="mt-1 text-muted">Read textbook pages, finish cases, run the tools or try a <a href="/academics/#missions">Study Mission</a>. Each chapter, case and Comeback day counts once; tools count once a day.</p>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <button type="button" class="btn-ghost" data-xp-share>Copy share rank text</button>
+        </div>
+        <p class="mt-2 text-xs text-muted">Progress is saved in this browser only. No account, nothing sent anywhere.</p>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  .bz-xp-toasts { position: fixed; right: 1rem; bottom: 7.25rem; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; max-width: calc(100vw - 2rem); }
+  .bz-xp-toast { display: flex; align-items: center; gap: 0.55rem; border-radius: 0.75rem; background: var(--color-navy); color: #fff; padding: 0.6rem 0.9rem; font-size: 0.85rem; font-weight: 600; box-shadow: 0 12px 30px rgb(15 23 42 / 0.25); animation: bz-toast-in 0.2s ease-out; }
+  .bz-xp-toast b { color: var(--color-gold); font-weight: 800; }
+  .bz-xp-toast.is-badge { background: #fff; color: var(--color-navy); border: 1px solid var(--color-gold); }
+  .bz-xp-toast.is-out { opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s; }
+  @keyframes bz-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .bz-xp-toast { animation: none; } }
+  .bz-badge { display: flex; align-items: center; gap: 0.5rem; border: 1px dashed var(--color-line); border-radius: 0.65rem; padding: 0.5rem 0.55rem; color: var(--color-muted); }
+  .bz-badge .bz-badge-i { flex-shrink: 0; font-size: 1.15rem; filter: grayscale(1); opacity: 0.45; }
+  .bz-badge.is-on { border-style: solid; border-color: var(--color-gold); background: #fffbeb; color: var(--color-navy); }
+  .bz-badge.is-on .bz-badge-i { filter: none; opacity: 1; }
+  @media print { .bz-xp-toasts, #bz-xp { display: none !important; } }
+</style>
+
+<script>
+  import { BADGES, RANKS, WEEKLY_GOAL, XP_EVENT, loadXp, rankOf, type XpEventDetail } from '../../lib/bizlab-xp';
+  import { copyText, SITE_ORIGIN } from '../../lib/retention';
+
+  const dlg = document.getElementById('bz-xp') as HTMLDialogElement;
+  const q = <T extends HTMLElement = HTMLElement>(k: string) => dlg.querySelector<T>(`[data-xp="${k}"]`)!;
+
+  function paint() {
+    const s = loadXp();
+    const r = rankOf(s.totalXp);
+    document.querySelectorAll<HTMLElement>('[data-xp-pill]').forEach((el) => {
+      const label = el.querySelector('[data-xp-label]');
+      if (label) label.textContent = s.totalXp > 0 ? `Lv. ${r.level} • ${s.totalXp} XP` : `Lv. ${r.level} • 0 XP`;
+      el.classList.toggle('has-xp', s.totalXp > 0);
+      el.setAttribute('aria-label', `Your progress: level ${r.level}, ${r.name}, ${s.totalXp} XP`);
+    });
+    q('level').textContent = `Level ${r.level} of ${RANKS.length}`;
+    q('rank').textContent = r.name;
+    q('total').textContent = s.totalXp.toLocaleString('en-IN');
+    q('bar').style.width = `${r.pct}%`;
+    q('bar-wrap').setAttribute('aria-valuenow', String(r.pct));
+    q('next').textContent = r.next ? `${r.toNext} XP to ${r.next.name}` : 'Top rank reached. Keep the streak alive.';
+    const wk = Math.min(s.weeklyXp, WEEKLY_GOAL);
+    q('week').textContent = String(s.weeklyXp);
+    q('week-bar').style.width = `${Math.round((wk / WEEKLY_GOAL) * 100)}%`;
+    q('week-wrap').setAttribute('aria-valuenow', String(wk));
+    q('week-note').textContent = s.weeklyXp >= WEEKLY_GOAL ? 'Weekly goal met. Nice work.' : 'Resets every Monday.';
+    let on = 0;
+    dlg.querySelectorAll<HTMLElement>('[data-badge]').forEach((li) => {
+      const has = s.badges.includes(li.dataset.badge!);
+      if (has) on++;
+      li.classList.toggle('is-on', has);
+      li.querySelector('[data-badge-state]')!.textContent = has ? 'Unlocked' : 'Locked';
+    });
+    q('badge-count').textContent = String(on);
+  }
+
+  // Toasts: one at a time, 2.5 s each.
+  const box = document.querySelector<HTMLElement>('[data-xp-toasts]')!;
+  const queue: XpEventDetail[] = [];
+  let busy = false;
+  function next() {
+    const d = queue.shift();
+    if (!d) return void (busy = false);
+    busy = true;
+    const t = document.createElement('div');
+    const badge = d.badge ? BADGES.find((b) => b.id === d.badge) : undefined;
+    t.className = `bz-xp-toast${badge ? ' is-badge' : ''}`;
+    if (badge) {
+      t.innerHTML = `<span aria-hidden="true"></span><span>Badge unlocked: <strong></strong></span>`;
+      t.firstElementChild!.textContent = badge.icon;
+      t.querySelector('strong')!.textContent = badge.label;
+    } else {
+      t.innerHTML = `<b></b><span></span>`;
+      t.querySelector('b')!.textContent = `+${d.xp} XP`;
+      t.querySelector('span')!.textContent = `• ${d.label}`;
+    }
+    box.append(t);
+    setTimeout(() => t.classList.add('is-out'), 2250);
+    setTimeout(() => { t.remove(); next(); }, 2500);
+  }
+  window.addEventListener(XP_EVENT, (e) => {
+    queue.push((e as CustomEvent<XpEventDetail>).detail);
+    paint();
+    if (!busy) next();
+  });
+  // Keep other tabs in step.
+  window.addEventListener('storage', (e) => { if (e.key === 'bizlab_xp') paint(); });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-xp-open]')) {
+      e.preventDefault();
+      paint();
+      document.getElementById('mobile-nav')?.classList.add('hidden');
+      dlg.showModal();
+    } else if (t.closest('[data-xp-close]') || t === dlg) {
+      dlg.close();
+    } else if (t.closest('[data-xp-share]')) {
+      const btn = t.closest<HTMLButtonElement>('[data-xp-share]')!;
+      const s = loadXp();
+      const r = rankOf(s.totalXp);
+      const text = `I reached Level ${r.level} (${r.name} • ${s.totalXp} XP) on BizLab — practicing business cases and tools. ${SITE_ORIGIN}/`;
+      copyText(text).then((ok) => {
+        const old = btn.textContent;
+        btn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+        setTimeout(() => (btn.textContent = old), 1800);
+        if (!ok && !btn.parentElement!.querySelector('.bz-share-fallback')) {
+          const p = document.createElement('p');
+          p.className = 'bz-share-fallback w-full basis-full select-all rounded-lg bg-canvas p-2 text-xs';
+          p.textContent = text;
+          btn.parentElement!.append(p);
+        }
+      });
+    }
+  });
+
+  paint();
+</script>

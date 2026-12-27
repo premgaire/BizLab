@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ChatWidget from '../components/ChatWidget.astro';
 import SavedDrawer from '../components/retention/SavedDrawer.astro';
+import XpLayer from '../components/xp/XpLayer.astro';
 import { SITE } from '../lib/site';
 
 interface Props {
@@ -76,5 +77,6 @@ const cfBeacon = isProd && cloudflareBeaconToken ? JSON.stringify({ token: cloud
     <Footer />
     <ChatWidget />
     <SavedDrawer />
+    <XpLayer />
   </body>
 </html>

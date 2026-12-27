@@ -6,6 +6,7 @@ import { COURSES } from '../../lib/courses';
 import { getDownloads } from '../../lib/downloads';
 import ProgramBadges from '../../components/ProgramBadges.astro';
 import BhmCard from '../../components/BhmCard.astro';
+import StudyMissions from '../../components/xp/StudyMissions.astro';
 const academics = await getCollection('academics');
 const cards = COURSES.map((c) => {
   const e = academics.find((a) => a.id === c.id);
@@ -43,4 +44,5 @@ const cards = COURSES.map((c) => {
   <section class="container-x">
     <BhmCard />
   </section>
+  <div class="container-x py-12"><StudyMissions /></div>
 </Base>

@@ -1,0 +1,65 @@
+---
+/** Three short study missions built from existing pages and tools. Steps tick off from bizlab_xp (src/lib/bizlab-xp.ts). */
+import { MISSIONS } from '../../lib/bizlab-xp';
+---
+<section id="missions" class="scroll-mt-24" aria-labelledby="missions-h">
+  <p class="eyebrow">Study missions</p>
+  <h2 id="missions-h" class="mt-2 text-2xl font-bold">Start a study mission</h2>
+  <p class="mt-2 max-w-2xl text-muted">Short routes through pages and tools you already have. Steps tick off as you go, and finishing a mission earns bonus XP on top of each step.</p>
+  <div class="mt-6 grid gap-5 md:grid-cols-3">
+    {MISSIONS.map((m) => (
+      <article class="card flex flex-col p-6" data-mission={m.id}>
+        <div class="flex items-center justify-between gap-2">
+          <p class="meta">{m.minutes} mins · +{m.xp} XP bonus</p>
+          <span class="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800" data-mission-done hidden>Complete ✓</span>
+        </div>
+        <h3 class="mt-2 text-lg font-bold text-navy">{m.title}</h3>
+        <p class="mt-1 text-sm text-muted">{m.blurb}</p>
+        <ol class="mt-4 flex-1 space-y-2 text-sm">
+          {m.steps.map((st, i) => (
+            <li>
+              <a href={st.href} class="bz-step" data-step={i}>
+                <span class="bz-step-n" aria-hidden="true">{i + 1}</span>
+                <span class="min-w-0 flex-1">{st.label}</span>
+                <span class="sr-only" data-step-state>Not done yet</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-4 text-xs text-muted" data-mission-count>0 of {m.steps.length} steps</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .bz-step { display: flex; align-items: flex-start; gap: 0.6rem; border: 1px solid var(--color-line); border-radius: 0.65rem; padding: 0.55rem 0.7rem; text-decoration: none; color: var(--color-ink); }
+  .bz-step:hover { border-color: var(--color-cobalt); color: var(--color-navy); }
+  .bz-step-n { flex-shrink: 0; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--color-canvas); font-size: 0.72rem; font-weight: 700; color: var(--color-navy); }
+  .bz-step.is-done { background: #f0fdf4; border-color: #86efac; }
+  .bz-step.is-done .bz-step-n { background: #16a34a; color: #fff; font-size: 0; }
+  .bz-step.is-done .bz-step-n::after { content: '✓'; font-size: 0.75rem; }
+</style>
+
+<script>
+  import { MISSIONS, XP_EVENT, loadXp } from '../../lib/bizlab-xp';
+  function paint() {
+    const s = loadXp();
+    document.querySelectorAll<HTMLElement>('[data-mission]').forEach((card) => {
+      const m = MISSIONS.find((x) => x.id === card.dataset.mission);
+      if (!m) return;
+      let n = 0;
+      card.querySelectorAll<HTMLElement>('[data-step]').forEach((a) => {
+        const ok = m.steps[Number(a.dataset.step)].test(s);
+        if (ok) n++;
+        a.classList.toggle('is-done', ok);
+        a.querySelector('[data-step-state]')!.textContent = ok ? 'Done' : 'Not done yet';
+      });
+      card.querySelector('[data-mission-count]')!.textContent = `${n} of ${m.steps.length} steps`;
+      card.querySelector<HTMLElement>('[data-mission-done]')!.hidden = !s.completedIds.includes(`mission:${m.id}`);
+    });
+  }
+  paint();
+  window.addEventListener(XP_EVENT, paint);
+  window.addEventListener('pageshow', paint);
+</script>

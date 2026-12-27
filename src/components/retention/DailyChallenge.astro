@@ -64,6 +64,13 @@ const { class: cls } = Astro.props;
 
 <script>
   import { challengeState, dayNumber, liveStreak, recordChallenge, today } from '../../lib/retention';
+  import { award, REWARDS } from '../../lib/bizlab-xp';
+  const earn = (date: string) => {
+    award(`daily:${date}`, REWARDS.dailyChallenge, "Today's challenge answered");
+    const n = liveStreak(challengeState(), date);
+    if (n >= 3) award('streak:3', 0, '3-day streak');
+    if (n >= 7) award('streak:7', 0, '7-day streak');
+  };
 
   type Concept = { t: 'c'; q: string; o: string[]; a: number; x: string; deck: string; href: string };
   type Dilemma = { t: 'd'; q: string; co: string; title: string; href: string };
@@ -138,6 +145,7 @@ const { class: cls } = Astro.props;
         b.append(l, o);
         b.addEventListener('click', () => {
           recordChallenge(i, date);
+          earn(date);
           revealConcept(item, i);
           streakBadge();
         });
@@ -153,6 +161,7 @@ const { class: cls } = Astro.props;
       b.textContent = "I've decided what I would do";
       b.addEventListener('click', () => {
         recordChallenge(0, date);
+        earn(date);
         revealDilemma(item);
         streakBadge();
       });

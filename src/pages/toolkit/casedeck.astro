@@ -208,6 +208,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
 <script>
   import { saveResult, SITE_ORIGIN } from '../../lib/retention';
+  import { award, bump, localDay, REWARDS } from '../../lib/bizlab-xp';
   import { DECKS, deckById, type Card, type Deck } from '../../lib/casedeck';
 
   type Mark = 'got' | 'review';
@@ -465,6 +466,8 @@ import ToolGuide from '../../components/ToolGuide.astro';
     const scope = deckNames.length === 1 ? deckNames[0] : 'mixed decks';
     $('[data-share-copy]').dataset.shareText = `I scored ${score}/5 on a BizLab CaseDeck drill (${scope}). Test yourself free at ${SITE_ORIGIN}/toolkit/casedeck/`;
     saveResult('casedeck', `Drill ${score}/5 · ${scope}`, '/toolkit/casedeck/?mode=drill');
+    bump('drills');
+    if (score >= Math.ceil(quiz.length * 0.8)) award(`drill:${localDay()}`, REWARDS.caseDeckDrill, 'CaseDeck drill complete');
     $('[data-verdict]').textContent =
       score === 5 ? 'Perfect. Exam-ready on these concepts.' : score >= 4 ? 'Strong. Tidy up the one you missed.' : score >= 3 ? 'Getting there. Review the misses below.' : 'Worth another pass through the flashcards.';
     const missed = quiz.filter((_, k) => !results[k]);

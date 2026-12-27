@@ -171,6 +171,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
 <script>
   import { saveResult, SITE_ORIGIN } from '../../lib/retention';
+  import { award, localDay, REWARDS } from '../../lib/bizlab-xp';
   import { QUESTIONS, SECTORS, evaluate, band, type Sector, type Status } from '../../lib/smemeter';
 
   const KEY = 'bizlab:sme-meter:v1';
@@ -271,6 +272,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     result.hidden = false;
     render();
     save();
+    award(`sme:${localDay()}`, REWARDS.smeMeter, 'SME-Meter check complete');
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('[data-print]').addEventListener('click', () => window.print());

@@ -193,9 +193,29 @@ const articleLd = JSON.stringify({
 </script>
 <script>
   import { markRead, readPages, CHANGE_EVENT } from '../lib/retention';
+  import { award, REWARDS } from '../lib/bizlab-xp';
   const meta = (window as unknown as { __bzPage: { course: string; pageId: string } }).__bzPage;
   // Visiting a page counts as reading it.
   markRead(meta.course, meta.pageId);
+  // XP: once per page, when the reader reaches the end of the text (after 10 s here) or clicks Next.
+  {
+    const id = `textbook:${meta.pageId}`;
+    const pay = () => award(id, REWARDS.textbookPage, 'Textbook page read');
+    const started = Date.now();
+    const article = document.querySelector('.tb-content');
+    if (article && 'IntersectionObserver' in window) {
+      const end = document.createElement('div');
+      end.setAttribute('aria-hidden', 'true');
+      article.append(end);
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(pay, Math.max(0, 10_000 - (Date.now() - started)));
+      });
+      io.observe(end);
+    }
+    document.querySelector('a[rel="next"]')?.addEventListener('click', pay);
+  }
   function paint() {
     const read = new Set(readPages(meta.course));
     document.querySelectorAll<HTMLElement>('[data-tb-progress]').forEach((box) => {

@@ -210,6 +210,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
 <script>
   import { saveResult, SITE_ORIGIN } from '../../lib/retention';
+  import { award, localDay, REWARDS } from '../../lib/bizlab-xp';
   import {
     SCENARIOS, QUARTERS, QUARTER_LABELS, newGame, advance, defaultDecision, eventFor, scorecard, npr, short, runwayText,
     type GameState, type Decision, type Level, type ScenarioId, type QuarterResult, type Grade,
@@ -407,6 +408,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     decision = defaultDecision(game.scenario, decision!);
     save();
     if (game.over) {
+      award(`simlab:${localDay()}`, REWARDS.simLabRun, 'SimLab run finished');
       renderScore();
       show('score');
       root.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -77,6 +77,7 @@ const TONE: Record<string, string> = {
 </Base>
 
 <script>
+  import { award, REWARDS } from '../../lib/bizlab-xp';
   const sheets = Array.from(document.querySelectorAll<HTMLElement>('[data-cv]'));
   const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-cv-tab]'));
 
@@ -131,6 +132,11 @@ const TONE: Record<string, string> = {
       const data: Record<string, string> = {};
       fields.forEach((f) => { if (f.value) data[f.dataset.key!] = f.value; });
       try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* storage unavailable */ }
+      const cv = sheet.dataset.cv!;
+      if (cv === 'lean-canvas' || cv === 'business-model-canvas') {
+        const filled = fields.filter((f) => f.classList.contains('cv-text') && f.value.trim().split(/\s+/).length >= 2).length;
+        if (filled >= 6) award(`canvas-draft:${cv}`, REWARDS.canvasDraft, cv === 'lean-canvas' ? 'Lean Canvas draft saved' : 'Business Model Canvas draft saved');
+      }
     });
     sheet.querySelector('[data-cv-clear]')?.addEventListener('click', () => {
       if (!confirm('Clear everything on this canvas?')) return;

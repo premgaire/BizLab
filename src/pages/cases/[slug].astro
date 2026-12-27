@@ -92,6 +92,13 @@ const articleLd = JSON.stringify({
             )}
           </section>
         )}
+        <section class="no-print mt-10 flex max-w-[68ch] flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-5" data-case-done={c.id}>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-navy">Finished the case?</p>
+            <p class="text-sm text-muted">Worked through the dilemma and the questions? Mark it complete.</p>
+          </div>
+          <button type="button" class="btn-primary" data-case-btn>Mark case complete (+20 XP)</button>
+        </section>
         {nextCase && (
           <section class="no-print mt-10 max-w-[68ch]" aria-label="Read next case">
             <a href={`/cases/${nextCase.id}/`} class="group block rounded-2xl border border-line bg-white p-5 no-underline shadow-sm transition hover:border-cobalt hover:shadow-md md:p-6">
@@ -135,3 +142,22 @@ const articleLd = JSON.stringify({
     </section>
   )}
 </Base>
+
+<script>
+  import { award, isDone, REWARDS } from '../../lib/bizlab-xp';
+  const box = document.querySelector<HTMLElement>('[data-case-done]');
+  const btn = box?.querySelector<HTMLButtonElement>('[data-case-btn]');
+  if (box && btn) {
+    const id = `case:${box.dataset.caseDone}`;
+    const done = () => {
+      btn.textContent = 'Case complete ✓';
+      btn.disabled = true;
+      btn.classList.replace('btn-primary', 'btn-ghost');
+    };
+    if (isDone(id)) done();
+    btn.addEventListener('click', () => {
+      award(id, REWARDS.caseComplete, 'Case complete');
+      done();
+    });
+  }
+</script>

@@ -173,6 +173,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
 </style>
 
 <script>
+  import { award, REWARDS } from '../../lib/bizlab-xp';
   const root = document.getElementById('ib')!;
   const cards = [...root.querySelectorAll<HTMLElement>('.ib-card')];
   const q = root.querySelector<HTMLInputElement>('[data-q]')!;
@@ -229,6 +230,23 @@ import ToolGuide from '../../components/ToolGuide.astro';
   };
   root.querySelector('[data-clear]')!.addEventListener('click', clear);
   root.querySelector('[data-clear2]')!.addEventListener('click', clear);
+
+  // XP: saving a problem or taking it to a Lean Canvas (once per problem).
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const save = t.closest<HTMLElement>('[data-bookmark]');
+    if (save) {
+      // SavedDrawer toggles aria-pressed on the same click; read it once that has run.
+      setTimeout(() => {
+        if (save.getAttribute('aria-pressed') === 'true') award(`ideabank:save:${save.dataset.url}`, REWARDS.ideaBankSave, 'Problem saved');
+      });
+    }
+    const cv = t.closest<HTMLElement>('[data-canvas]');
+    if (cv) {
+      const idea = cv.closest('li')?.querySelector<HTMLElement>('[data-bookmark]')?.dataset.url ?? cv.dataset.canvas!.slice(0, 40);
+      award(`ideabank:canvas:${idea}`, REWARDS.ideaBankCanvas, 'Problem to Lean Canvas');
+    }
+  });
 
   // "Build Lean Canvas": seed the canvas with this problem, but never overwrite a canvas in progress.
   const CANVAS_KEY = 'bizlab:canvas:lean-canvas:v1';

@@ -167,6 +167,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
 <script>
   import { saveResult, SITE_ORIGIN } from '../../lib/retention';
+  import { award, localDay, REWARDS } from '../../lib/bizlab-xp';
   import { FIELDS, SAMPLE, SUBS, heuristic, readiness, type Field, type Pitch, type Report } from '../../lib/pitchready';
 
   const KEY = 'bizlab:pitchready:v1';
@@ -317,6 +318,8 @@ import ToolGuide from '../../components/ToolGuide.astro';
     state = { pitch: state.pitch, report, source, offlineNote: note, at: new Date().toISOString() };
     save();
     render(report, source, note);
+    award(`pitchready:${localDay()}`, REWARDS.pitchReady, 'PitchReady feedback received');
+    if (report.overall >= 75) award('pitch75', 0, 'Pitch scored 75+');
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

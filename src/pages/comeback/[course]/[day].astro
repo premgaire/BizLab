@@ -149,6 +149,7 @@ const teacher = plan.teacherEmail ?? SITE.contact.email;
 <script>
   import { mountBuilder } from '../../../lib/comeback/builder';
   import { loadProgress, saveProgress, store, summary, localDate } from '../../../lib/comeback/core';
+  import { award, REWARDS } from '../../../lib/bizlab-xp';
 
   const root = document.getElementById('cbday')!;
   const course = root.dataset.course!;
@@ -212,6 +213,8 @@ const teacher = plan.teacherEmail ?? SITE.contact.email;
     const p = loadProgress(course);
     p.done[day] = p.done[day] ?? localDate();
     saveProgress(course, p);
+    award(`comeback:${course}-day-${String(day).padStart(2, '0')}`, REWARDS.comebackDay, `Comeback Day ${day} complete`);
+    if (day === total) award(`comeback-finish:${course}`, REWARDS.comebackFinish, 'Comeback Lab finished');
     paintProgress();
     celebrate();
     $('[data-celebrate]')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
