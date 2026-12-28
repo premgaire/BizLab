@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "notes": "Exactly one theme should be 'active' at a time, and today's date must fall between its startDate and endDate. To rotate: set the current theme to 'completed', set the next to 'active' with new dates, then deploy. Never change question ids or option codes of a theme that has started collecting; add a new theme instead.",
+  "themes": [
+    {
+      "themeId": "sme-practices-2027a",
+      "title": "Everyday business practices of Nepali SMEs",
+      "description": "How small business owners in Nepal handle hygiene and safety, costs and cash, pricing and selling, tax, staff and customers.",
+      "startDate": "2026-12-28",
+      "endDate": "2027-02-28",
+      "targetSample": 385,
+      "status": "active",
+      "eligibility": { "questionId": "sector", "excludeCodes": [0] },
+      "scale": { "1": "Strongly disagree", "2": "Disagree", "3": "Neither agree nor disagree", "4": "Agree", "5": "Strongly agree" },
+      "questions": [
+        {
+          "id": "sector",
+          "order": 1,
+          "type": "single_choice",
+          "construct": "sector",
+          "text": "Which kind of business do you run or manage?",
+          "options": [
+            { "code": 1, "label": "Café or restaurant" },
+            { "code": 2, "label": "Shop or kirana (retail)" },
+            { "code": 3, "label": "Clinic or pharmacy" },
+            { "code": 4, "label": "Salon or beauty" },
+            { "code": 5, "label": "Workshop or manufacturing" },
+            { "code": 6, "label": "Wholesale or distribution" },
+            { "code": 7, "label": "Farm or agri-business" },
+            { "code": 8, "label": "Other service business" },
+            { "code": 0, "label": "I don't run or manage a business" }
+          ]
+        },
+        {
+          "id": "region",
+          "order": 2,
+          "type": "single_choice",
+          "construct": "region",
+          "text": "Where is your business?",
+          "options": [
+            { "code": 1, "label": "Koshi" },
+            { "code": 2, "label": "Madhesh" },
+            { "code": 3, "label": "Bagmati" },
+            { "code": 4, "label": "Gandaki" },
+            { "code": 5, "label": "Lumbini" },
+            { "code": 6, "label": "Karnali" },
+            { "code": 7, "label": "Sudurpashchim" },
+            { "code": 8, "label": "Outside Nepal" }
+          ]
+        },
+        {
+          "id": "q01",
+          "order": 3,
+          "type": "likert_5",
+          "construct": "hyg_routine",
+          "label": "Daily cleaning routine",
+          "text": "We clean and check our shop, kitchen or workshop against a fixed list every day."
+        },
+        {
+          "id": "q02",
+          "order": 4,
+          "type": "likert_5",
+          "construct": "safety_use",
+          "label": "Safety gear and first aid",
+          "text": "Everyone here, including me, uses protective gear or first aid when the work needs it."
+        },
+        {
+          "id": "q03",
+          "order": 5,
+          "type": "likert_5",
+          "construct": "cost_know",
+          "label": "Knowing full cost",
+          "text": "I know the full cost of my main product or service, including rent, staff and my own time."
+        },
+        {
+          "id": "q04",
+          "order": 6,
+          "type": "likert_5",
+          "construct": "cash_record",
+          "label": "Daily cash records",
+          "text": "I write down cash in, cash out and udharo (credit) every day."
+        },
+        {
+          "id": "q05",
+          "order": 7,
+          "type": "likert_5",
+          "construct": "udharo_ctrl",
+          "label": "Udharo under control",
+          "text": "Unpaid udharo (credit) from customers is under control in my business."
+        },
+        {
+          "id": "q06",
+          "order": 8,
+          "type": "likert_5",
+          "construct": "price_conf",
+          "label": "Confidence raising prices",
+          "text": "I feel confident raising my prices when my costs or quality go up."
+        },
+        {
+          "id": "q07",
+          "order": 9,
+          "type": "likert_5",
+          "construct": "upsell_conf",
+          "label": "Suggesting extra items",
+          "text": "I am comfortable suggesting extra products or services to customers."
+        },
+        {
+          "id": "q08",
+          "order": 10,
+          "type": "likert_5",
+          "construct": "tax_growth",
+          "label": "Tax helps growth",
+          "text": "Issuing bills and paying tax helps my business grow, for example with loans or bigger buyers."
+        },
+        {
+          "id": "q09",
+          "order": 11,
+          "type": "likert_5",
+          "construct": "staff_stay",
+          "label": "Trained staff stay",
+          "text": "Trained staff usually stay with my business for more than a year."
+        },
+        {
+          "id": "q10",
+          "order": 12,
+          "type": "likert_5",
+          "construct": "cust_listen",
+          "label": "Asking customers",
+          "text": "I regularly ask customers what would make them come back more often."
+        }
+      ]
+    },
+    {
+      "themeId": "digital-cashless-2027b",
+      "title": "Digital adoption and cashless friction in Nepali SMEs",
+      "description": "Placeholder. How small businesses use QR payments, digital records and online channels, and what holds them back.",
+      "startDate": "2027-03-01",
+      "endDate": "2027-04-30",
+      "targetSample": 385,
+      "status": "upcoming",
+      "eligibility": { "questionId": "sector", "excludeCodes": [0] },
+      "scale": { "1": "Strongly disagree", "2": "Disagree", "3": "Neither agree nor disagree", "4": "Agree", "5": "Strongly agree" },
+      "questions": [
+        {
+          "id": "sector",
+          "order": 1,
+          "type": "single_choice",
+          "construct": "sector",
+          "text": "Which kind of business do you run or manage?",
+          "options": [
+            { "code": 1, "label": "Café or restaurant" },
+            { "code": 2, "label": "Shop or kirana (retail)" },
+            { "code": 3, "label": "Clinic or pharmacy" },
+            { "code": 4, "label": "Salon or beauty" },
+            { "code": 5, "label": "Workshop or manufacturing" },
+            { "code": 6, "label": "Wholesale or distribution" },
+            { "code": 7, "label": "Farm or agri-business" },
+            { "code": 8, "label": "Other service business" },
+            { "code": 0, "label": "I don't run or manage a business" }
+          ]
+        },
+        {
+          "id": "region",
+          "order": 2,
+          "type": "single_choice",
+          "construct": "region",
+          "text": "Where is your business?",
+          "options": [
+            { "code": 1, "label": "Koshi" },
+            { "code": 2, "label": "Madhesh" },
+            { "code": 3, "label": "Bagmati" },
+            { "code": 4, "label": "Gandaki" },
+            { "code": 5, "label": "Lumbini" },
+            { "code": 6, "label": "Karnali" },
+            { "code": 7, "label": "Sudurpashchim" },
+            { "code": 8, "label": "Outside Nepal" }
+          ]
+        },
+        {
+          "id": "d01",
+          "order": 3,
+          "type": "likert_5",
+          "construct": "qr_share",
+          "label": "Most sales by QR",
+          "text": "More than half of my sales are paid by QR or mobile wallet."
+        },
+        {
+          "id": "d02",
+          "order": 4,
+          "type": "likert_5",
+          "construct": "qr_records",
+          "label": "QR statement as records",
+          "text": "I use my QR or bank statement to keep track of my sales."
+        },
+        {
+          "id": "d03",
+          "order": 5,
+          "type": "likert_5",
+          "construct": "online_listing",
+          "label": "Found online",
+          "text": "Customers can find my business online (Google Maps, Facebook, TikTok or a website)."
+        }
+      ]
+    }
+  ]
+}

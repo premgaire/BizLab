@@ -1,0 +1,487 @@
+---
+import Base from '../../layouts/Base.astro';
+import MicroSurveyCard from '../../components/MicroSurveyCard.astro';
+import { RESET_DAYS, TEMPLATES, NATIONAL_FACTS } from '../../data/smeReset';
+import { activeTheme, MIN_INSIGHT_N } from '../../lib/research';
+
+const theme = activeTheme();
+const target = theme?.targetSample ?? 385;
+const tplName = Object.fromEntries(TEMPLATES.map((t) => [t.id, t.title]));
+const faqs = [
+  {
+    q: 'Is the Profit & Respect Reset really free?',
+    a: 'Yes. All seven days and all five printable templates on this page are free to use in your shop, with no login. Your Mirror Check scores stay on your own phone.',
+  },
+  {
+    q: 'I run a very small shop. Is this for me?',
+    a: 'Yes. Every action takes less than ten minutes and costs nothing, or very little. It was written for cafés, kirana shops, clinics, salons, workshops, wholesalers and farm businesses with a handful of people.',
+  },
+  {
+    q: 'Is the tax day official tax advice?',
+    a: 'No. Day 6 is general education. Tax thresholds change with each Finance Act, so confirm your own position with the Inland Revenue Department or a registered auditor before you act.',
+  },
+];
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+---
+<Base
+  title="Profit & Respect Reset: a 7-Day Crash Course for Nepali Business Owners"
+  description="A free 7-day, 15-minutes-a-day reset for Nepali shop, café, clinic, salon and workshop owners: hygiene and safety, real cost and udharo, value pricing, confident selling, tax as growth and owner health. Includes 5 printable templates and a live community benchmark."
+>
+  <script type="application/ld+json" slot="head" set:html={faqLd} />
+
+  <section class="border-b border-line bg-gradient-to-b from-white to-canvas no-print">
+    <div class="container-x py-12 md:py-16">
+      <p class="eyebrow">Founder Toolkit · Free 7-day crash course</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-navy md:text-5xl">The Profit &amp; Respect Reset for Nepali Business Owners</h1>
+      <p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-ink">Fifteen minutes a day for seven days. Each day gives you one real Nepali problem, a quick Mirror Check to score yourself, and one action you can finish in your shop in under ten minutes.</p>
+      <p class="mt-3 text-sm text-muted">No login · Works on your phone · Free printable templates · Your scores stay on this device</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="#day-1" class="btn-primary no-underline">Start Day 1 →</a>
+        <a href="#templates" class="btn-ghost no-underline">Printable templates</a>
+        <a href="#benchmark" class="btn-ghost no-underline">Live benchmark</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x py-12 no-print">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="min-w-0">
+        <section class="reading max-w-[68ch]">
+          <h2>Why a reset?</h2>
+          <p>You already work harder than most people: you open early, close late and carry the whole business on your shoulders. Yet many small businesses in Nepal earn less than a wage job would pay. A World Bank study in 2026 found that the average informal micro-business makes about Rs 15,300 a month in profit, below the minimum wage, and a Nepal Rastra Bank study of 321 businesses in Chitwan and Makwanpur found more than half reporting falling business.</p>
+          <p>Most of the fixes are not about loans. They are about habits: a clean and safe shop, knowing your real cost, pricing for the value you give, selling with confidence, seeing tax as a door to growth, and looking after yourself and your team. This reset turns each habit into one small action a day. It draws on published research about Nepali small businesses and on years of conversations with owners across the country.</p>
+          <h2>How each day works</h2>
+          <ol>
+            <li><strong>Real Nepali problem</strong> (2 minutes): a short story with one fact from Nepali research or news.</li>
+            <li><strong>Mirror Check</strong> (2 minutes): score yourself from 1 (not like my shop at all) to 5 (exactly like my shop) on three statements. Be honest; nobody else sees it.</li>
+            <li><strong>Today's action</strong> (under 10 minutes): one visible change you make in your shop today.</li>
+            <li><strong>Go deeper</strong> (optional): a BizLab case or tool that shows the idea in a real business.</li>
+          </ol>
+        </section>
+
+        <MicroSurveyCard variant="hub" class="mt-10 max-w-[68ch]" />
+
+        <nav class="mt-10 flex flex-wrap gap-2" aria-label="Days">
+          {RESET_DAYS.map((d) => <a href={`#day-${d.n}`} class="chip no-underline hover:border-cobalt hover:text-cobalt">Day {d.n} · {d.title.split(':')[0]}</a>)}
+        </nav>
+
+        <div class="mt-8 space-y-10">
+          {RESET_DAYS.map((d) => (
+            <article id={`day-${d.n}`} class="scroll-mt-24 rounded-2xl border border-line bg-white p-6 shadow-sm md:p-8" data-day={d.n}>
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-navy text-lg font-extrabold text-white">{d.n}</span>
+                <div class="min-w-0">
+                  <p class="meta">Day {d.n} of 7 · about {d.minutes + 4} minutes</p>
+                  <h2 class="text-2xl font-bold text-navy">{d.title}</h2>
+                </div>
+              </div>
+              <p class="mt-2 text-sm text-muted">Key word: <span lang="ne">{d.term.split(' (')[0]}</span> ({d.term.split(' (')[1]}</p>
+
+              <h3 class="label mt-6">1 · Real Nepali problem</h3>
+              <p class="mt-2 font-serif text-lg leading-relaxed text-ink">{d.problem}</p>
+              <p class="mt-1 text-xs text-muted">Source: <a href={d.source.href} rel="noopener" target="_blank">{d.source.label}</a></p>
+
+              <h3 class="label mt-6">2 · Mirror Check</h3>
+              <p class="mt-1 text-sm text-muted">1 = not like my shop at all · 5 = exactly like my shop</p>
+              <ul class="mt-3 space-y-3">
+                {d.mirror.map((m, i) => (
+                  <li class="rounded-xl border border-line p-3">
+                    <p class="text-sm font-medium text-navy" id={`m-${d.n}-${i}`}>{m}</p>
+                    <div class="sr-score mt-2" role="radiogroup" aria-labelledby={`m-${d.n}-${i}`} data-mirror={`${d.n}-${i}`}>
+                      {[1, 2, 3, 4, 5].map((v) => <button type="button" role="radio" aria-checked="false" data-v={v}>{v}</button>)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p class="mt-3 text-sm font-semibold text-navy" data-day-score={d.n} hidden></p>
+
+              <h3 class="label mt-6">3 · Today's action <span class="font-normal normal-case tracking-normal text-muted">(under {d.minutes} minutes)</span></h3>
+              <p class="mt-2 rounded-xl bg-indigo-soft p-4 font-serif text-lg leading-relaxed text-navy">{d.action}</p>
+              {d.template && <p class="mt-2 text-sm"><a href={`#tpl-${d.template}`} class="font-semibold">Print the {tplName[d.template]} →</a></p>}
+
+              <h3 class="label mt-6">4 · Go deeper on BizLab</h3>
+              <ul class="mt-2 flex flex-wrap gap-2">
+                {d.links.map((l) => <li><a href={l.href} class="chip no-underline hover:border-cobalt hover:text-cobalt">{l.label} →</a></li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <section class="mt-10 rounded-2xl border border-navy bg-navy p-6 text-white md:p-8" aria-labelledby="score-h">
+          <h2 id="score-h" class="text-2xl font-bold">Your Reset score</h2>
+          <p class="mt-1 text-slate-300">Add up your Mirror Checks. Seven days, three statements each, 1 to 5 points: the most is 105.</p>
+          <p class="mt-4 text-4xl font-extrabold"><span data-total>0</span> <span class="text-lg font-semibold text-slate-300">/ 105</span></p>
+          <p class="mt-2 text-sm text-slate-300" data-total-note>Score at least one Mirror Check to see where to start.</p>
+          <p class="mt-4 text-sm text-slate-300">Compare with a full health check: <a href="/toolkit/sme-meter/" class="font-semibold text-white">take the SME-Meter →</a></p>
+        </section>
+      </div>
+
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <div class="card p-5">
+          <p class="label">Who it's for</p>
+          <p class="mt-2 text-sm text-ink">Owners and managers of cafés, restaurants, kirana and retail shops, clinics and pharmacies, salons, workshops, wholesalers and farm businesses in Nepal.</p>
+        </div>
+        <div class="card p-5">
+          <p class="label">The seven days</p>
+          <ol class="mt-2 space-y-1.5 text-sm">
+            {RESET_DAYS.map((d) => <li><a href={`#day-${d.n}`} class="flex items-center gap-2 no-underline"><span class="sr-dot" data-dot={d.n}>{d.n}</span><span>{d.title}</span></a></li>)}
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <section id="benchmark" class="scroll-mt-24 border-y border-line bg-white no-print">
+    <div class="container-x py-12">
+      <p class="eyebrow">Live community benchmark</p>
+      <h2 class="mt-2 text-3xl font-bold text-navy">How Nepali business owners score themselves</h2>
+      <p class="mt-2 max-w-2xl text-muted">Average agreement (1 = strongly disagree, 5 = strongly agree) from complete, anonymous Research Pulse responses. Lower bars are the most common pain points.</p>
+      <p class="mt-4 text-sm font-semibold text-navy" data-bm-count></p>
+
+      <div class="mt-6" data-bm-chart hidden>
+        <ul class="space-y-2.5" data-bm-bars></ul>
+        <div class="mt-2 flex justify-between pl-[calc(min(42%,15rem)+0.75rem)] text-[11px] text-muted" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <p class="mt-4 text-sm text-navy" data-bm-pain></p>
+        <details class="mt-4 text-sm">
+          <summary class="cursor-pointer font-semibold text-cobalt">Show as a table</summary>
+          <table class="mt-3 w-full max-w-2xl text-left">
+            <thead><tr class="border-b border-line text-xs text-muted"><th class="py-1.5 pr-3 font-semibold">Practice</th><th class="py-1.5 pr-3 font-semibold">Average (1–5)</th><th class="py-1.5 font-semibold">Responses</th></tr></thead>
+            <tbody data-bm-table></tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="mt-6" data-bm-fallback>
+        <p class="max-w-2xl text-sm text-muted">The live chart appears once {MIN_INSIGHT_N} business owners have completed every Research Pulse question, so no single answer can be singled out. Until then, here is what national research says.</p>
+        <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {NATIONAL_FACTS.map((f) => (
+            <li class="rounded-2xl border border-line bg-canvas p-5">
+              <p class="text-3xl font-extrabold text-navy">{f.value}</p>
+              <p class="mt-1 text-sm text-ink">{f.label}</p>
+              <p class="mt-2 text-xs text-muted"><a href={f.href} rel="noopener" target="_blank">{f.source}</a></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="templates" class="scroll-mt-24 no-print">
+    <div class="container-x py-12">
+      <p class="eyebrow">Free printable templates</p>
+      <h2 class="mt-2 text-3xl font-bold text-navy">Five one-page sheets for your shop</h2>
+      <p class="mt-2 max-w-2xl text-muted">Print on A4, stick them near the counter or keep them in a file. Press Print on any sheet and only that sheet prints. Choose "Save as PDF" in the print window to keep a copy on your phone.</p>
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        {TEMPLATES.map((t) => (
+          <article id={`tpl-${t.id}`} class="scroll-mt-24 flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="text-lg font-bold text-navy">{t.title}</h3>
+                <p class="text-sm text-muted" lang="ne">{t.np}</p>
+              </div>
+              <button type="button" class="btn-primary" data-print-tpl={t.id}>Print</button>
+            </div>
+            <p class="mt-2 text-sm text-ink">{t.use}</p>
+            <p class="mt-1 text-xs text-muted">Used on Day {t.days.join(' and Day ')}</p>
+            <details class="mt-3">
+              <summary class="cursor-pointer text-sm font-semibold text-cobalt">Preview the sheet</summary>
+              <div class="tpl-preview mt-3 overflow-x-auto rounded-lg border border-line bg-white p-3">
+                <div class="tpl-sheet" data-sheet={t.id}>
+                  <header class="tpl-head">
+                    <div><strong>{t.title}</strong><span lang="ne">{t.np}</span></div>
+                    <div class="tpl-meta">Business: ____________________ &nbsp; Date / week: ____________</div>
+                  </header>
+
+                  {t.id === 'clean-safe' && (
+                    <table class="tpl-table">
+                      <thead><tr><th>Check (opening and closing)</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+                      <tbody>
+                        {['Hands washed, clean uniform or apron, hair covered', 'Counters, tables and tools wiped and dry', 'No pests, droppings or open food left out', 'Fridge cold enough (below 5 °C) and not overfilled', 'Expiry dates checked; oldest stock used first', 'Rubbish bins emptied and covered', 'Toilet and hand-wash area clean, soap available', 'Fire exit clear; extinguisher in place', 'First-aid box stocked', 'Gloves, masks or goggles in use where the work needs them'].map((c) => (
+                          <tr><td>{c}</td>{[1, 2, 3, 4, 5, 6, 7].map(() => <td class="tpl-box"></td>)}</tr>
+                        ))}
+                        <tr><td><strong>Checked by (initials)</strong></td>{[1, 2, 3, 4, 5, 6, 7].map(() => <td></td>)}</tr>
+                      </tbody>
+                    </table>
+                  )}
+
+                  {t.id === 'cash-udharo' && (
+                    <>
+                      <table class="tpl-table">
+                        <thead><tr><th>Date</th><th>Opening cash</th><th>Cash sales</th><th>QR / wallet sales</th><th>Expenses paid</th><th>Udharo given</th><th>Udharo received</th><th>Closing cash</th></tr></thead>
+                        <tbody>{[1, 2, 3, 4, 5, 6, 7].map(() => <tr>{[1, 2, 3, 4, 5, 6, 7, 8].map(() => <td class="tpl-tall"></td>)}</tr>)}</tbody>
+                      </table>
+                      <p class="tpl-sub">Udharo register (उधारो खाता)</p>
+                      <table class="tpl-table">
+                        <thead><tr><th>Customer</th><th>Phone</th><th>Limit (Rs)</th><th>Amount owed</th><th>Due date</th><th>Paid on</th></tr></thead>
+                        <tbody>{[1, 2, 3, 4, 5, 6, 7, 8].map(() => <tr>{[1, 2, 3, 4, 5, 6].map(() => <td class="tpl-tall"></td>)}</tr>)}</tbody>
+                      </table>
+                      <p class="tpl-note">Rule: no new udharo to anyone past their due date. Closing cash should equal opening + cash sales − expenses − udharo given + udharo received.</p>
+                    </>
+                  )}
+
+                  {t.id === 'cost-price' && (
+                    <>
+                      <table class="tpl-table">
+                        <thead><tr><th>Item</th><th>Materials / stock</th><th>Wastage</th><th>Packaging</th><th>Share of rent, staff, power</th><th>My time</th><th>Full cost</th><th>Price now</th><th>Profit (price − cost)</th></tr></thead>
+                        <tbody>{[1, 2, 3, 4, 5].map(() => <tr>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map(() => <td class="tpl-tall"></td>)}</tr>)}</tbody>
+                      </table>
+                      <p class="tpl-sub">Price decision for each item</p>
+                      <table class="tpl-table">
+                        <thead><tr><th>Item</th><th>Raise price (new price and why)</th><th>Add value (what)</th><th>Stop selling</th></tr></thead>
+                        <tbody>{[1, 2, 3, 4, 5].map(() => <tr><td class="tpl-tall"></td><td></td><td></td><td class="tpl-box"></td></tr>)}</tbody>
+                      </table>
+                      <p class="tpl-note">Share of rent, staff and power per item = monthly total ÷ items sold in a month. Review any item earning less than 30% after full cost.</p>
+                    </>
+                  )}
+
+                  {t.id === 'customer-sales' && (
+                    <>
+                      <p class="tpl-sub">Ask five customers: "What one thing would make you come back more often?"</p>
+                      <table class="tpl-table"><tbody>{[1, 2, 3, 4, 5].map((n) => <tr><td style="width:2rem">{n}</td><td class="tpl-tall"></td></tr>)}</tbody></table>
+                      <p class="tpl-sub">Peer visit: five things the busiest similar shop does differently</p>
+                      <table class="tpl-table"><tbody>{[1, 2, 3, 4, 5].map((n) => <tr><td style="width:2rem">{n}</td><td class="tpl-tall"></td></tr>)}</tbody></table>
+                      <p class="tpl-sub">My lines</p>
+                      <table class="tpl-table">
+                        <tbody>
+                          <tr><td style="width:32%">Upsell line 1</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Upsell line 2</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Polite udharo line</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Supplier ask (price or terms)</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Today: customers offered / said yes</td><td class="tpl-tall"></td></tr>
+                        </tbody>
+                      </table>
+                    </>
+                  )}
+
+                  {t.id === 'owner-reset' && (
+                    <>
+                      <table class="tpl-table">
+                        <tbody>
+                          <tr><td style="width:38%">My half-day off this week</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Who runs the shop then</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Health: sleep, meals, last health check</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Grooming and uniform: me and staff</td><td class="tpl-tall"></td></tr>
+                          <tr><td>My fixed monthly salary (Rs)</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Family business meeting: date and decisions</td><td class="tpl-tall"></td></tr>
+                        </tbody>
+                      </table>
+                      <p class="tpl-sub">Step lists for key jobs</p>
+                      <table class="tpl-table">
+                        <thead><tr><th>Opening</th><th>Serving or making</th><th>Closing</th></tr></thead>
+                        <tbody>{[1, 2, 3, 4, 5].map((n) => <tr><td class="tpl-tall">{n}.</td><td>{n}.</td><td>{n}.</td></tr>)}</tbody>
+                      </table>
+                      <p class="tpl-sub">Tax and growth</p>
+                      <table class="tpl-table">
+                        <tbody>
+                          <tr><td style="width:38%">Bills issued this week</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Records ready for a bank (3 months)</td><td class="tpl-box"></td></tr>
+                          <tr><td>Auditor or IRD conversation date</td><td class="tpl-tall"></td></tr>
+                          <tr><td>Buyers I could reach with PAN/VAT bills</td><td class="tpl-tall"></td></tr>
+                        </tbody>
+                      </table>
+                    </>
+                  )}
+
+                  <footer class="tpl-foot">BizLab · Profit &amp; Respect Reset · biz.premgaire.com.np/toolkit/sme-reset/ · Free for use in your business. General guidance, not legal, tax or safety advice.</footer>
+                </div>
+              </div>
+            </details>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="research" class="scroll-mt-24 border-t border-line bg-white no-print">
+    <div class="container-x py-12">
+      <div class="reading max-w-[68ch]">
+        <h2>About the Research Pulse</h2>
+        <p>BizLab runs a small, anonymous academic study of how Nepali business owners manage hygiene and safety, costs and cash, pricing, selling, tax, staff and customers. The aim is to publish research that helps trainers, banks and policymakers support small businesses better, and to show owners how they compare with their peers.</p>
+        <h3>How it works</h3>
+        <ul>
+          <li>The Research Pulse card asks one or two short questions per visit. The whole survey has {theme?.questions.length ?? 12} questions and takes about two minutes in total.</li>
+          <li>It is voluntary. You can skip any question or close the card for the day. It is meant for people who run or manage a business; if you don't, the first question lets you say so and we won't ask again.</li>
+          <li>Your browser creates a random ID so that answers from different visits can be joined into one record. It is not linked to your name, email, phone number or IP address, and we never ask for them.</li>
+          <li>Answers are stored on Cloudflare's database service. Only combined results are shown publicly, and only after at least {MIN_INSIGHT_N} complete responses. Anonymous, combined data may be shared with other researchers or published.</li>
+          <li>Because the answers are anonymous, we cannot find or delete one person's answers after they are sent. To stop taking part, simply skip or close the card.</li>
+        </ul>
+        <h3>Sample and method</h3>
+        <p>Each research theme aims for {target} complete responses, the sample size that gives a 5% margin of error at 95% confidence for a large population (Cochran's formula). Visitors choose whether to take part, so results describe BizLab's community of business owners, not every business in Nepal. Themes change every one to two months.</p>
+        <p>Questions about the study? Write to <a href="mailto:namaste@premgaire.com.np">namaste@premgaire.com.np</a>. See also the <a href="/privacy-policy/#research">privacy policy</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x py-12 no-print" aria-labelledby="faq-h">
+    <div class="reading max-w-[68ch]">
+      <h2 id="faq-h">Frequently asked questions</h2>
+      <dl>
+        {faqs.map((f) => (<><dt class="mt-5 font-semibold text-navy">{f.q}</dt><dd class="mt-1">{f.a}</dd></>))}
+      </dl>
+      <p class="mt-6 text-sm text-muted">This course is general business education, not legal, tax, food-safety or investment advice. See the <a href="/disclaimer/">disclaimer</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .sr-score { display: flex; gap: 0.35rem; }
+  .sr-score button { width: 2.6rem; height: 2.6rem; border: 1px solid var(--color-line); border-radius: 0.6rem; background: #fff; font-weight: 700; color: var(--color-navy); }
+  .sr-score button:hover { border-color: var(--color-cobalt); }
+  .sr-score button[aria-checked='true'] { background: var(--color-cobalt); border-color: var(--color-cobalt); color: #fff; }
+  .sr-dot { flex-shrink: 0; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--color-canvas); font-size: 0.72rem; font-weight: 700; color: var(--color-navy); }
+  .sr-dot.is-done { background: var(--color-cobalt); color: #fff; }
+  .bm-row { display: grid; grid-template-columns: min(42%, 15rem) minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+  .bm-label { font-size: 0.85rem; color: var(--color-ink); line-height: 1.25; }
+  .bm-track { position: relative; height: 1.6rem; border-radius: 0 4px 4px 0; background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), var(--color-line) calc(25% - 1px), var(--color-line) 25%); }
+  .bm-bar { height: 100%; border-radius: 0 4px 4px 0; background: var(--color-cobalt); min-width: 2px; }
+  .bm-val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 700; color: var(--color-navy); padding-left: 0.4rem; }
+  .bm-row:hover .bm-bar, .bm-row:focus-within .bm-bar { background: var(--color-navy); }
+
+  /* Printable sheets */
+  .tpl-sheet { width: 186mm; min-width: 186mm; margin: 0 auto; color: #0f172a; font: 10.5pt/1.35 Inter, system-ui, sans-serif; }
+  .tpl-preview .tpl-sheet { transform-origin: top left; }
+  .tpl-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
+  .tpl-head strong { display: block; font-size: 14pt; }
+  .tpl-head span { font-size: 10pt; color: #475569; }
+  .tpl-meta { align-self: flex-end; font-size: 9pt; color: #334155; }
+  .tpl-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; table-layout: fixed; }
+  .tpl-table th, .tpl-table td { border: 1px solid #94a3b8; padding: 4px 5px; vertical-align: top; font-size: 9pt; text-align: left; overflow-wrap: anywhere; }
+  .tpl-table th { background: #f1f5f9; font-weight: 600; }
+  .tpl-table td.tpl-tall { height: 7.5mm; }
+  .tpl-table td.tpl-box { width: 8mm; }
+  .tpl-sub { margin: 8px 0 4px; font-weight: 700; font-size: 10pt; }
+  .tpl-note { font-size: 8.5pt; color: #334155; margin: 2px 0 6px; }
+  .tpl-foot { margin-top: 8px; border-top: 1px solid #cbd5e1; padding-top: 4px; font-size: 7.5pt; color: #64748b; }
+  .tpl-print-area { display: none; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body.tpl-printing > *:not(.tpl-print-area) { display: none !important; }
+    body.tpl-printing .tpl-print-area { display: block !important; }
+    .tpl-sheet { width: auto; min-width: 0; font-size: 11pt; }
+    .tpl-table td.tpl-tall { height: 10mm; }
+    .tpl-table th, .tpl-table td { font-size: 10pt; padding: 5px 6px; }
+    .tpl-table th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script>
+  import { award } from '../../lib/bizlab-xp';
+
+  /* Mirror Check scores: localStorage only. */
+  const KEY = 'bizlab_sme_reset';
+  type Scores = Record<string, number>;
+  let mem: Scores = {};
+  const load = (): Scores => { try { return { ...mem, ...JSON.parse(localStorage.getItem(KEY) || '{}').scores }; } catch { return mem; } };
+  const save = (s: Scores) => { mem = s; try { localStorage.setItem(KEY, JSON.stringify({ scores: s })); } catch { /* storage unavailable */ } };
+  const DAY_TITLES: Record<string, string> = Object.fromEntries([...document.querySelectorAll<HTMLElement>('[data-day]')].map((a) => [a.dataset.day!, a.querySelector('h2')!.textContent!]));
+
+  function paint() {
+    const s = load();
+    document.querySelectorAll<HTMLElement>('[data-mirror]').forEach((g) => {
+      const v = s[g.dataset.mirror!];
+      g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.v) === v)));
+    });
+    let total = 0;
+    const perDay: { day: string; sum: number; n: number }[] = [];
+    document.querySelectorAll<HTMLElement>('[data-day]').forEach((a) => {
+      const d = a.dataset.day!;
+      const vals = [0, 1, 2].map((i) => s[`${d}-${i}`]).filter((v): v is number => typeof v === 'number');
+      const sum = vals.reduce((x, y) => x + y, 0);
+      total += sum;
+      const out = a.querySelector<HTMLElement>('[data-day-score]')!;
+      out.hidden = vals.length === 0;
+      out.textContent = vals.length === 3 ? `Day ${d} score: ${sum} / 15${sum <= 8 ? ' · start here' : sum >= 13 ? ' · strong' : ''}` : `${vals.length} of 3 scored`;
+      document.querySelector(`[data-dot="${d}"]`)?.classList.toggle('is-done', vals.length === 3);
+      if (vals.length === 3) perDay.push({ day: d, sum, n: 3 });
+    });
+    document.querySelector('[data-total]')!.textContent = String(total);
+    const note = document.querySelector('[data-total-note]')!;
+    if (!perDay.length) note.textContent = 'Score at least one full Mirror Check to see where to start.';
+    else {
+      const low = [...perDay].sort((a, b) => a.sum - b.sum)[0];
+      note.textContent = `${perDay.length} of 7 days scored. Your biggest opportunity so far: Day ${low.day}, ${DAY_TITLES[low.day]} (${low.sum} / 15).`;
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mirror] button');
+    if (!b) return;
+    const g = b.closest<HTMLElement>('[data-mirror]')!;
+    const s = load();
+    s[g.dataset.mirror!] = Number(b.dataset.v);
+    save(s);
+    paint();
+    const d = g.dataset.mirror!.split('-')[0];
+    if ([0, 1, 2].every((i) => typeof s[`${d}-${i}`] === 'number')) award(`sme-reset:day-${d}`, 10, `Reset Day ${d} Mirror Check`);
+  });
+  paint();
+
+  /* Printable templates: print only the chosen sheet; count use anonymously. */
+  const area = document.createElement('div');
+  area.className = 'tpl-print-area';
+  document.body.append(area);
+  document.querySelectorAll<HTMLButtonElement>('[data-print-tpl]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.printTpl!;
+      const sheet = document.querySelector(`[data-sheet="${id}"]`);
+      if (!sheet) return;
+      area.replaceChildren(sheet.cloneNode(true));
+      document.body.classList.add('tpl-printing');
+      try {
+        void fetch('/api/research/template', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ templateId: id }), keepalive: true }).catch(() => {});
+      } catch { /* offline */ }
+      window.print();
+    }),
+  );
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('tpl-printing');
+    area.replaceChildren();
+  });
+
+  /* Live benchmark */
+  (async () => {
+    const count = document.querySelector<HTMLElement>('[data-bm-count]')!;
+    try {
+      const r = await fetch('/api/research/insights');
+      if (!r.ok) return;
+      const d = (await r.json()) as {
+        completedCount: number; target: number; ready: boolean;
+        items?: { label: string; text: string; mean: number; n: number }[];
+        painPoints?: { label: string; mean: number }[];
+      };
+      if (typeof d.completedCount !== 'number') return;
+      count.textContent = `${d.completedCount} of ${d.target} complete responses so far`;
+      if (!d.ready || !d.items?.length) return;
+      const bars = document.querySelector('[data-bm-bars]')!;
+      const table = document.querySelector('[data-bm-table]')!;
+      for (const it of [...d.items].sort((a, b) => a.mean - b.mean)) {
+        const pct = ((it.mean - 1) / 4) * 100;
+        const li = document.createElement('li');
+        li.className = 'bm-row';
+        li.tabIndex = 0;
+        li.title = `${it.text}\nAverage ${it.mean.toFixed(2)} of 5 · ${it.n} responses`;
+        li.innerHTML = '<span class="bm-label"></span><span class="bm-track"><span class="bm-bar" style="display:block"></span><span class="bm-val"></span></span>';
+        li.querySelector('.bm-label')!.textContent = it.label;
+        (li.querySelector('.bm-bar') as HTMLElement).style.width = `${pct}%`;
+        const val = li.querySelector('.bm-val') as HTMLElement;
+        val.textContent = it.mean.toFixed(1);
+        if (pct > 85) { val.style.right = '0.4rem'; val.style.color = '#fff'; val.style.paddingLeft = '0'; }
+        else val.style.left = `${pct}%`;
+        bars.append(li);
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-line';
+        tr.innerHTML = '<td class="py-1.5 pr-3"></td><td class="py-1.5 pr-3"></td><td class="py-1.5"></td>';
+        tr.children[0].textContent = it.text;
+        tr.children[1].textContent = it.mean.toFixed(2);
+        tr.children[2].textContent = String(it.n);
+        table.append(tr);
+      }
+      if (d.painPoints?.length) document.querySelector('[data-bm-pain]')!.textContent = `Most common pain points: ${d.painPoints.map((p) => p.label.toLowerCase()).join(', ')}.`;
+      document.querySelector<HTMLElement>('[data-bm-chart]')!.hidden = false;
+      document.querySelector<HTMLElement>('[data-bm-fallback]')!.hidden = true;
+    } catch { /* keep the static fallback */ }
+  })();
+</script>

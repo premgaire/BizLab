@@ -9,10 +9,12 @@ import UnitEconomicsCalc from '../../components/tools/UnitEconomicsCalc.astro';
 import BreakEvenCalc from '../../components/tools/BreakEvenCalc.astro';
 import DilutionCalc from '../../components/tools/DilutionCalc.astro';
 import { CANVASES } from '../../lib/canvases';
+import MicroSurveyCard from '../../components/MicroSurveyCard.astro';
 
 const tools = [
   { id: 'simlab', label: 'SimLab simulation' },
   { id: 'sme-meter', label: 'SME-Meter health check' },
+  { id: 'sme-reset', label: 'Profit & Respect Reset' },
   { id: 'ideabank', label: 'IdeaBank' },
   { id: 'pitchready', label: 'PitchReady' },
   { id: 'casedeck', label: 'CaseDeck flashcards' },
@@ -61,6 +63,17 @@ const tools = [
       </a></div>
     </div>
     </section>
+    <section id="sme-reset" class="scroll-mt-24">
+      <a href="/toolkit/sme-reset/" class="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-6 no-underline shadow-sm transition hover:border-cobalt hover:shadow-lg">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt">New · Free 7-day course for business owners</p>
+          <h2 class="mt-1 text-xl font-bold">The Profit &amp; Respect Reset</h2>
+          <p class="mt-1 font-serif text-ink">Fifteen minutes a day: a clean and safe shop, real cost and udharo, value pricing, confident selling, tax as growth and owner health. Five free printable templates and a live benchmark of Nepali businesses.</p>
+        </div>
+        <span class="font-semibold text-cobalt group-hover:underline">Start Day 1 →</span>
+      </a>
+    </section>
+    <MicroSurveyCard />
     <section id="ideabank" class="scroll-mt-24">
       <a href="/toolkit/ideabank/" class="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-6 no-underline shadow-sm transition hover:border-cobalt hover:shadow-lg">
         <div class="max-w-2xl">

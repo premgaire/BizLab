@@ -10,4 +10,13 @@
   // Keep variables set in the Cloudflare dashboard (e.g. GEMINI_MODEL) on every deploy.
   // GEMINI_API_KEY is a secret and is never stored in this file. See CHATBOT_SETUP.md.
   "keep_vars": true
+
+  // Research surveys (worker/research.ts). Kept commented until the D1 database exists, because a
+  // placeholder database_id would make every deploy fail. See docs/RESEARCH_SETUP.md:
+  //   1. npx wrangler d1 create bizlab-research   → copy the database_id it prints
+  //   2. uncomment the block below (add a comma after "keep_vars": true) and paste the id
+  //   3. npx wrangler d1 migrations apply bizlab-research --remote
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "bizlab-research", "database_id": "PASTE-ID-HERE", "migrations_dir": "migrations" }
+  // ]
 }

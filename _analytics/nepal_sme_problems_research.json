@@ -1,0 +1,277 @@
+{
+  "title": "Nepali SME and micro-entrepreneur problems: research scan",
+  "prepared_for": "SME Founder Reset crash course (BizLab)",
+  "scan_date": "2026-12-28",
+  "method": "Web search scan of NRB, World Bank/IFC, government departments, NepJOL studies and Nepali business media (Kathmandu Post, Onlinekhabar, ekantipur, Ratopati, Republica, b360, Khabarhub). Evidence is paraphrased from search summaries and article excerpts; full reports were not all opened. Figures marked 'verify' should be checked against the original before being quoted publicly.",
+  "evidence_strength_key": {
+    "strong": "National survey or official data (NRB, World Bank, government department)",
+    "moderate": "Repeated national media reporting or several small academic studies",
+    "weak": "Opinion pieces, single small studies or anecdotes; no Nepal-wide data found"
+  },
+  "context_numbers": [
+    {
+      "fact": "The average informal microenterprise employs about 1.5 people (owner plus a family member); only about 8% have even one paid worker. Average monthly net profit of an informal microenterprise was about Rs 15,293, below the average urban wage (about Rs 17,965) and the monthly minimum wage (Rs 19,550, July 2025).",
+      "source": "World Bank, Survival or Growth? Nepal's Microenterprise Landscape (June 2026)",
+      "links": [
+        "https://blogs.worldbank.org/en/endpovertyinsouthasia/what-nepal-s-smallest-businesses-reveal-",
+        "https://kathmandupost.com/money/2026/06/25/average-return-on-microenterprises-in-nepal-falls-below-minimum-urban-wage-reports-world-bank"
+      ]
+    },
+    {
+      "fact": "In an NRB study of 321 MSMEs in Chitwan and Makwanpur, 52.7% reported declining business performance (29% a sharp decline). Problems named include interest rates, credit access, market expansion, a complex tax system, administrative hassle and lack of skilled workers.",
+      "source": "Nepal Rastra Bank, Present Situation of MSMEs in Chitwan and Makwanpur (January 2026)",
+      "links": [
+        "https://www.nrb.org.np/contents/uploads/2026/01/Present-Situation-of-MSMEs-in-Chitwan-and-Makwanpur-1.pdf",
+        "https://laganinews.com/en/2026/01/13/chitwan-makwanpurs-msme-industry-in-poor-condition-2/"
+      ]
+    },
+    {
+      "fact": "Micro and small industry registrations fell about 75% over five years despite policy support.",
+      "source": "Kathmandu Post (July 2026)",
+      "links": ["https://kathmandupost.com/money/2026/07/08/nepal-s-micro-and-small-industry-registrations-plunge-75-percent-in-five-years-despite-policy-push"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "hygiene-food-safety",
+      "problem": "Unhygienic kitchens, pests and expired ingredients in restaurants, highway eateries and canteens; cases rising year on year while visible improvement is small.",
+      "evidence": "The Department of Commerce, Supplies and Consumer Protection inspected 261 hotels and restaurants in FY 2025-26 and found 59 selling unhygienic food (44 of 201 the year before). DFTQC fines of Rs 2-2.5 lakh for pests and expired ingredients in Kathmandu restaurants; 14 of 17 highway hotels in Dhading got only yellow stickers. Critics note little follow-up monitoring after a sticker is issued.",
+      "evidence_strength": "strong",
+      "sources": [
+        "https://kathmandupost.com/money/2026/08/14/check-what-s-on-your-plate-growing-sale-of-unhygienic-food-rings-alarm-bells",
+        "https://english.onlinekhabar.com/mantra-thakali-fined-rs-250000.html",
+        "https://ekantipur.com/business/2026/07/08/en/178350427301082962.html",
+        "https://english.onlinekhabar.com/14-of-17-highway-hotels-in-dhading-receive-yellow-stickers-in-quality-assessment.html",
+        "https://kathmandupost.com/money/2026/02/25/hospital-canteens-found-selling-substandard-expired-food-in-kathmandu"
+      ],
+      "sector_most_affected": "Restaurants, cafés, highway eateries, canteens, food processors",
+      "actionable_fix": "A 10-point daily opening checklist (hands, surfaces, pests, fridge temperature, expiry dates first-in-first-out, waste, toilet) signed by the person on duty and posted where customers can see it.",
+      "field_observations": [1, 10]
+    },
+    {
+      "id": "customer-service",
+      "problem": "Weak customer service: unprofessional staff, slow orders, poor responsiveness; dissatisfied customers mostly leave silently instead of complaining.",
+      "evidence": "Restaurant studies report common complaints about unprofessional staff and delays; a Kathmandu retail chain study found only 41.7% rated staff responsiveness positively; a tourism service-quality study found service below visitor expectations with mostly silent exits. Commentary describes customer service in small businesses as almost absent.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://www.nepjol.info/index.php/nprcjmr/article/download/78128/59855/224950",
+        "https://nepjol.info/index.php/jbm/article/view/46638",
+        "https://myrepublica.nagariknetwork.com/news/the-great-disservice"
+      ],
+      "sector_most_affected": "Restaurants, retail, salons, clinics, tourism",
+      "actionable_fix": "Ask five customers a day one question ('What one thing would make you come back more often?'), write the answers in a notebook, and fix the most repeated one this week. Train staff in a three-step greeting: greet, ask, thank.",
+      "field_observations": [2]
+    },
+    {
+      "id": "underpricing-cost-accounting",
+      "problem": "Prices set by copying the market or adding a rough markup, without knowing full cost; few records, so owners cannot see real profit.",
+      "evidence": "A Banke district study of 67 manufacturers found cost-plus and market-average pricing most common; NepJOL studies link record keeping and cost control to better performance and note very little evidence on SME accounting practice in Nepal. The World Bank finds average informal microenterprise profit below the minimum wage.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://nepjol.info/index.php/njf2/article/view/96198",
+        "https://elibrary.tucl.edu.np/items/64ebafad-f7e5-4ec2-9cca-2145105a4a90",
+        "https://blogs.worldbank.org/en/endpovertyinsouthasia/what-nepal-s-smallest-businesses-reveal-"
+      ],
+      "sector_most_affected": "All, especially food, retail and small workshops",
+      "actionable_fix": "Cost three best-selling items fully (ingredients or stock, wastage, packaging, a share of rent, staff and electricity, the owner's own wage) and compare with the price. Any item earning less than 30% after full cost gets a price review.",
+      "field_observations": [4, 5]
+    },
+    {
+      "id": "cash-flow-udharo",
+      "problem": "Udharo (credit to customers) is given to compete instead of price or service, without limits or records; payments come late or never, and the chain of unpaid dues pushes shops to borrow themselves.",
+      "evidence": "Onlinekhabar and Ratopati describe a market-wide unsecured credit cycle where shopkeepers cannot pay suppliers because customers owe them; a Kathmandu Post column says firms extend credit days because they cannot compete on price. NRB's 2023 survey (cited by Kathmandu Post) found about 72% of adults relied on informal sources of credit.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://english.onlinekhabar.com/nepali-market-credit-cycle-control.html",
+        "https://english.ratopati.com/story/75180/goods-gone-money-not-coming-in-the-economic-risks-posed-by-the-credit-crisis",
+        "https://kathmandupost.com/columns/2023/01/26/loosening-the-noose-of-credit",
+        "https://kathmandupost.com/money/2026/07/19/banks-have-excess-cash-poor-nepalis-can-t-borrow-it"
+      ],
+      "sector_most_affected": "Kirana and retail shops, wholesalers, hardware, agri-input dealers",
+      "actionable_fix": "An udharo register: one line per customer with a limit, a due date and the amount owed. No new credit to anyone past their due date. Offer a QR payment reminder message instead of an awkward phone call.",
+      "field_observations": [4, 3]
+    },
+    {
+      "id": "expensive-formal-credit",
+      "problem": "Formal loans are hard to get (collateral, paperwork, interest rates) and owners do not know about refinance or concessional schemes, so they rely on informal lenders.",
+      "evidence": "NRB Chitwan-Makwanpur study: interest rates were the most critical issue (43.3% rated them bad or very bad). An earlier NRB study found a third of SMEs complained of procedural hassles and most were unaware of the government refinance scheme. An NRB P2P study put the MSME financing gap at about USD 3.6 billion.",
+      "evidence_strength": "strong",
+      "sources": [
+        "https://www.nrb.org.np/contents/uploads/2026/01/Present-Situation-of-MSMEs-in-Chitwan-and-Makwanpur-1.pdf",
+        "https://kathmandupost.com/money/2019/09/30/smes-face-procedural-hassles-on-receiving-loans-from-banks",
+        "https://kathmandupost.com/money/2024/01/30/nepal-s-central-bank-proposes-peer-to-peer-lending-to-support-msmes-growth"
+      ],
+      "sector_most_affected": "All; agri-businesses and home-based micro firms most",
+      "actionable_fix": "Keep three months of clean records (sales, expenses, bank or QR statements) before visiting a bank, and ask specifically about concessional and refinance lending for small enterprises.",
+      "field_observations": [4]
+    },
+    {
+      "id": "tax-attitudes",
+      "problem": "Tax registration, especially VAT, is seen as a cost that eats profit, so firms stay unregistered or under-invoice; this also keeps them away from bank credit, larger buyers and growth.",
+      "evidence": "World Bank Informal Sector Enterprise Survey 2024: among firms saying taxes deter registration, VAT was most cited (52.5%), then profit tax (36.5%) - small counts, not population figures. IRD and independent studies cited on NepJOL report VAT evasion and under-invoicing among SMEs. The World Bank finds formal microenterprises about six times more productive per worker, though productive firms tend to register from the start. VAT registration thresholds reported as NPR 50 lakh (goods) and NPR 30 lakh (services) a year after the 2025 Finance Act (verify with IRD each fiscal year).",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://microdata.worldbank.org/catalog/6712",
+        "https://www.nepjol.info/index.php/jdmc/article/download/89080/67713/255326",
+        "https://blogs.worldbank.org/en/endpovertyinsouthasia/what-nepal-s-smallest-businesses-reveal-",
+        "https://nepallegalfirm.pages.dev/articles/taxation-compliance-nepal-2025"
+      ],
+      "sector_most_affected": "Retail, wholesale, restaurants, services growing past the VAT threshold",
+      "actionable_fix": "List what a PAN or VAT bill unlocks (bank loans on real turnover, corporate and government buyers, tenders, trust from online customers) and price for tax from the start, so tax is part of the price rather than a cut from profit.",
+      "field_observations": [9]
+    },
+    {
+      "id": "digital-adoption",
+      "problem": "QR payments are spreading but many small shops, especially kirana stores, use them only to receive money, not to keep records, reach customers or sell online; trust and digital skills hold them back.",
+      "evidence": "A Lalbandi study of 120 businesses found digital payment users reported better sales, faster transactions and better records, with Fonepay QR most used. UNCDF notes kirana stores remain largely outside the digital ecosystem; Kathmandu Post cites digital literacy and trust as barriers and growth concentrated in cities.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://www.uncdf.org/article/7379/digitizing-msmes-kirana-stores-in-nepal",
+        "https://afi-global.org/news/digital-payments-are-driving-financial-inclusion-in-nepal/",
+        "https://kathmandupost.com/money/2025/01/01/digital-payment-is-changing-nepal",
+        "https://www.ifc.org/content/dam/ifc/doc/2025/digital-financial-services-in-nepal.pdf"
+      ],
+      "sector_most_affected": "Kirana and retail, rural and semi-urban shops",
+      "actionable_fix": "Use the QR statement as a free sales record: once a week, write down QR total plus cash total. Set up a Google Business Profile with photos, hours and phone number.",
+      "field_observations": [2, 8]
+    },
+    {
+      "id": "staff-turnover-migration",
+      "problem": "Trained staff leave within months, many for foreign employment; owners stop training because they expect people to leave.",
+      "evidence": "Nepal issued more than 839,000 labour permits for foreign employment in FY 2024-25. Bhairahawa hotel owners report only 27-30% of staff staying long-term and say training one employee costs at least Rs 1 lakh. Employers report shortages of skilled and semi-skilled workers alongside high unemployment.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://kathmandupost.com/money/2025/07/03/hotels-struggle-to-retain-staff-as-trained-workers-flock-abroad",
+        "https://kathmandupost.com/money/2026/08/16/nepal-s-labour-market-caught-between-jobless-workers-and-worker-shortages",
+        "https://kathmandupost.com/money/2026/11/12/nepal-still-has-few-large-employers-after-35-years-of-liberalisation"
+      ],
+      "sector_most_affected": "Hotels, restaurants, workshops, construction-related trades",
+      "actionable_fix": "Write the three most important jobs as one-page step lists (opening, serving or making, closing) so a new hire is useful in days, and add a small reward for staying (for example a bonus after 6 and 12 months).",
+      "field_observations": [3, 7]
+    },
+    {
+      "id": "family-governance",
+      "problem": "Most firms are family-run with no clear roles, owner salary or succession plan; family and business money are mixed, and disputes can end the business.",
+      "evidence": "A Kathmandu Post column estimates 85-90% of businesses are family-owned (no official figure) and lists unstructured governance, succession and family feuds as core risks. A 2023 study of private schools found low awareness of succession planning among owners.",
+      "evidence_strength": "weak",
+      "sources": [
+        "https://kathmandupost.com/columns/2022/06/15/challenges-of-family-owned-businesses",
+        "https://doi.org/10.1108/JARHE-04-2023-0151"
+      ],
+      "sector_most_affected": "Wholesale, retail, hotels, manufacturing family firms",
+      "actionable_fix": "Pay the owner a fixed monthly salary from the business, keep a separate business account, and hold a 30-minute family business meeting once a month with written decisions.",
+      "field_observations": [7, 4]
+    },
+    {
+      "id": "workplace-safety",
+      "problem": "Small workshops and production units rarely use protective equipment; knowing about PPE does not turn into using it.",
+      "evidence": "Studies of welders in Banepa and Bhaktapur found a gap between PPE knowledge and practice; road construction studies found many workers without proper PPE; an older Kathmandu study rated OSH in small industries unsatisfactory. The Labour Act 2017 and the 2019 national OSH policy set the framework.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://nepjol.info/index.php/IJOSH/article/download/83797/66204/250480",
+        "https://ilo.org/wcmsp5/groups/public/---ed_protect/---protrav/---safework/documents/policy/wcms_867993.pdf",
+        "https://core.ac.uk/download/357203022.pdf"
+      ],
+      "sector_most_affected": "Welding and metal workshops, furniture, construction trades, auto repair",
+      "actionable_fix": "A Rs 3,000-5,000 safety kit (gloves, goggles, masks, first-aid box, fire extinguisher) with a one-line rule posted at each machine, and the owner wearing the gear first.",
+      "field_observations": [10]
+    },
+    {
+      "id": "consumer-protection-pricing-rules",
+      "problem": "Price hikes, missing price lists and substandard goods draw official action; many owners do not know the basic consumer protection rules.",
+      "evidence": "The Department of Commerce, Supplies and Consumer Protection ordered traders to stop sudden price rises in essentials (February 2026), inspected 26 firms in one day before the elections and fined shops for failing standards; activists say the Consumer Protection Act 2018 is weakly enforced and people rarely complain.",
+      "evidence_strength": "moderate",
+      "sources": [
+        "https://kathmandupost.com/money/2026/02/05/government-warns-food-producers-traders-against-unfair-profits-as-prices-surge",
+        "https://www.b360nepal.com/detail/27808/election-season-market-crackdown-kathmandu-store-fined-as-complaints-of-black-marketing-rise",
+        "https://english.nepalnews.com/?p=177427"
+      ],
+      "sector_most_affected": "Grocery, retail, restaurants",
+      "actionable_fix": "Display a clear price list and give a bill for every sale. Raise prices openly and explain the value (better quality, faster service), never by hiding or quietly changing labels.",
+      "field_observations": [5, 2]
+    },
+    {
+      "id": "owner-stress-burnout",
+      "problem": "Owners work long hours with thin profits and constant worry about cash, with little acknowledgement of mental strain or health.",
+      "evidence": "No Nepal-wide survey found. A Republica op-ed says entrepreneurs' mental strain is unacknowledged in Nepal; a Kathmandu SME study during COVID examined coping strategies. International small-business surveys find finances are the top stressor and that owners who keep boundaries report much less burnout.",
+      "evidence_strength": "weak",
+      "sources": [
+        "https://myrepublica.nagariknetwork.com/news/scaling-up-entrepreneurship/",
+        "https://www.fortune.com/2025/09/12/we-studied-entrepreneurs-burnout-anxious-depressed-wellbeing"
+      ],
+      "sector_most_affected": "Single-owner shops, cafés, clinics, salons",
+      "actionable_fix": "One fixed weekly half-day off with a trained stand-in, a yearly health check, and a written closing time.",
+      "field_observations": [7, 10]
+    },
+    {
+      "id": "survival-mode-low-growth",
+      "problem": "Most micro firms are necessity businesses run by owners with limited business experience, earning less than a wage job and not planning to grow.",
+      "evidence": "World Bank microenterprise report: informal microenterprises are mostly necessity-driven, owners have low education and limited experience, and profits average below the minimum wage; it recommends a different approach for the minority of firms with growth potential.",
+      "evidence_strength": "strong",
+      "sources": [
+        "https://blogs.worldbank.org/en/endpovertyinsouthasia/what-nepal-s-smallest-businesses-reveal-",
+        "https://kathmandupost.com/money/2026/06/25/average-return-on-microenterprises-in-nepal-falls-below-minimum-urban-wage-reports-world-bank"
+      ],
+      "sector_most_affected": "Home-based and informal micro businesses",
+      "actionable_fix": "Compare the owner's monthly profit with what the owner could earn as wages; if it is lower, pick one growth move (price, product mix, new customer group) to test for a month.",
+      "field_observations": [4, 8]
+    },
+    {
+      "id": "weak-institutional-support",
+      "problem": "Support programmes do not reach or fit small owners; frequent policy changes reduce confidence.",
+      "evidence": "The NRB Chitwan-Makwanpur study found a significant gap between MSME needs and the effectiveness of institutional support, and frequent policy changes undermining confidence. Registrations of micro and small industries fell about 75% over five years.",
+      "evidence_strength": "strong",
+      "sources": [
+        "https://laganinews.com/en/2026/01/13/chitwan-makwanpurs-msme-industry-in-poor-condition-2/",
+        "https://kathmandupost.com/money/2026/07/08/nepal-s-micro-and-small-industry-registrations-plunge-75-percent-in-five-years-despite-policy-push"
+      ],
+      "sector_most_affected": "All",
+      "actionable_fix": "Join the local chamber or trade association and one peer group of similar owners; meet monthly to share prices, suppliers and what works.",
+      "field_observations": [8]
+    },
+    {
+      "id": "skills-and-records-gap",
+      "problem": "Owners are stronger at day-to-day cash handling than at planning, costing and reading numbers; record keeping is patchy.",
+      "evidence": "A Lekhnath (Kaski) study found moderate to high financial literacy but strength concentrated in planning and liquidity, recommending literacy and digital finance training; NepJOL studies link record keeping to performance.",
+      "evidence_strength": "weak",
+      "sources": [
+        "https://nepjol.info/index.php/njf2/article/view/96198",
+        "https://nepjol.info/index.php/amcjd/article/download/91976/69937/263874"
+      ],
+      "sector_most_affected": "All",
+      "actionable_fix": "A one-page daily cash sheet (opening cash, sales by cash and QR, expenses, udharo given and received, closing cash) filled in every evening in five minutes.",
+      "field_observations": [4]
+    },
+    {
+      "id": "peer-learning",
+      "problem": "Owners rarely study or copy what successful nearby businesses do differently (service, display, pricing, cleanliness).",
+      "evidence": "No direct Nepal survey found. Consistent with the NRB finding of low engagement with support programmes and with the World Bank point that productive firms behave differently from the start.",
+      "evidence_strength": "weak",
+      "sources": [
+        "https://blogs.worldbank.org/en/endpovertyinsouthasia/what-nepal-s-smallest-businesses-reveal-"
+      ],
+      "sector_most_affected": "All",
+      "actionable_fix": "Visit the busiest similar business nearby as a customer, note five things they do differently, and copy one this week.",
+      "field_observations": [8]
+    }
+  ],
+  "field_observations": [
+    { "n": 1, "text": "Poor attention to hygiene and cleanliness", "web_support": "strong", "matched_findings": ["hygiene-food-safety"] },
+    { "n": 2, "text": "Poor understanding of customer expectations", "web_support": "moderate", "matched_findings": ["customer-service", "digital-adoption", "consumer-protection-pricing-rules"] },
+    { "n": 3, "text": "Low confidence and negotiation skills", "web_support": "weak (indirect: credit given to compete instead of price; supplier and staff dependence)", "matched_findings": ["cash-flow-udharo", "staff-turnover-migration"] },
+    { "n": 4, "text": "Poor understanding of cost vs. profit (and cash flow)", "web_support": "moderate", "matched_findings": ["underpricing-cost-accounting", "cash-flow-udharo", "skills-and-records-gap", "survival-mode-low-growth"] },
+    { "n": 5, "text": "Hesitant to raise prices based on value provided", "web_support": "moderate (cost-plus and market-average pricing dominate)", "matched_findings": ["underpricing-cost-accounting", "consumer-protection-pricing-rules"] },
+    { "n": 6, "text": "Hesitant to upsell, pitch assertively and propose value", "web_support": "weak (no Nepal study found)", "matched_findings": [] },
+    { "n": 7, "text": "Neglecting personal grooming, health and family management", "web_support": "weak", "matched_findings": ["owner-stress-burnout", "family-governance"] },
+    { "n": 8, "text": "Ignoring successful nearby peer role models", "web_support": "weak", "matched_findings": ["peer-learning", "weak-institutional-support"] },
+    { "n": 9, "text": "Viewing tax as eroding profit instead of growing top-line income", "web_support": "moderate", "matched_findings": ["tax-attitudes"] },
+    { "n": 10, "text": "Neglecting safety (owner health, consumer safety, PPE)", "web_support": "moderate", "matched_findings": ["workplace-safety", "hygiene-food-safety", "owner-stress-burnout"] }
+  ],
+  "gaps": [
+    "No Nepal-wide survey on owner burnout or health.",
+    "No Nepal data on upselling, negotiation confidence or sales skills.",
+    "No quantitative data on the total value of udharo owed to small shops.",
+    "Customer-service evidence is from chains, restaurants and tourism, not small shops specifically.",
+    "FNCCI and CNI research on these topics did not surface in the scan; check their publications directly."
+  ]
+}

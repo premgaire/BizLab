@@ -3,6 +3,7 @@
  *   POST /api/chat          the AI Study Assistant (src/components/ChatWidget.astro)
  *   POST /api/pitch-roast   PitchReady investor feedback (src/pages/toolkit/pitchready.astro)
  *   POST /api/comeback-coach  Comeback Lab writing feedback (src/lib/comeback/builder.ts)
+ *   /api/research/*         anonymous research surveys on D1 (worker/research.ts)
  *
  * Static files are served by Cloudflare before this script runs, so the Worker
  * only sees the API routes and requests that match no file.
@@ -11,8 +12,12 @@
  *   GEMINI_API_KEY  secret, required for AI answers. Without it the route still
  *                   answers, with links to the most relevant BizLab pages.
  *   GEMINI_MODEL    optional text variable, tried first. Default chain: gemini-3.5-flash-lite, then gemini-flash-latest.
+ *   DB                  D1 binding for research surveys (wrangler.jsonc); RESEARCH_EXPORT_KEY secret for CSV export.
+ *                       See docs/RESEARCH_SETUP.md.
  * See CHATBOT_SETUP.md.
  */
+
+import { handleResearch, type D1Database } from './research';
 
 interface AssetsBinding {
   fetch(input: Request | string | URL, init?: RequestInit): Promise<Response>;
@@ -21,6 +26,8 @@ interface Env {
   ASSETS: AssetsBinding;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  DB?: D1Database;
+  RESEARCH_EXPORT_KEY?: string;
 }
 interface ChatDoc {
   id: string;
@@ -690,6 +697,10 @@ export default {
     if (url.pathname === '/api/chat' || url.pathname === '/api/chat/') return handleChat(request, env);
     if (url.pathname === '/api/pitch-roast' || url.pathname === '/api/pitch-roast/') return handlePitch(request, env);
     if (url.pathname === '/api/comeback-coach' || url.pathname === '/api/comeback-coach/') return handleCoach(request, env);
+    if (url.pathname.startsWith('/api/research/')) {
+      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'; // memory only, never stored
+      return handleResearch(request, env, url, { json, foreign: foreignOrigin(request), limited: () => rateLimited(`r:${ip}`, 60) });
+    }
     const moved = legacyRedirect(url.pathname);
     if (moved) return Response.redirect(new URL(moved + url.search, url.origin).toString(), 301);
     return env.ASSETS.fetch(request);

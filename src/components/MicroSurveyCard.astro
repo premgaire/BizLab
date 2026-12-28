@@ -1,0 +1,246 @@
+---
+/**
+ * Research Pulse: an inline, skippable micro-survey card (never a popup).
+ * Shows 1-2 unanswered questions from the active theme per page view, keyed to an anonymous
+ * random ID in localStorage. Hidden when the research API is offline or no theme is active.
+ * Themes: src/data/research/themes.json · API: worker/research.ts
+ */
+interface Props { variant?: 'inline' | 'hub'; class?: string }
+const { variant = 'inline', class: cls } = Astro.props;
+---
+<section class:list={['bz-pulse no-print', cls]} data-pulse data-variant={variant} hidden aria-labelledby="bz-pulse-h">
+  <div class="rounded-2xl border border-line bg-white p-5 shadow-sm md:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p id="bz-pulse-h" class="text-xs font-bold uppercase tracking-[0.14em] text-cobalt"><span aria-hidden="true">🔬</span> Research Pulse</p>
+      <p class="text-xs text-muted" data-p="progress"></p>
+    </div>
+    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas" aria-hidden="true"><div class="h-full rounded-full bg-cobalt transition-[width]" style="width:0%" data-p="bar"></div></div>
+
+    <div data-p="ask">
+      <p class="mt-4 text-base font-semibold leading-snug text-navy md:text-lg" data-p="q" id="bz-pulse-q"></p>
+      <div class="mt-3" role="group" aria-labelledby="bz-pulse-q" data-p="opts"></div>
+      <p class="mt-2 text-xs text-rose-700" data-p="err" hidden>Could not save that answer. Please try again in a moment.</p>
+    </div>
+
+    <div data-p="pause" hidden>
+      <p class="mt-4 font-semibold text-navy">Thank you. That's all for this visit.</p>
+      <p class="mt-1 text-sm text-muted">We'll ask the next question when you come back. <button type="button" class="font-semibold text-cobalt underline-offset-2 hover:underline" data-p="more">Answer one more now</button></p>
+    </div>
+
+    <div data-p="done" hidden>
+      <p class="mt-4 text-lg font-bold text-navy">Thank you for completing the Research Pulse! 🙏</p>
+      <p class="mt-1 text-sm text-muted">Your anonymous answers now count toward <span data-p="target">385</span> complete responses from Nepali businesses.</p>
+      <a href="/toolkit/sme-reset/#benchmark" class="btn-primary mt-3 no-underline">See the live benchmark →</a>
+    </div>
+
+    <div data-p="out" hidden>
+      <p class="mt-4 font-semibold text-navy">Thanks for letting us know.</p>
+      <p class="mt-1 text-sm text-muted">This survey is for people who run or manage a business, so we won't ask you again. Try the <a href="/toolkit/sme-reset/">7-day Profit &amp; Respect Reset</a> instead.</p>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3">
+      <p class="text-[11px] leading-snug text-muted">Anonymous academic research by BizLab — no name, email or IP stored. <a href="/toolkit/sme-reset/#research" class="text-muted underline">About this research</a></p>
+      <div class="flex gap-3 text-xs font-semibold" data-p="controls">
+        <button type="button" class="text-muted hover:text-navy" data-p="skip">Skip</button>
+        <button type="button" class="text-muted hover:text-navy" data-p="close">Close for today</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .bz-pulse-likert { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+  .bz-pulse-likert button { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-height: 3rem; border: 1px solid var(--color-line); border-radius: 0.6rem; background: #fff; padding: 0.4rem 0.2rem; font-weight: 700; color: var(--color-navy); }
+  .bz-pulse-likert button span { font-size: 0.62rem; font-weight: 500; line-height: 1.15; color: var(--color-muted); text-align: center; }
+  .bz-pulse-choice { display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+  .bz-pulse-choice button { border: 1px solid var(--color-line); border-radius: 0.6rem; background: #fff; padding: 0.55rem 0.7rem; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--color-navy); min-height: 2.75rem; }
+  .bz-pulse-likert button:hover, .bz-pulse-choice button:hover { border-color: var(--color-cobalt); background: var(--color-indigo-soft); }
+  .bz-pulse button:disabled { opacity: 0.6; cursor: wait; }
+  @media (max-width: 420px) { .bz-pulse-likert button span { display: none; } }
+  .bz-pulse-ends { display: none; justify-content: space-between; margin-top: 0.3rem; font-size: 0.68rem; color: var(--color-muted); }
+  @media (max-width: 420px) { .bz-pulse-ends { display: flex; } }
+</style>
+
+<script>
+  import { award, REWARDS } from '../lib/bizlab-xp';
+  import { nepalDay } from '../lib/research';
+
+  interface Q { id: string; order: number; type: 'likert_5' | 'single_choice' | 'short_context'; construct: string; text: string; options?: { code: number; label: string }[] }
+  interface ActiveTheme { themeId: string; targetSample: number; scale?: Record<string, string>; eligibility?: { questionId: string; excludeCodes: number[] }; questions: Q[] }
+  interface Local { answered: string[]; done?: boolean; ineligible?: boolean; closedDay?: string; thanked?: boolean }
+
+  const RID_KEY = 'bizlab_respondent_id';
+  const STATE_KEY = 'bizlab_research';
+  const PER_VISIT = 2;
+
+  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
+  let memRid = '';
+  function respondentId(): string {
+    let id = get(RID_KEY) || memRid;
+    if (!id) {
+      id = typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
+      memRid = id;
+      set(RID_KEY, id);
+    }
+    return id;
+  }
+  function loadAll(): Record<string, Local> { try { return JSON.parse(get(STATE_KEY) || '{}'); } catch { return {}; } }
+  function saveLocal(themeId: string, s: Local) { const all = loadAll(); all[themeId] = s; set(STATE_KEY, JSON.stringify(all)); }
+
+  async function init(root: HTMLElement) {
+    const hub = root.dataset.variant === 'hub';
+    let data: { active: boolean; theme?: ActiveTheme; completedCount?: number };
+    try {
+      const r = await fetch('/api/research/active', { headers: { accept: 'application/json' } });
+      if (!r.ok) return;
+      data = await r.json();
+    } catch { return; }
+    if (!data.active || !data.theme) return;
+    const theme = data.theme;
+    const qs = [...theme.questions].sort((a, b) => a.order - b.order);
+    const stored = loadAll()[theme.themeId];
+    const local: Local = { ...stored, answered: stored?.answered ?? [] };
+    const today = nepalDay();
+
+    const el = <T extends HTMLElement = HTMLElement>(k: string) => root.querySelector<T>(`[data-p="${k}"]`)!;
+    const show = (k: 'ask' | 'pause' | 'done' | 'out') => {
+      (['ask', 'pause', 'done', 'out'] as const).forEach((x) => (el(x).hidden = x !== k));
+      el('controls').hidden = k !== 'ask' && k !== 'pause';
+      el('skip').hidden = k !== 'ask';
+    };
+    el('target').textContent = String(theme.targetSample);
+
+    // Who sees the card on this view.
+    if (local.ineligible) return;
+    if (local.done) {
+      if (!hub && local.thanked) return;
+      root.hidden = false;
+      paintProgress();
+      show('done');
+      local.thanked = true; saveLocal(theme.themeId, local);
+      return;
+    }
+    if (local.closedDay === today && !hub) return;
+
+    let answeredThisView = 0;
+    const skipped = new Set<string>();
+    root.hidden = false;
+
+    function paintProgress() {
+      const n = local.answered.length;
+      const pos = Math.min(n + 1, qs.length);
+      el('progress').textContent = local.done ? `All ${qs.length} questions answered` : `Question ${pos} of ${qs.length} • Help us reach ${theme.targetSample} responses`;
+      el('bar').style.width = `${Math.round((n / qs.length) * 100)}%`;
+    }
+    function nextQuestion(): Q | undefined {
+      const open = qs.filter((q) => !local.answered.includes(q.id));
+      return open.find((q) => !skipped.has(q.id)) ?? undefined;
+    }
+    function render() {
+      paintProgress();
+      const q = nextQuestion();
+      if (!q) { show('pause'); el<HTMLButtonElement>('more').hidden = true; return; }
+      if (answeredThisView >= PER_VISIT) { show('pause'); el<HTMLButtonElement>('more').hidden = false; return; }
+      show('ask');
+      el('err').hidden = true;
+      el('q').textContent = q.text;
+      const box = el('opts');
+      box.replaceChildren();
+      if (q.type === 'likert_5') {
+        const wrap = document.createElement('div');
+        wrap.className = 'bz-pulse-likert';
+        for (let v = 1; v <= 5; v++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = String(v);
+          const s = document.createElement('span');
+          s.textContent = theme.scale?.[String(v)] ?? '';
+          b.append(s);
+          b.setAttribute('aria-label', `${v}: ${theme.scale?.[String(v)] ?? ''}`);
+          b.addEventListener('click', () => answer(q, v));
+          wrap.append(b);
+        }
+        const ends = document.createElement('div');
+        ends.className = 'bz-pulse-ends';
+        ends.innerHTML = '<span></span><span></span>';
+        ends.children[0].textContent = `1 = ${theme.scale?.['1'] ?? 'Strongly disagree'}`;
+        ends.children[1].textContent = `5 = ${theme.scale?.['5'] ?? 'Strongly agree'}`;
+        box.append(wrap, ends);
+      } else if (q.type === 'single_choice') {
+        const wrap = document.createElement('div');
+        wrap.className = 'bz-pulse-choice';
+        for (const o of q.options ?? []) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = o.label;
+          b.addEventListener('click', () => answer(q, o.code));
+          wrap.append(b);
+        }
+        box.append(wrap);
+      } else {
+        const f = document.createElement('form');
+        f.className = 'flex gap-2';
+        f.innerHTML = '<input class="field flex-1" maxlength="80" aria-label="Your answer" /><button class="btn-primary" type="submit">Save</button>';
+        f.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = (f.querySelector('input') as HTMLInputElement).value.trim();
+          if (v) answer(q, v);
+        });
+        box.append(f);
+      }
+    }
+
+    async function answer(q: Q, value: number | string) {
+      root.querySelectorAll<HTMLButtonElement>('[data-p="opts"] button').forEach((b) => (b.disabled = true));
+      try {
+        const r = await fetch('/api/research/answer', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ themeId: theme.themeId, respondentId: respondentId(), answers: [{ questionId: q.id, value }] }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        const res = (await r.json()) as { answeredIds: string[]; complete: boolean; ineligible: boolean };
+        local.answered = [...new Set([...local.answered, ...res.answeredIds])];
+        answeredThisView++;
+        if (res.ineligible) {
+          local.ineligible = true;
+          saveLocal(theme.themeId, local);
+          show('out');
+          return;
+        }
+        if (res.complete) {
+          local.done = true;
+          local.thanked = true;
+          saveLocal(theme.themeId, local);
+          award(`research:${theme.themeId}`, REWARDS.researchComplete, 'Research Pulse complete');
+          paintProgress();
+          show('done');
+          return;
+        }
+        saveLocal(theme.themeId, local);
+        render();
+      } catch {
+        el('err').hidden = false;
+        root.querySelectorAll<HTMLButtonElement>('[data-p="opts"] button').forEach((b) => (b.disabled = false));
+      }
+    }
+
+    el('skip').addEventListener('click', () => {
+      const q = nextQuestion();
+      if (q) skipped.add(q.id);
+      render();
+    });
+    el('close').addEventListener('click', () => {
+      local.closedDay = today;
+      saveLocal(theme.themeId, local);
+      root.hidden = true;
+    });
+    el('more').addEventListener('click', () => { answeredThisView = 0; render(); });
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pulse]').forEach((root) => void init(root));
+</script>

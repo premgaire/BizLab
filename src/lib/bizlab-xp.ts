@@ -26,6 +26,7 @@ export const REWARDS = {
   comebackDay: 30,
   comebackFinish: 150,
   dailyChallenge: 15,
+  researchComplete: 30, // all items of the active research theme answered
 } as const;
 
 export const RANKS = [
@@ -61,6 +62,7 @@ export const BADGES: { id: string; label: string; icon: string; how: string; tes
   { id: 'business-doctor', label: 'Business Doctor', icon: '🩺', how: 'Complete an SME-Meter check', test: has('sme:') },
   { id: 'pitch-ready', label: 'Pitch Ready', icon: '🎤', how: 'Score 75+ on PitchReady', test: has('pitch75') },
   { id: 'comeback-finisher', label: 'Comeback Finisher', icon: '🏁', how: 'Complete Day 14 of the Comeback Lab', test: has('comeback-finish:') },
+  { id: 'research-contributor', label: 'Research Contributor', icon: '🔬', how: 'Complete a BizLab Research Pulse survey', test: has('research:') },
   { id: 'streak-keeper', label: 'Streak Keeper', icon: '🔥', how: 'Keep a 3-day Daily Challenge streak', test: has('streak:3') },
 ];
 

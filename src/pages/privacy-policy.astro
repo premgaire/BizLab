@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../lib/site';
-const updated = '23 December 2026';
+const updated = '28 December 2026';
 ---
 <Base title="Privacy Policy" description="How BizLab handles data, cookies and advertising.">
   <PageHeader eyebrow="Legal" title="Privacy Policy" lede={`Last updated: ${updated}`} />
@@ -10,9 +10,11 @@ const updated = '23 December 2026';
     <div class="reading">
       <p>BizLab ({SITE.url}) is an educational website founded and edited by {SITE.founder.name}. This policy explains what data is collected when you use the site.</p>
       <h2>Information we collect</h2>
-      <p>BizLab has no user accounts and does not ask you to submit personal information. If you email us, we use your email address and message only to reply. BizLab does not sell, rent or trade personal data, and it does not keep a database of visitors: your tool entries, progress and saved items stay in your own browser and are not stored on BizLab's servers.</p>
+      <p>BizLab has no user accounts and does not ask you to submit personal information. If you email us, we use your email address and message only to reply. BizLab does not sell, rent or trade personal data, and it does not keep a database of visitors: your tool entries, progress and saved items stay in your own browser and are not stored on BizLab's servers. The only exception is the optional, anonymous Research Pulse survey described below.</p>
       <h2>Tools and calculators</h2>
       <p>The toolkit calculators run entirely in your browser. The canvases, SimLab, SME-Meter, PitchReady, CaseDeck and Comeback Lab save your entries and progress in your browser's local storage so you can return to them. BizLab also uses local storage to remember the last page you visited (for the "Continue" bar), the textbook pages you have read, the items you save to My BizLab, your daily challenge streak and any target date you set. This data never leaves your device, and you can delete it with each tool's Clear or Start over button, or by clearing your browser data.</p>
+      <h2 id="research">Research Pulse survey (anonymous)</h2>
+      <p>Some pages show a small, optional Research Pulse card with one or two questions for business owners. If you answer, your answer is sent to BizLab and stored in a Cloudflare D1 database together with a random ID that your browser creates (kept in local storage as <code>bizlab_respondent_id</code>) so that answers from different visits can be joined into one anonymous record. We do not store your name, email, phone number, IP address or browser details with your answers, and we never ask for them. Your IP address is used briefly in memory to stop abuse and is not saved. Only combined results are shown publicly, and only after at least ten complete responses; anonymous combined data may be published or shared with other researchers. Because answers are anonymous we cannot identify or delete one person's answers, so please skip any question you prefer not to answer. When you press Print on a Profit &amp; Respect Reset template, BizLab adds one to an anonymous daily count for that template. <a href="/toolkit/sme-reset/#research">More about the study</a>.</p>
       <h2 id="updates">Weekly updates</h2>
       <p>If you sign up for the weekly update in the site footer, your email address goes to the email service that sends the update, and is used only for that. Every email has an unsubscribe link. Until a service is connected, the signup button opens your own email app instead and nothing is sent unless you send the email.</p>
       <h2 id="ai-assistant">AI features: Study Assistant, PitchReady and Comeback Lab coach</h2>
