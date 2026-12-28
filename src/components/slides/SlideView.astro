@@ -1,0 +1,163 @@
+---
+/**
+ * One slide, rendered from its JSON definition (see the slides collection in src/content.config.ts).
+ * Sizes are in container units (cqi) so a slide scales with the stage: projector, laptop,
+ * the overview grid and print all use the same markup.
+ */
+import { inline, type Slide } from '../../lib/slides';
+
+interface QrBlock { svg: string; url: string; caption: string }
+interface LinkItem { label: string; href: string; icon: string }
+interface Props {
+  slide: Slide;
+  n: number;
+  total: number;
+  footer: string;
+  /** Title slide: follow-along QR. Close slide: the class-action QR. */
+  qr?: QrBlock;
+  /** Close slide: where to go next. */
+  actionsLinks?: LinkItem[];
+}
+const { slide: s, n, total, footer, qr, actionsLinks = [] } = Astro.props;
+const label = `Slide ${n} of ${total}`;
+const md = inline;
+---
+<section
+  class:list={['sl-slide', `sl-l-${s.layout}`]}
+  data-slide={n}
+  aria-roledescription="slide"
+  aria-label={label}
+>
+  {s.layout === 'title' ? (
+    <div class="sl-title-wrap">
+      <div class="min-w-0">
+        {s.kicker && <p class="sl-kicker">{s.kicker}</p>}
+        <h1 class="sl-h1" set:html={md(s.title)} />
+        {s.subtitle && <p class="sl-sub" set:html={md(s.subtitle)} />}
+      </div>
+      {qr && (
+        <figure class="sl-qr sl-qr-sm">
+          <div class="sl-qr-img" set:html={qr.svg} />
+          <figcaption>{qr.caption}</figcaption>
+        </figure>
+      )}
+    </div>
+  ) : (
+    <>
+      {s.kicker && <p class="sl-kicker">{s.kicker}</p>}
+      {'title' in s && s.title && s.layout !== 'statement' && <h2 class="sl-h2" set:html={md(s.title)} />}
+      <div class="sl-body">
+        {s.layout === 'bullets' && (
+          <>
+            <ul class="sl-bullets">{s.bullets.map((b) => <li set:html={md(b)} />)}</ul>
+            {s.aside && <p class="sl-aside" set:html={md(s.aside)} />}
+          </>
+        )}
+
+        {s.layout === 'cards' && (
+          <>
+            <ul class="sl-cards" style={`--cols:${s.columns}`}>
+              {s.cards.map((c) => (
+                <li class="sl-card">
+                  {c.tag && <span class:list={['sl-tag', c.tag.toLowerCase() === 'external' && 'is-alt']}>{c.tag}</span>}
+                  <h3 set:html={md(c.heading)} />
+                  <p set:html={md(c.text)} />
+                </li>
+              ))}
+            </ul>
+            {s.aside && <p class="sl-aside" set:html={md(s.aside)} />}
+          </>
+        )}
+
+        {s.layout === 'flow' && (
+          <>
+            <ol class="sl-flow" style={`--steps:${s.steps.length}`}>
+              {s.steps.map((st, i) => (
+                <li class="sl-step">
+                  <span class="sl-step-n">{i + 1}</span>
+                  <strong set:html={md(st.label)} />
+                  {st.sub && <span class="sl-step-sub" set:html={md(st.sub)} />}
+                </li>
+              ))}
+            </ol>
+            {s.caption && <p class="sl-aside" set:html={md(s.caption)} />}
+          </>
+        )}
+
+        {s.layout === 'table' && (
+          <div class="sl-table-wrap">
+            <table class="sl-table">
+              <thead><tr>{s.headers.map((h) => <th scope="col" set:html={md(h)} />)}</tr></thead>
+              <tbody>
+                {s.rows.map((r) => (
+                  <tr>{r.map((cell, i) => (i === 0 ? <th scope="row" set:html={md(cell)} /> : <td set:html={md(cell)} />))}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {s.layout === 'compare' && (
+          <>
+            <div class="sl-compare" style={`--cols:${s.columns.length}`}>
+              {s.columns.map((c, i) => (
+                <div class:list={['sl-col', i === s.columns.length - 1 && 'is-alt']}>
+                  <h3 set:html={md(c.heading)} />
+                  <ul>{c.items.map((it) => <li set:html={md(it)} />)}</ul>
+                </div>
+              ))}
+            </div>
+            {(s.aside || s.link) && (
+              <div class="sl-aside sl-aside-row">
+                {s.aside && <p set:html={md(s.aside)} />}
+                {s.link && <a class="sl-btn" href={s.link.href}>{s.link.label} →</a>}
+              </div>
+            )}
+          </>
+        )}
+
+        {s.layout === 'statement' && (
+          <blockquote class="sl-statement">
+            <p set:html={md(s.text)} />
+            {s.cite && <cite>{s.cite}</cite>}
+          </blockquote>
+        )}
+
+        {s.layout === 'activity' && (
+          <div class="sl-activity">
+            <blockquote class="sl-prompt" set:html={md(s.prompt)} />
+            <div class="sl-act-side">
+              {s.minutes && (
+                <button type="button" class="sl-timer sl-noprint" data-timer={s.minutes * 60} aria-live="polite">
+                  <span data-timer-label>Start {s.minutes}-min timer</span>
+                </button>
+              )}
+              {s.steps.length > 0 && <ol class="sl-act-steps">{s.steps.map((st) => <li set:html={md(st)} />)}</ol>}
+              {s.link && <a class="sl-btn" href={s.link.href}>{s.link.label} →</a>}
+            </div>
+          </div>
+        )}
+
+        {s.layout === 'close' && (
+          <div class="sl-close">
+            <div class="min-w-0">
+              {s.actions.length > 0 && <ol class="sl-actions">{s.actions.map((a) => <li set:html={md(a)} />)}</ol>}
+              <ul class="sl-links">
+                {actionsLinks.map((l) => (
+                  <li><a class="sl-link" href={l.href}><span aria-hidden="true">{l.icon}</span>{l.label}</a></li>
+                ))}
+              </ul>
+            </div>
+            {qr && (
+              <figure class="sl-qr">
+                <div class="sl-qr-img" set:html={qr.svg} />
+                <figcaption>{s.subtitle ?? qr.caption}<span>{new URL(qr.url).host}</span></figcaption>
+              </figure>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  )}
+  <footer class="sl-foot" aria-hidden="true"><span>{footer}</span><span class="sl-foot-n">{n} / {total}</span></footer>
+</section>

@@ -1,0 +1,256 @@
+{
+  "title": "Foundations of Entrepreneurship",
+  "course": "mgt115",
+  "courseId": "bba",
+  "unit": 1,
+  "description": "Projector slides for MGT 115 Unit 1: meaning of entrepreneurship and innovation, the entrepreneurial mindset, types of entrepreneurship, entrepreneur vs manager, Drucker's seven sources, disruptive innovation and Nepal's entrepreneurial ecosystem.",
+  "hours": 7,
+  "links": {
+    "textbook": { "label": "Chapter 1 in the textbook", "href": "/academics/courses/entrepreneurship-innovation-bba/meaning-of-entrepreneurship/" },
+    "case": { "label": "eSewa and F1Soft case", "href": "/cases/esewa-f1soft-biswas-dhakal/" },
+    "tool": { "label": "Entrepreneurial self-assessment", "href": "/toolkit/entrepreneurial-self-assessment/" },
+    "drill": { "label": "5-question CaseDeck drill", "href": "/toolkit/casedeck/?deck=entrepreneurship&mode=drill" },
+    "comeback": { "label": "14-day Comeback Lab", "href": "/comeback/mgt115/" }
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "kicker": "MGT 115 · Unit 1 · 7 teaching hours",
+      "title": "Foundations of Entrepreneurship",
+      "subtitle": "Who entrepreneurs are, where opportunities come from, and why it matters for Nepal.",
+      "notes": [
+        "Welcome the class. This unit covers syllabus topics 1.1 to 1.9 across seven hours, so these slides work as one session or can be split at slide 8 (the activity).",
+        "Students can scan the QR code to follow on their phones. The slides swipe on a phone and work offline once loaded."
+      ]
+    },
+    {
+      "layout": "flow",
+      "kicker": "Today's map",
+      "title": "A person meets an opportunity and creates new value",
+      "steps": [
+        { "label": "Person", "sub": "Entrepreneur, intrapreneur, social entrepreneur" },
+        { "label": "Opportunity", "sub": "Drucker's seven sources" },
+        { "label": "New value", "sub": "Product, process or business model" },
+        { "label": "Development", "sub": "Jobs, GDP, taxes, regional balance" }
+      ],
+      "caption": "All of it happens inside an **ecosystem**: incubators, accelerators, investors, policy makers and culture.",
+      "notes": [
+        "This is Figure 1.1 in the textbook. Shane and Venkataraman (2000) describe entrepreneurship as the meeting of an enterprising individual and a valuable opportunity.",
+        "The ecosystem can speed up or block the creation of new value. We come back to it on slide 13.",
+        "Ask: which of these four boxes is hardest in Nepal today? Hold the answers for the end of the class."
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "1.1 Meaning",
+      "title": "What is entrepreneurship?",
+      "columns": 3,
+      "cards": [
+        { "heading": "Schumpeter (1934)", "text": "Purposeful, systematic **innovation**: doing things not generally done in ordinary business." },
+        { "heading": "Drucker (1985)", "text": "Allocating resources to **opportunity** rather than to problems." },
+        { "heading": "Stevenson & Jarillo (1990)", "text": "Pursuing opportunity **without regard to resources** you currently control." }
+      ],
+      "aside": "**Synthesis:** recognise an opportunity, mobilise resources beyond your control, and create economic or social value through innovation, while bearing calculated risk.",
+      "notes": [
+        "The word comes from the French entreprendre, 'to undertake'. Cantillon (around 1755) described the entrepreneur as someone who buys at a known price and sells at an uncertain one, so bears risk.",
+        "Exam tip from the textbook: a strong answer quotes at least two definitions and then synthesises them, as the box at the bottom does.",
+        "Four clarifications: anyone who creates a startup is an entrepreneur; an entrepreneur need not start a new firm (intrapreneurs); need not invent (Pathao and inDrive did not invent motorcycles or taxis); and need not be driven only by profit (social entrepreneurs)."
+      ]
+    },
+    {
+      "layout": "flow",
+      "kicker": "1.1 Creativity, invention, innovation",
+      "title": "Ideas become value in four steps",
+      "steps": [
+        { "label": "Creativity", "sub": "A new idea · in the mind" },
+        { "label": "Invention", "sub": "A new thing · in the lab" },
+        { "label": "Innovation", "sub": "New value that sells · in the market" },
+        { "label": "Diffusion", "sub": "Adopted by many · in society" }
+      ],
+      "caption": "Invention is measured by **technical feasibility**. Innovation is measured by **customer adoption** and revenue or impact.",
+      "notes": [
+        "Table 1.1 contrasts invention and innovation. Example: the lithium-ion cell is an invention; a cheaper electric two-wheeler battery pack sold through dealers in the Terai is an innovation.",
+        "Schumpeter's five 'new combinations': a new good, a new method of production, a new market, a new source of supply, and a new organisation of an industry.",
+        "Sawhney, Wolcott and Arroniz (2006): business innovation is about new value, not new things. Nepal's community forestry programme is an institutional innovation with no laboratory at all."
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "1.2 The entrepreneurial mindset",
+      "title": "Effectuation: how expert entrepreneurs think",
+      "columns": 3,
+      "cards": [
+        { "heading": "Bird in hand", "text": "Start with who you are, what you know and whom you know." },
+        { "heading": "Affordable loss", "text": "Risk only what you can afford to lose: test a pickle brand with NPR 30,000 first." },
+        { "heading": "Crazy quilt", "text": "Build partnerships with people who pre-commit." },
+        { "heading": "Lemonade", "text": "Use surprises: Kathmandu restaurants pivoted to delivery kits in lockdown." },
+        { "heading": "Pilot in the plane", "text": "Focus on what you control and co-create the future." }
+      ],
+      "notes": [
+        "Saras Sarasvathy (2001) found that expert entrepreneurs rarely follow causal logic (set a goal, then find the means). They start from the means they have and let goals emerge.",
+        "Table 1.2, causal vs effectual: given goal vs given means; expected return vs affordable loss; competitive analysis vs partnerships; avoid surprises vs leverage them; predict the future vs create it.",
+        "Three schools of starting a venture: 'Just do it' (chaos), 'Launch a rocket ship' (rigid plan), and 'Drive a car' (set a destination, test the route, steer). The last is the Lean Startup logic of Unit 3."
+      ]
+    },
+    {
+      "layout": "table",
+      "kicker": "1.2 Myths and realities",
+      "title": "Five myths that stop young founders",
+      "headers": ["Myth", "What the research says"],
+      "rows": [
+        ["Entrepreneurs are born, not made", "Anyone can become one; environment, experience and education decide"],
+        ["Entrepreneurs are gamblers", "Most are moderate, **calculated** risk takers who test assumptions"],
+        ["It's all about money", "Top motives: be your own boss and pursue your own ideas"],
+        ["You must be young", "Average successful high-growth founder in the US is **45**"],
+        ["A great idea is enough", "Timing, team and execution matter more (Bill Gross, 200+ firms)"]
+      ],
+      "notes": [
+        "Age figure: Azoulay, Jones, Kim and Miranda (2018). The most active age for business ownership is 35 to 45.",
+        "Two more myths in the textbook: successful entrepreneurs are dropouts (most tech founders hold degrees), and entrepreneurship needs a lot of capital (capital follows traction more often than it precedes it).",
+        "Barringer and Ireland's four primary characteristics: passion for the business, product and customer focus, tenacity despite failure, and execution intelligence.",
+        "Optional: students take the entrepreneurial self-assessment on their phones (Classroom Workshop 1.1, 20 minutes)."
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "1.3 Types of entrepreneurship",
+      "title": "Four types, four growth logics",
+      "columns": 4,
+      "cards": [
+        { "heading": "Small business", "text": "Livelihood and independence. Known model, modest growth. A bakery in Butwal." },
+        { "heading": "Scalable startup", "text": "Searches for a repeatable, scalable model. Needs angels and VC. A digital wallet." },
+        { "heading": "Social", "text": "Social or environmental mission first; surplus reinvested. Fair-trade crafts." },
+        { "heading": "Corporate", "text": "Intrapreneurship inside an existing firm. A bank's digital spin-off." }
+      ],
+      "notes": [
+        "Steve Blank: a startup is 'an organisation formed to search for a repeatable and scalable business model'. The 4Is shorthand: Innovation, Information technology, Impact, Intent for growth.",
+        "Table 1.3: a small business may grow about 15 percent a year; a scalable startup aims to grow several times over in the same period.",
+        "Corporate entrepreneurship: F1Soft appointed chief executives for spin-off projects, a public example of rewarding intrapreneurs. Chaudhary Group's growth from textile trading into Wai Wai, hotels, cement and banking is corporate entrepreneurship at group level.",
+        "Other forms relevant to Nepal: women, rural, minority and diversity, returnee migrant and green entrepreneurship."
+      ]
+    },
+    {
+      "layout": "activity",
+      "kicker": "Class activity · think, pair, share",
+      "title": "Is a good employer a social entrepreneur?",
+      "minutes": 6,
+      "prompt": "A carpet-factory owner employs 400 women, pays taxes, buys raw materials locally and donates notebooks to the school where workers' children study. \"Am I not a social entrepreneur?\"",
+      "steps": [
+        "1 minute: decide alone. Yes or no?",
+        "3 minutes: convince your neighbour, using one formal definition.",
+        "2 minutes: hands up, then two pairs share."
+      ],
+      "link": { "label": "Read the full case: Kapurikant Karki", "href": "/cases/kapurikant-karki-social-enterprise/" },
+      "notes": [
+        "This is the textbook's classroom case (Ms Preeti Adhikari) and the published BizLab mini-case on Kapurikant Karki.",
+        "Answer: it turns on mission primacy. This is a responsible commercial business with social by-products and CSR. It would become a social enterprise if the social mission, such as economic empowerment of marginalised women, were the primary purpose written into its model, and if surplus were largely reinvested for impact.",
+        "Table 1.4 contrasts the two: problem solved, primary goal, use of surplus, measure of success and stakeholders served.",
+        "Definitions students can use: Dees (1998) on social entrepreneurs as change agents; Austin, Stevenson and Wei-Skillern (2006)."
+      ]
+    },
+    {
+      "layout": "table",
+      "kicker": "1.4 Entrepreneur vs manager",
+      "title": "Same resources, different logic",
+      "headers": ["", "Entrepreneur (promoter)", "Manager (trustee)"],
+      "rows": [
+        ["Driven by", "Perceived opportunity", "Resources currently controlled"],
+        ["Commits resources", "In stages, minimal exposure", "All at once, on decision"],
+        ["Controls resources", "Rents or borrows them", "Owns or employs them"],
+        ["Structure", "Flat, informal networks", "Formal hierarchy"],
+        ["Failure", "Treated as learning", "Avoided: it harms careers"]
+      ],
+      "notes": [
+        "Howard Stevenson, Harvard Business School. Table 1.5 has ten dimensions; these five carry the argument. Others: commitment to opportunity (revolutionary vs evolutionary), reward philosophy, risk, motivation, status.",
+        "Table 1.6 adds entrepreneur vs businessperson: market creator vs market player, intuitive vs calculative, people and problems vs profit.",
+        "Close with Eric Ries: entrepreneurship is also management. A startup that changes the world still has to be managed well, just with a different kind of management."
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "1.5 Drucker's seven sources",
+      "title": "Where innovative opportunities come from",
+      "columns": 4,
+      "cards": [
+        { "tag": "Internal", "heading": "The unexpected", "text": "Lockdown-era jump in digital wallet use" },
+        { "tag": "Internal", "heading": "Incongruities", "text": "Farm-gate tomato prices collapse while city prices stay high" },
+        { "tag": "Internal", "heading": "Process needs", "text": "Long permit queues → online appointments" },
+        { "tag": "Internal", "heading": "Industry change", "text": "Ride-hailing, bank mergers, EVs after tax changes" },
+        { "tag": "External", "heading": "Demographics", "text": "Ageing parents of migrant children need care" },
+        { "tag": "External", "heading": "Perception", "text": "Pride in local, organic, \"Nepali brand\" products" },
+        { "tag": "External", "heading": "New knowledge", "text": "Generative AI for Nepali-language service" }
+      ],
+      "notes": [
+        "Drucker, Innovation and Entrepreneurship (1985): most successful innovations come from a conscious, purposeful search, not flashes of genius.",
+        "The four internal sources are more reliable with shorter lead times. The three external sources take longer and are riskier.",
+        "Quick extension (Classroom Workshop 1.2, Drucker Hunt): groups pick one industry (dairy, tourism, banking, education or construction) and find one opportunity for each of the seven sources."
+      ]
+    },
+    {
+      "layout": "compare",
+      "kicker": "1.6 Disruptive vs sustaining",
+      "title": "Better for today's customers, or simpler for non-customers?",
+      "columns": [
+        { "heading": "Sustaining innovation", "items": ["Improves what mainstream customers already value", "Incremental or dramatic", "Usually wins for incumbents"] },
+        { "heading": "Disruptive innovation", "items": ["Enters at the **bottom** or creates a new market", "Starts **inferior** on traditional measures", "First users are **non-consumers** or over-served"] }
+      ],
+      "aside": "**Live tie-in:** mobile wallets against cash and cheques. How did eSewa start small and move up?",
+      "link": { "label": "Open the eSewa and F1Soft case", "href": "/cases/esewa-f1soft-biswas-dhakal/" },
+      "notes": [
+        "Clayton Christensen, The Innovator's Dilemma (1997). Low-end disruption takes incumbents' least profitable customers (steel mini-mills began with reinforcing bar). New-market disruption serves people who were not consuming at all.",
+        "Table 1.10, Bessant and Tidd's 4Ps: product, process, position and paradigm innovation.",
+        "Use the eSewa case dilemma for 3 minutes: with Khalti, IME Pay and global players circling, should F1Soft keep building the ecosystem or position eSewa for acquisition?"
+      ]
+    },
+    {
+      "layout": "compare",
+      "kicker": "1.7–1.8 Nepal",
+      "title": "Why entrepreneurship matters here, and what holds it back",
+      "columns": [
+        { "heading": "What it does for Nepal", "items": ["Jobs for the young people entering the labour market each year", "Turns remittances and savings into productive capital", "Spreads income beyond the Kathmandu valley", "Import substitution and exports cut the trade deficit"] },
+        { "heading": "What holds it back", "items": ["Collateral-based lending; small VC market", "Multiple registrations, frequent policy changes", "Brain drain and skill gaps", "Fear of failure; preference for secure jobs"] }
+      ],
+      "notes": [
+        "Section 1.7 lists ten roles: innovation and productivity, employment, capital formation, regional balance, living standards, government revenue, exports and import substitution, impact on society, impact on larger firms, and the SDGs (1, 5, 8 and 9).",
+        "Nepal context from the textbook: a lower-middle-income economy where remittances have been around a quarter of GDP and manufacturing is a small share. That makes entrepreneurship a central development strategy.",
+        "Policy: budget provisions in recent fiscal years include a Startup Board, a startup fund and concessional startup loans. Ask students to verify current provisions in the latest budget speech.",
+        "The Triple Helix model: industry, academia and government working together."
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "1.9 The entrepreneurial ecosystem",
+      "title": "Who helps a founder in Nepal?",
+      "columns": 3,
+      "cards": [
+        { "heading": "Incubators", "text": "Idea or prototype stage, months to years. University incubators such as BIC Startups." },
+        { "heading": "Accelerators", "text": "MVP with traction. Short, fixed cohorts of 3 to 6 months." },
+        { "heading": "Investors", "text": "Angels and PE/VC funds trade capital and guidance for equity." },
+        { "heading": "Policy makers", "text": "Ministry of Industry, Nepal Rastra Bank, SEBON, Startup Board." },
+        { "heading": "Academia", "text": "Pokhara University, AFU, UGC's Entrepreneurship Support Programme." },
+        { "heading": "Networks", "text": "FNCCI, CNI, NYEF, chambers, startup competitions." }
+      ],
+      "notes": [
+        "Definitions: Stam (2015), interdependent actors and factors that enable productive entrepreneurship in a territory; Isenberg (2010), six domains: policy, finance, culture, supports, human capital and markets.",
+        "Table 1.15 contrasts incubators and accelerators on stage, duration and support.",
+        "Return to the question from slide 2: which box is hardest in Nepal? Link it to the ecosystem actors here."
+      ]
+    },
+    {
+      "layout": "close",
+      "kicker": "Class action",
+      "title": "Before the next class",
+      "subtitle": "Scan to open Chapter 1 on your phone.",
+      "actions": [
+        "Read Chapter 1 and the DoodhSathi case.",
+        "Take the 5-question CaseDeck drill: aim for 4 out of 5.",
+        "Write one Drucker source you spotted in your own town."
+      ],
+      "notes": [
+        "The QR code opens the first page of Chapter 1 in the online textbook.",
+        "Chapter 1 ends with the DoodhSathi case and four critical-thinking questions that pull the whole unit together: types, Stevenson's framework, disruptive or sustaining, and ecosystem actors.",
+        "Comeback Lab is the 14-day exam-practice programme for students who want to write better long answers."
+      ]
+    }
+  ]
+}

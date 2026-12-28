@@ -8,6 +8,7 @@ import { getCases } from '../../../../lib/cases';
 import { TOOLS } from '../../../../lib/tools';
 import { DECK_FOR_COURSE, deckById } from '../../../../lib/casedeck';
 import { updatedOf } from '../../../../lib/contentDates';
+import { slidesFor, slidesHref } from '../../../../lib/slides';
 
 export async function getStaticPaths() {
   const books = await getAllTextbooks();
@@ -71,6 +72,9 @@ const other = tools.find((t) => !t.href.startsWith('/toolkit/canvas/'));
 if (other) steps.push({ kicker: 'Try the tool', title: other.label, href: other.href, icon: other.icon });
 const nextSteps = steps.slice(0, 2);
 
+const unitSlides = unit.inSyllabus ? await slidesFor(tb.course.id, d.unit) : undefined;
+const slides = unitSlides ? { href: slidesHref(unitSlides), label: `${tb.course.code} Unit ${d.unit} slides: ${unitSlides.data.title}` } : undefined;
+
 const unitCrumb = unit.inSyllabus ? `${unit.label}: ${unit.title}` : unit.label;
 const description = `${d.title}: ${unit.label} of ${tb.course.title} (${tb.course.code}), Pokhara University. Free online textbook page with downloads, tools and Nepali cases.`;
 ---
@@ -100,6 +104,7 @@ const description = `${d.title}: ${unit.label} of ${tb.course.title} (${tb.cours
   pageId={page.id}
   nextSteps={nextSteps}
   updated={updatedOf(page.filePath)}
+  slides={slides}
 >
   <Content />
 </TextbookLayout>

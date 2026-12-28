@@ -7,16 +7,31 @@ import { getDownloads } from '../../lib/downloads';
 import ProgramBadges from '../../components/ProgramBadges.astro';
 import BhmCard from '../../components/BhmCard.astro';
 import StudyMissions from '../../components/xp/StudyMissions.astro';
+import { getSlideSets, slidesHref } from '../../lib/slides';
 const academics = await getCollection('academics');
+const slideSets = await getSlideSets();
 const cards = COURSES.map((c) => {
   const e = academics.find((a) => a.id === c.id);
   const dl = getDownloads(c.slug);
   const files = dl.all.length;
-  return { ...c, entry: e, units: e?.data.units ?? [], files };
+  const slides = slideSets.filter((s) => s.data.courseId === c.id).map((s) => ({ unit: s.data.unit, href: slidesHref(s) }));
+  return { ...c, entry: e, units: e?.data.units ?? [], files, slides };
 });
 ---
 <Base title="Courses" description="Syllabus-wise outlines, study resources and cases for MBA MGT 548, BBA MGT 115 and five management courses taught at Boston International College (Pokhara University).">
   <PageHeader eyebrow="Courses" title="Seven courses, unit by unit." lede="Syllabus-wise outlines with objectives, key topics, notes, slides, past papers and cases for Pokhara University programmes taught at Boston International College, Bharatpur." />
+  <section class="container-x pt-8" aria-labelledby="slides-band-h">
+    <a href="/slides/" class="group flex flex-col gap-3 rounded-xl bg-navy px-5 py-4 text-white no-underline hover:bg-indigo hover:text-white sm:flex-row sm:items-center sm:justify-between">
+      <span class="flex items-center gap-3">
+        <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-white/10 text-lg" aria-hidden="true">▶</span>
+        <span>
+          <span id="slides-band-h" class="block font-bold">Projector slides</span>
+          <span class="block text-sm text-slate-300">Classroom mode: full screen, speaker notes and handouts, linked to the textbook, cases and tools.</span>
+        </span>
+      </span>
+      <span class="shrink-0 text-sm font-semibold text-gold">Open slides →</span>
+    </a>
+  </section>
   <section class="container-x space-y-4 py-10">
     {cards.map((c, i) => (
       <article class:list={['card grid gap-5 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]', c.flagship && 'border-indigo/30 bg-indigo-soft']}>
@@ -30,6 +45,7 @@ const cards = COURSES.map((c) => {
           <p class="mt-2 font-serif text-ink">{c.entry?.data.description ?? c.blurb}</p>
           <div class="mt-4 flex flex-wrap gap-2">
             <a href={c.href} class="btn-dark">Outline &amp; resources</a>
+            {c.slides.map((sl) => <a href={sl.href} class="btn-ghost">▶ Unit {sl.unit} slides</a>)}
             {c.files > 0 && <span class="chip self-center">{c.files} file{c.files === 1 ? '' : 's'} to download</span>}
           </div>
         </div>

@@ -1,0 +1,640 @@
+---
+/**
+ * Full-screen projector slides with a classroom toggle bar. A standalone document, without the
+ * site header, footer, chat or ads, so nothing but the slide reaches the projector.
+ *
+ * Keys: → / Space / PageDown next · ← / PageUp previous · Home / End · F full screen ·
+ * S speaker notes · G overview grid · ? shortcuts · Esc closes panels.
+ * Phones: swipe left or right. Print (Ctrl/Cmd + P): one slide per landscape page.
+ */
+import '../styles/global.css';
+import SlideView from '../components/slides/SlideView.astro';
+import { SITE } from '../lib/site';
+import { slideTitle, type Slide } from '../lib/slides';
+
+interface Pill { label: string; href: string; icon: string; current?: boolean }
+interface QrBlock { svg: string; url: string; caption: string }
+interface Props {
+  /** Browser-tab and SEO title. */
+  title: string;
+  description: string;
+  /** Shown in the bar, e.g. "MGT 115 · Unit 1". */
+  badge: string;
+  heading: string;
+  backHref: string;
+  pills: Pill[];
+  slides: Slide[];
+  footer: string;
+  titleQr?: QrBlock;
+  closeQr?: QrBlock;
+  closeLinks?: { label: string; href: string; icon: string }[];
+  jsonLd?: Record<string, unknown>;
+}
+const p = Astro.props;
+const total = p.slides.length;
+const fullTitle = `${p.title} | ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const isProd = import.meta.env.PROD;
+const { ga4MeasurementId, cloudflareBeaconToken } = SITE.analytics;
+const ga4 = isProd && /^G-[A-Z0-9]+$/.test(ga4MeasurementId) ? ga4MeasurementId : '';
+const cfBeacon = isProd && cloudflareBeaconToken ? JSON.stringify({ token: cloudflareBeaconToken }) : '';
+const notes = p.slides.map((s) => ({ title: slideTitle(s), notes: s.notes }));
+---
+<!doctype html>
+<html lang="en" class="sl-html">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={p.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={p.description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {p.jsonLd && <script type="application/ld+json" set:html={JSON.stringify(p.jsonLd)} />}
+    {ga4 && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} />}
+    {
+      ga4 && (
+        <script is:inline define:vars={{ ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', ga4, { anonymize_ip: true });
+        </script>
+      )
+    }
+    {cfBeacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cfBeacon} />}
+  </head>
+  <body class="sl-app">
+    <header class="sl-bar sl-noprint" data-bar>
+      <div class="sl-bar-id">
+        <a href={p.backHref} class="sl-back" aria-label="All slides">
+          <span aria-hidden="true">←</span><span class="sl-brand">BizLab</span>
+        </a>
+        <div class="min-w-0">
+          <p class="sl-badge">{p.badge}</p>
+          <p class="sl-heading">{p.heading}</p>
+        </div>
+      </div>
+      <nav class="sl-pills" aria-label="Classroom modes">
+        {p.pills.map((x) => (
+          <a href={x.href} class:list={['sl-pill', x.current && 'is-current']} aria-current={x.current ? 'page' : undefined}>
+            <span aria-hidden="true">{x.icon}</span>{x.label}
+          </a>
+        ))}
+      </nav>
+      <div class="sl-tools">
+        <button type="button" class="sl-icon" data-act="grid" aria-pressed="false" title="Overview grid (G)"><span aria-hidden="true">▦</span><span class="sl-tool-label">Grid</span></button>
+        <button type="button" class="sl-icon" data-act="notes" aria-pressed="false" title="Speaker notes (S)"><span aria-hidden="true">✎</span><span class="sl-tool-label">Notes</span></button>
+        <button type="button" class="sl-icon" data-act="fs" aria-pressed="false" title="Full screen (F)" hidden><span aria-hidden="true">⛶</span><span class="sl-tool-label">Full screen</span></button>
+        <button type="button" class="sl-icon" data-act="help" title="Keyboard shortcuts (?)"><span aria-hidden="true">?</span><span class="sr-only">Keyboard shortcuts</span></button>
+      </div>
+    </header>
+
+    <main class="sl-main" data-main>
+      <div class="sl-stage" data-stage role="region" aria-roledescription="carousel" aria-label={p.heading}>
+        {p.slides.map((s, i) => (
+          <SlideView
+            slide={s}
+            n={i + 1}
+            total={total}
+            footer={p.footer}
+            qr={s.layout === 'title' ? p.titleQr : s.layout === 'close' ? p.closeQr : undefined}
+            actionsLinks={s.layout === 'close' ? p.closeLinks : undefined}
+          />
+        ))}
+      </div>
+    </main>
+
+    <footer class="sl-footer sl-noprint" data-footer>
+      <button type="button" class="sl-nav" data-act="prev" aria-label="Previous slide">‹</button>
+      <p class="sl-count" aria-live="polite"><span data-count>1</span> / {total}</p>
+      <button type="button" class="sl-nav" data-act="next" aria-label="Next slide">›</button>
+      <div class="sl-progress" aria-hidden="true"><span data-progress></span></div>
+    </footer>
+
+    <aside class="sl-notes sl-noprint" data-notes hidden aria-label="Speaker notes">
+      <div class="sl-notes-head">
+        <p><strong>Speaker notes</strong> · <span data-notes-n></span></p>
+        <span class="sl-clock" data-clock title="Time since the first slide change">0:00</span>
+        <button type="button" class="sl-icon" data-act="notes" aria-label="Close notes">✕</button>
+      </div>
+      <h2 data-notes-title></h2>
+      <div data-notes-body class="sl-notes-body"></div>
+      <p class="sl-notes-next" data-notes-next></p>
+    </aside>
+
+    <div class="sl-grid sl-noprint" data-grid hidden role="dialog" aria-modal="true" aria-label="Slide overview">
+      <div class="sl-grid-head">
+        <p><strong>All slides</strong> · arrows to move, Enter to open, Esc to close</p>
+        <button type="button" class="sl-icon" data-act="grid" aria-label="Close overview">✕</button>
+      </div>
+      <ol class="sl-grid-list" data-grid-list></ol>
+    </div>
+
+    <dialog class="sl-help sl-noprint" data-help aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <dl>
+        <dt><kbd>→</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd></dt><dd>Next slide</dd>
+        <dt><kbd>←</kbd> <kbd>PgUp</kbd></dt><dd>Previous slide</dd>
+        <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First or last slide</dd>
+        <dt><kbd>F</kbd></dt><dd>Full-screen projector mode</dd>
+        <dt><kbd>S</kbd></dt><dd>Speaker notes</dd>
+        <dt><kbd>G</kbd></dt><dd>Overview grid</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close notes, grid or this box</dd>
+        <dt><kbd>Ctrl/⌘</kbd> <kbd>P</kbd></dt><dd>Print handouts, one slide per page</dd>
+      </dl>
+      <p>On a phone, swipe left or right.</p>
+      <form method="dialog"><button class="sl-btn">Close</button></form>
+    </dialog>
+
+    <script is:inline type="application/json" id="sl-notes-data" set:html={JSON.stringify(notes).replace(/</g, '\\u003c')} />
+  </body>
+</html>
+
+<script>
+  type NoteData = { title: string; notes: string[] }[];
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T & HTMLElement>(sel)!;
+  const body = document.body;
+  const slides = [...document.querySelectorAll<HTMLElement>('[data-stage] > .sl-slide')];
+  const total = slides.length;
+  const notesData = JSON.parse($('#sl-notes-data').textContent || '[]') as NoteData;
+  const notesEl = $('[data-notes]');
+  const gridEl = $('[data-grid]');
+  const help = $<HTMLDialogElement>('[data-help]') as unknown as HTMLDialogElement;
+  let cur = 0;
+  let gridIdx = 0;
+  let started = 0;
+
+  // ---- Navigation -------------------------------------------------------------------------
+  function show(i: number, dir = 0) {
+    const next = Math.max(0, Math.min(total - 1, i));
+    if (next !== cur && !started) started = Date.now();
+    slides.forEach((s, k) => {
+      const on = k === next;
+      s.classList.toggle('is-active', on);
+      s.toggleAttribute('inert', !on);
+      s.setAttribute('aria-hidden', String(!on));
+    });
+    if (dir) slides[next].style.setProperty('--dir', String(Math.sign(dir)));
+    cur = next;
+    $('[data-count]').textContent = String(cur + 1);
+    $('[data-progress]').style.width = `${((cur + 1) / total) * 100}%`;
+    $<HTMLButtonElement>('[data-act="prev"]').disabled = cur === 0;
+    $<HTMLButtonElement>('[data-act="next"]').disabled = cur === total - 1;
+    const hash = `#${cur + 1}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+    paintNotes();
+  }
+  const go = (d: number) => show(cur + d, d);
+  const fromHash = () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    return Number.isFinite(n) ? n - 1 : 0;
+  };
+
+  // ---- Speaker notes ------------------------------------------------------------------------
+  function paintNotes() {
+    if (notesEl.hidden) return;
+    const d = notesData[cur];
+    $('[data-notes-n]').textContent = `Slide ${cur + 1} of ${total}`;
+    $('[data-notes-title]').textContent = d?.title ?? '';
+    const box = $('[data-notes-body]');
+    box.replaceChildren(
+      ...(d?.notes.length ? d.notes : ['No notes for this slide.']).map((t) => {
+        const el = document.createElement('p');
+        el.textContent = t;
+        return el;
+      }),
+    );
+    const nx = notesData[cur + 1];
+    $('[data-notes-next]').textContent = nx ? `Next: ${nx.title}` : 'Last slide.';
+  }
+  function toggleNotes(force?: boolean) {
+    const open = force ?? notesEl.hidden !== false;
+    notesEl.hidden = !open;
+    body.classList.toggle('notes-open', open);
+    document.querySelectorAll('[data-act="notes"]').forEach((b) => b.setAttribute('aria-pressed', String(open)));
+    paintNotes();
+  }
+  setInterval(() => {
+    if (notesEl.hidden || !started) return;
+    const s = Math.floor((Date.now() - started) / 1000);
+    $('[data-clock]').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }, 1000);
+
+  // ---- Overview grid ------------------------------------------------------------------------
+  let gridBuilt = false;
+  function buildGrid() {
+    const list = $('[data-grid-list]');
+    slides.forEach((s, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sl-tile';
+      btn.dataset.go = String(i);
+      const frame = document.createElement('div');
+      frame.className = 'sl-tile-frame';
+      const clone = s.cloneNode(true) as HTMLElement;
+      clone.classList.add('is-active');
+      clone.removeAttribute('inert');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+      frame.append(clone);
+      const cap = document.createElement('span');
+      cap.className = 'sl-tile-cap';
+      cap.textContent = `${i + 1}. ${notesData[i]?.title ?? ''}`;
+      btn.append(frame, cap);
+      li.append(btn);
+      list.append(li);
+    });
+    gridBuilt = true;
+  }
+  const tiles = () => [...document.querySelectorAll<HTMLButtonElement>('.sl-tile')];
+  function focusTile(i: number) {
+    const t = tiles();
+    gridIdx = Math.max(0, Math.min(t.length - 1, i));
+    t.forEach((b, k) => b.classList.toggle('is-current', k === cur));
+    t[gridIdx]?.focus();
+  }
+  function toggleGrid(force?: boolean) {
+    const open = force ?? gridEl.hidden !== false;
+    if (open && !gridBuilt) buildGrid();
+    gridEl.hidden = !open;
+    body.classList.toggle('grid-open', open);
+    document.querySelectorAll('[data-act="grid"]').forEach((b) => b.setAttribute('aria-pressed', String(open)));
+    if (open) focusTile(cur);
+    else $<HTMLElement>('[data-stage]').focus({ preventScroll: true });
+  }
+  gridEl.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
+    if (!t) return;
+    show(Number(t.dataset.go));
+    toggleGrid(false);
+  });
+  const gridCols = () => {
+    const t = tiles();
+    if (t.length < 2) return 1;
+    const top = t[0].getBoundingClientRect().top;
+    const n = t.findIndex((b) => b.getBoundingClientRect().top > top + 4);
+    return n === -1 ? t.length : n;
+  };
+
+  // ---- Full screen -------------------------------------------------------------------------
+  const fsBtn = $<HTMLButtonElement>('[data-act="fs"]');
+  const canFs = document.fullscreenEnabled;
+  fsBtn.hidden = !canFs;
+  function toggleFs() {
+    if (!canFs) return;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  }
+  let barTimer = 0;
+  let idleTimer = 0;
+  const bar = $('[data-bar]');
+  function hideBarSoon(ms = 1200) {
+    clearTimeout(barTimer);
+    barTimer = window.setTimeout(() => { if (!bar.matches(':hover, :focus-within')) body.classList.remove('bar-show'); }, ms);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const on = !!document.fullscreenElement;
+    body.classList.toggle('is-fs', on);
+    fsBtn.setAttribute('aria-pressed', String(on));
+    body.classList.toggle('bar-show', on);
+    if (on) hideBarSoon(1800);
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!body.classList.contains('is-fs')) return;
+    body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => body.classList.add('idle'), 2500);
+    if (e.clientY < 64) { body.classList.add('bar-show'); clearTimeout(barTimer); }
+    else if (body.classList.contains('bar-show')) hideBarSoon();
+  });
+  bar.addEventListener('focusin', () => { if (body.classList.contains('is-fs')) body.classList.add('bar-show'); });
+
+  // ---- Buttons and keys ---------------------------------------------------------------------
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+    if (!a) return;
+    const act = a.dataset.act;
+    if (act === 'prev') go(-1);
+    else if (act === 'next') go(1);
+    else if (act === 'grid') toggleGrid();
+    else if (act === 'notes') toggleNotes();
+    else if (act === 'fs') toggleFs();
+    else if (act === 'help') help.showModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (help.open) return; // the dialog handles Esc itself
+    const k = e.key;
+    const onControl = !!t.closest('button, a, summary');
+    if (!gridEl.hidden) {
+      const cols = gridCols();
+      const map: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
+      if (k in map) { e.preventDefault(); focusTile(gridIdx + map[k]); return; }
+      if (k === 'Escape' || k === 'g' || k === 'G') { e.preventDefault(); toggleGrid(false); }
+      return;
+    }
+    if ((k === ' ' || k === 'Enter') && onControl) return; // let the focused control act
+    switch (k) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'n': case 'N':
+        e.preventDefault(); go(1); break;
+      case ' ':
+        e.preventDefault(); go(e.shiftKey ? -1 : 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'p': case 'P':
+        e.preventDefault(); go(-1); break;
+      case 'Home': e.preventDefault(); show(0, -1); break;
+      case 'End': e.preventDefault(); show(total - 1, 1); break;
+      case 'f': case 'F': e.preventDefault(); toggleFs(); break;
+      case 's': case 'S': e.preventDefault(); toggleNotes(); break;
+      case 'g': case 'G': e.preventDefault(); toggleGrid(true); break;
+      case '?': e.preventDefault(); help.showModal(); break;
+      case 'Escape': if (!notesEl.hidden) toggleNotes(false); break;
+    }
+  });
+  addEventListener('hashchange', () => show(fromHash()));
+
+  // ---- Swipe (phones and tablets) ----------------------------------------------------------
+  let sx = 0, sy = 0, st = 0;
+  const stage = $('[data-main]');
+  stage.addEventListener('touchstart', (e) => { const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now(); }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const p = e.changedTouches[0];
+    const dx = p.clientX - sx, dy = p.clientY - sy;
+    if (Date.now() - st > 800 || Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    // A table that scrolls sideways keeps the gesture.
+    const wrap = (e.target as HTMLElement).closest<HTMLElement>('.sl-table-wrap');
+    if (wrap && wrap.scrollWidth > wrap.clientWidth + 2) return;
+    go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // ---- Activity timers ------------------------------------------------------------------------
+  document.querySelectorAll<HTMLButtonElement>('[data-stage] [data-timer]').forEach((btn) => {
+    const full = Number(btn.dataset.timer);
+    const label = btn.querySelector<HTMLElement>('[data-timer-label]')!;
+    const idle = label.textContent ?? '';
+    let left = full, tick = 0;
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    btn.addEventListener('click', () => {
+      if (tick) { clearInterval(tick); tick = 0; left = full; label.textContent = idle; btn.classList.remove('is-running', 'is-low', 'is-done'); return; }
+      btn.classList.add('is-running');
+      label.textContent = fmt(left);
+      tick = window.setInterval(() => {
+        left--;
+        btn.classList.toggle('is-low', left <= 60 && left > 0);
+        if (left <= 0) { clearInterval(tick); tick = 0; left = full; label.textContent = 'Time! Tap to reset'; btn.classList.add('is-done'); btn.classList.remove('is-running', 'is-low'); return; }
+        label.textContent = fmt(left);
+      }, 1000);
+    });
+  });
+
+  show(fromHash());
+</script>
+
+<style is:global>
+  .sl-html, .sl-app { height: 100%; background: #0f172a; }
+  .sl-app { --bar-h: 3.5rem; --foot-h: 2.75rem; --notes-w: 0px; margin: 0; overflow: hidden; color: var(--color-ink); font-family: var(--font-sans); }
+  .sl-app.notes-open { --notes-w: min(380px, 34vw); }
+  .sl-app a { text-decoration: none; }
+
+  /* ---- Classroom toggle bar ---- */
+  .sl-bar { position: fixed; inset: 0 0 auto 0; z-index: 30; height: var(--bar-h); display: flex; align-items: center; gap: 1rem; padding: 0 0.75rem 0 0.5rem; background: #0f172a; border-bottom: 1px solid rgb(255 255 255 / 0.08); color: #e2e8f0; transition: transform 0.25s ease; }
+  .sl-bar-id { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1 1 0; }
+  .sl-back { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.6rem; border-radius: 0.5rem; color: #fff !important; font-weight: 700; font-size: 0.9rem; }
+  .sl-back:hover { background: rgb(255 255 255 / 0.08); }
+  .sl-badge { margin: 0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gold); }
+  .sl-heading { margin: 0; font-size: 0.88rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sl-pills { display: flex; gap: 0.35rem; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }
+  .sl-pills::-webkit-scrollbar { display: none; }
+  .sl-pill { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.14); font-size: 0.8rem; font-weight: 600; color: #cbd5e1 !important; }
+  .sl-pill:hover { border-color: rgb(255 255 255 / 0.4); color: #fff !important; }
+  .sl-pill.is-current { background: var(--color-cobalt); border-color: var(--color-cobalt); color: #fff !important; }
+  .sl-tools { display: flex; gap: 0.25rem; flex: 1 1 0; justify-content: flex-end; }
+  .sl-icon { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 2.25rem; height: 2.25rem; justify-content: center; padding: 0 0.6rem; border-radius: 0.5rem; border: 0; background: transparent; color: #cbd5e1; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .sl-icon:hover, .sl-icon[aria-pressed='true'] { background: rgb(255 255 255 / 0.1); color: #fff; }
+  .sl-icon > span[aria-hidden] { font-size: 1rem; line-height: 1; }
+
+  /* ---- Stage ---- */
+  .sl-main { position: fixed; inset: var(--bar-h) var(--notes-w) var(--foot-h) 0; display: grid; place-items: center; padding: 1rem 1.25rem; transition: right 0.2s ease; }
+  .sl-stage { position: relative; width: min(100%, (100dvh - var(--bar-h) - var(--foot-h) - 2rem) * 16 / 9); aspect-ratio: 16 / 9; container: stage / inline-size; outline: none; }
+  .sl-stage > .sl-slide { position: absolute; inset: 0; }
+  .sl-stage > .sl-slide:not(.is-active) { display: none; }
+  .sl-stage > .sl-slide.is-active { animation: sl-in 0.22s ease-out; }
+  @keyframes sl-in { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 1.2cqi)); } }
+  @media (prefers-reduced-motion: reduce) { .sl-stage > .sl-slide.is-active { animation: none; } .sl-bar, .sl-main { transition: none; } }
+
+  /* ---- Bottom: counter and progress ---- */
+  .sl-footer { position: fixed; inset: auto var(--notes-w) 0 0; height: var(--foot-h); display: flex; align-items: center; justify-content: center; gap: 0.75rem; color: #94a3b8; transition: right 0.2s ease; }
+  .sl-count { margin: 0; min-width: 4.5rem; text-align: center; font-size: 0.8rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  .sl-nav { width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.12); background: transparent; color: #e2e8f0; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .sl-nav:hover:not(:disabled) { background: rgb(255 255 255 / 0.1); }
+  .sl-nav:disabled { opacity: 0.3; cursor: default; }
+  .sl-progress { position: absolute; inset: auto 0 0 0; height: 3px; background: rgb(255 255 255 / 0.08); }
+  .sl-progress span { display: block; height: 100%; width: 0; background: var(--color-gold); transition: width 0.25s ease; }
+
+  /* ---- Full-screen projector mode ---- */
+  .sl-app.is-fs { --bar-h: 0px; --foot-h: 0px; }
+  .is-fs .sl-main { padding: 0; }
+  .is-fs .sl-stage { width: min(100vw - var(--notes-w), 100dvh * 16 / 9); }
+  .is-fs .sl-bar { height: 3.5rem; transform: translateY(-100%); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); }
+  .is-fs.bar-show .sl-bar { transform: none; }
+  .is-fs .sl-footer { height: auto; inset: auto var(--notes-w) 0 0; pointer-events: none; }
+  .is-fs .sl-nav { display: none; }
+  .is-fs .sl-count { position: absolute; right: 0.9rem; bottom: 0.55rem; min-width: 0; color: rgb(148 163 184 / 0.75); font-size: 0.75rem; }
+  .is-fs.idle, .is-fs.idle * { cursor: none; }
+
+  /* ---- Speaker notes ---- */
+  .sl-notes { position: fixed; z-index: 20; inset: var(--bar-h) 0 0 auto; width: min(380px, 34vw); overflow-y: auto; background: #111c33; border-left: 1px solid rgb(255 255 255 / 0.08); color: #e2e8f0; padding: 1rem 1.1rem 2rem; font-size: 0.95rem; line-height: 1.55; }
+  .is-fs .sl-notes { top: 0; }
+  .sl-notes[hidden] { display: none; }
+  .sl-notes-head { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: #94a3b8; }
+  .sl-notes-head p { margin: 0; flex: 1; }
+  .sl-notes-head strong { color: #fff; }
+  .sl-clock { font-variant-numeric: tabular-nums; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); }
+  .sl-notes h2 { margin: 0.9rem 0 0.6rem; color: #fff; font-size: 1.05rem; line-height: 1.3; }
+  .sl-notes-body p { margin: 0 0 0.75rem; }
+  .sl-notes-next { margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.1); color: var(--color-gold); font-size: 0.85rem; font-weight: 600; }
+
+  /* ---- Overview grid ---- */
+  .sl-grid { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: rgb(15 23 42 / 0.97); padding: 1rem 1.25rem 2.5rem; color: #e2e8f0; }
+  .sl-grid[hidden] { display: none; }
+  .sl-grid-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1400px; margin: 0 auto 1rem; font-size: 0.85rem; color: #94a3b8; }
+  .sl-grid-head strong { color: #fff; }
+  .sl-grid-list { list-style: none; margin: 0 auto; padding: 0; max-width: 1400px; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .sl-tile { display: block; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 0.6rem; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+  .sl-tile:hover, .sl-tile:focus-visible { border-color: var(--color-gold); outline: none; }
+  .sl-tile.is-current .sl-tile-frame { box-shadow: 0 0 0 3px var(--color-cobalt); }
+  .sl-tile-frame { position: relative; aspect-ratio: 16 / 9; container: tile / inline-size; overflow: hidden; border-radius: 0.45rem; pointer-events: none; }
+  .sl-tile-frame > .sl-slide { position: absolute; inset: 0; }
+  .sl-tile-cap { display: block; padding: 0.4rem 0.2rem 0.1rem; font-size: 0.78rem; line-height: 1.35; color: #cbd5e1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+  /* ---- Help ---- */
+  .sl-help { max-width: 26rem; width: calc(100% - 2rem); border: 0; border-radius: 0.9rem; padding: 1.25rem 1.4rem; color: var(--color-ink); }
+  .sl-help::backdrop { background: rgb(15 23 42 / 0.7); }
+  .sl-help h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+  .sl-help dl { display: grid; grid-template-columns: auto 1fr; gap: 0.45rem 1rem; margin: 0 0 0.75rem; font-size: 0.9rem; }
+  .sl-help dt { white-space: nowrap; }
+  .sl-help dd { margin: 0; }
+  .sl-help kbd { display: inline-block; min-width: 1.6rem; padding: 0.05rem 0.4rem; border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--color-canvas); font: 600 0.75rem var(--font-sans); text-align: center; }
+  .sl-help p { margin: 0 0 1rem; font-size: 0.85rem; color: var(--color-muted); }
+
+  /* ==== The slide itself (sizes in container units: 1cqi = 1% of the slide width) ==== */
+  .sl-slide { --u: 1cqi; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: calc(var(--u) * 0.6); padding: calc(var(--u) * 4.2) calc(var(--u) * 5.2) calc(var(--u) * 3.6); font-size: calc(var(--u) * 1.95); line-height: 1.4; color: var(--color-ink); box-shadow: 0 10px 40px rgb(0 0 0 / 0.35); }
+  .sl-slide *, .sl-slide *::before { box-sizing: border-box; }
+  .sl-slide strong { color: var(--color-navy); font-weight: 700; }
+  .sl-kicker { margin: 0 0 calc(var(--u) * 0.9); font-size: calc(var(--u) * 1.25); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-cobalt); }
+  .sl-h2 { margin: 0 0 calc(var(--u) * 2.4); font-size: calc(var(--u) * 3.6); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; color: var(--color-navy); max-width: 32ch; }
+  .sl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: calc(var(--u) * 2); }
+  .sl-foot { display: flex; justify-content: space-between; margin-top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 0.95); color: var(--color-muted); letter-spacing: 0.02em; }
+  .sl-foot-n { visibility: hidden; font-variant-numeric: tabular-nums; }
+  .sl-aside { margin: 0; padding: calc(var(--u) * 1.3) calc(var(--u) * 1.8); border-left: calc(var(--u) * 0.45) solid var(--color-gold); border-radius: 0 calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0; background: #fffbeb; font-size: calc(var(--u) * 1.75); }
+  .sl-aside-row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); }
+  .sl-aside-row p { margin: 0; }
+  .sl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; white-space: nowrap; padding: 0.55em 1em; border-radius: 0.5em; background: var(--color-cobalt); color: #fff !important; font-weight: 700; font-size: 0.85em; border: 0; cursor: pointer; font-family: inherit; }
+  .sl-btn:hover { background: var(--color-cobalt-dark); }
+
+  /* bullets */
+  .sl-bullets { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 1.4); font-size: calc(var(--u) * 2.3); }
+  .sl-bullets li { position: relative; padding-left: calc(var(--u) * 2.6); }
+  .sl-bullets li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; background: var(--color-gold); }
+
+  /* cards */
+  .sl-cards { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: calc(var(--u) * 1.5); }
+  .sl-card { position: relative; padding: calc(var(--u) * 1.6) calc(var(--u) * 1.7); border: 1px solid var(--color-line); border-top: calc(var(--u) * 0.4) solid var(--color-cobalt); border-radius: calc(var(--u) * 0.7); background: #f8fafc; }
+  .sl-card h3 { margin: 0 0 calc(var(--u) * 0.6); font-size: calc(var(--u) * 2); line-height: 1.2; font-weight: 700; color: var(--color-navy); }
+  .sl-card p { margin: 0; font-size: calc(var(--u) * 1.6); line-height: 1.4; }
+  .sl-tag { display: inline-block; margin-bottom: calc(var(--u) * 0.6); padding: 0.1em 0.6em; border-radius: 999px; background: var(--color-indigo-soft); color: var(--color-cobalt); font-size: calc(var(--u) * 1.05); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sl-tag.is-alt { background: #fef3c7; color: #92400e; }
+  .sl-card:has(.sl-tag.is-alt) { border-top-color: var(--color-gold); }
+
+  /* flow */
+  .sl-flow { margin: calc(var(--u) * 1) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: calc(var(--u) * 3); }
+  .sl-step { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 0.7); padding: calc(var(--u) * 2) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 0.9); background: var(--color-indigo-soft); border: 1px solid #dbe4f3; }
+  .sl-step + .sl-step::before { content: '→'; position: absolute; left: calc(var(--u) * -2.6); top: 50%; transform: translateY(-50%); font-size: calc(var(--u) * 2.6); font-weight: 700; color: var(--color-gold); }
+  .sl-step-n { display: inline-grid; place-items: center; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border-radius: 50%; background: var(--color-indigo); color: #fff; font-size: calc(var(--u) * 1.4); font-weight: 700; }
+  .sl-step strong { font-size: calc(var(--u) * 2.4); line-height: 1.15; }
+  .sl-step-sub { font-size: calc(var(--u) * 1.6); line-height: 1.35; color: var(--color-ink); }
+
+  /* table */
+  .sl-table-wrap { overflow-x: auto; border-radius: calc(var(--u) * 0.7); border: 1px solid var(--color-line); }
+  .sl-table { width: 100%; border-collapse: collapse; font-size: calc(var(--u) * 1.7); line-height: 1.3; }
+  .sl-table thead th { background: var(--color-indigo); color: #fff; text-align: left; font-weight: 700; padding: calc(var(--u) * 1) calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.5); }
+  .sl-table tbody th, .sl-table td { padding: calc(var(--u) * 0.95) calc(var(--u) * 1.4); border-top: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+  .sl-table tbody th { color: var(--color-navy); font-weight: 700; background: #f8fafc; width: 32%; }
+  .sl-table tbody tr:nth-child(even) td { background: #fbfcfe; }
+
+  /* compare */
+  .sl-compare { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: calc(var(--u) * 2); }
+  .sl-col { padding: calc(var(--u) * 1.8) calc(var(--u) * 2); border-radius: calc(var(--u) * 0.8); border: 1px solid var(--color-line); background: #f8fafc; }
+  .sl-col.is-alt { background: var(--color-indigo-soft); border-color: #cbd8ee; }
+  .sl-col h3 { margin: 0 0 calc(var(--u) * 1.1); font-size: calc(var(--u) * 2.1); font-weight: 800; color: var(--color-navy); }
+  .sl-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 0.9); font-size: calc(var(--u) * 1.75); }
+  .sl-col li { position: relative; padding-left: calc(var(--u) * 2.2); }
+  .sl-col li::before { content: '✓'; position: absolute; left: 0; color: var(--color-emerald); font-weight: 800; }
+  .sl-col.is-alt li::before { content: '→'; color: var(--color-cobalt); }
+
+  /* statement */
+  .sl-statement { margin: auto 0; padding: 0; border: 0; }
+  .sl-statement p { margin: 0; font-size: calc(var(--u) * 4); line-height: 1.2; font-weight: 700; color: var(--color-navy); letter-spacing: -0.01em; max-width: 30ch; }
+  .sl-statement cite { display: block; margin-top: calc(var(--u) * 2); font-style: normal; font-size: calc(var(--u) * 1.7); color: var(--color-muted); }
+
+  /* activity */
+  .sl-activity { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: calc(var(--u) * 3); align-items: start; }
+  .sl-prompt { margin: 0; padding: calc(var(--u) * 2.2) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 1); background: var(--color-indigo); color: #fff; font-size: calc(var(--u) * 2.15); line-height: 1.4; font-weight: 500; }
+  .sl-act-side { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); align-items: flex-start; }
+  .sl-act-steps { margin: 0; padding-left: 1.2em; display: grid; gap: calc(var(--u) * 0.8); font-size: calc(var(--u) * 1.75); }
+  .sl-timer { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.5em 1em; border-radius: 999px; border: calc(var(--u) * 0.2) solid var(--color-gold); background: #fffbeb; color: #92400e; font: 700 calc(var(--u) * 1.7) var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+  .sl-timer::before { content: '⏱'; }
+  .sl-timer.is-running { background: var(--color-gold); color: var(--color-navy); font-size: calc(var(--u) * 2.6); }
+  .sl-timer.is-low { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .sl-timer.is-done { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
+  .sl-l-activity { border-top: calc(var(--u) * 0.7) solid var(--color-gold); }
+  .sl-l-activity > .sl-kicker { color: var(--color-amber); }
+
+  /* title */
+  .sl-l-title { background: linear-gradient(135deg, var(--color-indigo) 0%, var(--color-navy) 100%); color: #e2e8f0; justify-content: center; }
+  .sl-title-wrap { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(var(--u) * 4); align-items: center; }
+  .sl-l-title .sl-kicker { color: var(--color-gold); font-size: calc(var(--u) * 1.45); }
+  .sl-h1 { margin: 0; font-size: calc(var(--u) * 6.2); line-height: 1.02; font-weight: 800; letter-spacing: -0.03em; color: #fff; max-width: 14ch; }
+  .sl-sub { margin: calc(var(--u) * 2.2) 0 0; font-size: calc(var(--u) * 2.3); line-height: 1.35; color: #cbd5e1; max-width: 36ch; }
+  .sl-l-title .sl-foot { color: #94a3b8; }
+
+  /* QR */
+  .sl-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); text-align: center; }
+  .sl-qr-img { width: calc(var(--u) * 22); padding: calc(var(--u) * 0.6); background: #fff; border-radius: calc(var(--u) * 1); box-shadow: 0 0 0 1px var(--color-line); }
+  .sl-qr-img svg { display: block; width: 100%; height: auto; }
+  .sl-qr figcaption { font-size: calc(var(--u) * 1.5); font-weight: 600; color: var(--color-navy); max-width: calc(var(--u) * 26); }
+  .sl-qr figcaption span { display: block; margin-top: 0.3em; font-size: 0.8em; font-weight: 500; color: var(--color-muted); word-break: break-all; }
+  .sl-qr-sm .sl-qr-img { width: calc(var(--u) * 15); }
+  .sl-l-title .sl-qr figcaption { color: #cbd5e1; font-weight: 500; font-size: calc(var(--u) * 1.3); }
+
+  /* close */
+  .sl-l-close { background: linear-gradient(180deg, #fff 0%, var(--color-indigo-soft) 100%); }
+  .sl-close { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(var(--u) * 4); align-items: center; }
+  .sl-actions { margin: 0 0 calc(var(--u) * 2.4); padding: 0; list-style: none; counter-reset: act; display: grid; gap: calc(var(--u) * 1.2); font-size: calc(var(--u) * 2.15); }
+  .sl-actions li { counter-increment: act; position: relative; padding-left: calc(var(--u) * 4); }
+  .sl-actions li::before { content: counter(act); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: calc(var(--u) * 2.8); height: calc(var(--u) * 2.8); border-radius: 50%; background: var(--color-gold); color: var(--color-navy); font-weight: 800; font-size: 0.8em; }
+  .sl-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1); }
+  .sl-link { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.5em 0.95em; border-radius: 999px; background: #fff; border: 1px solid #cbd8ee; color: var(--color-navy) !important; font-weight: 700; font-size: calc(var(--u) * 1.55); }
+  .sl-link:hover { border-color: var(--color-cobalt); color: var(--color-cobalt) !important; }
+
+  /* ==== Phones in portrait: the slide becomes a scrolling card with readable type ==== */
+  @media (max-width: 720px) and (orientation: portrait) {
+    .sl-app { --bar-h: 6.1rem; --foot-h: 3.25rem; }
+    .sl-app.notes-open { --notes-w: 0px; }
+    .sl-bar { flex-wrap: wrap; height: var(--bar-h); align-content: center; row-gap: 0.4rem; padding: 0.4rem 0.5rem; }
+    .sl-bar-id { flex: 1 1 0%; min-width: 0; order: 1; }
+    .sl-brand { display: none; }
+    .sl-icon { min-width: 2rem; padding: 0 0.4rem; }
+    .sl-tools { flex: 0 0 auto; order: 2; }
+    .sl-pills { order: 3; flex: 1 1 100%; }
+    .sl-tool-label { display: none; }
+    .sl-main { padding: 0.6rem; overflow-y: auto; place-items: stretch; }
+    .sl-stage { width: 100%; aspect-ratio: auto; min-height: 100%; }
+    .sl-stage > .sl-slide { position: relative; inset: auto; min-height: 100%; }
+    .sl-stage .sl-slide { --u: clamp(7.4px, 2.25vw, 9.5px); padding: 1.25rem 1.1rem 0.9rem; border-radius: 0.75rem; }
+    .sl-stage .sl-h2 { font-size: calc(var(--u) * 3.1); }
+    .sl-stage .sl-h1 { font-size: calc(var(--u) * 4.1); }
+    .sl-stage .sl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sl-stage .sl-cards:has(> :nth-child(3):last-child) { grid-template-columns: 1fr; }
+    .sl-stage .sl-flow { grid-template-columns: 1fr; gap: calc(var(--u) * 3.2); }
+    .sl-stage .sl-step + .sl-step::before { content: '↓'; left: 50%; top: calc(var(--u) * -2.9); transform: translateX(-50%); }
+    .sl-stage .sl-compare, .sl-stage .sl-activity, .sl-stage .sl-close, .sl-stage .sl-title-wrap { grid-template-columns: 1fr; }
+    .sl-stage .sl-aside-row { flex-direction: column; align-items: flex-start; }
+    .sl-stage .sl-table { font-size: calc(var(--u) * 1.75); }
+    .sl-stage .sl-qr-img { width: min(60%, 12rem); }
+    .sl-notes { inset: auto 0 0 0; width: auto; max-height: 50dvh; border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.12); border-radius: 1rem 1rem 0 0; }
+  }
+  @media (max-width: 380px) and (orientation: portrait) {
+    .sl-stage .sl-cards { grid-template-columns: 1fr; }
+  }
+  /* Short landscape screens (phones on their side): keep the 16:9 slide, slimmer chrome. */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .sl-app { --bar-h: 2.75rem; --foot-h: 2rem; }
+    .sl-pills, .sl-tool-label, .sl-badge { display: none; }
+    .sl-main { padding: 0.25rem 0.5rem; }
+  }
+
+  /* ==== Print / handouts: one slide per A4 landscape page ==== */
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    .sl-html, .sl-app { height: auto; background: #fff !important; overflow: visible; }
+    .sl-noprint, .sl-notes, .sl-grid, .sl-help { display: none !important; }
+    .sl-main { position: static; display: block; padding: 0; }
+    .sl-stage { width: 277mm; aspect-ratio: auto; margin: 0 auto; }
+    .sl-stage > .sl-slide, .sl-stage > .sl-slide:not(.is-active) { display: flex !important; position: relative; inset: auto; width: 100%; height: 155.8mm; margin: 27mm 0 0; box-shadow: none; border: 0.3mm solid #cbd5e1; animation: none !important; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sl-stage > .sl-slide:last-child { break-after: auto; }
+    .sl-foot-n { visibility: visible; }
+  }
+</style>

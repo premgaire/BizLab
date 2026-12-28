@@ -1,0 +1,86 @@
+---
+/** All projector slides, grouped by course and unit. */
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { COURSES } from '../../lib/courses';
+import { getSlideSets, slidesHref } from '../../lib/slides';
+import { MIN_LISTING_ITEMS } from '../../lib/indexing';
+
+const sets = await getSlideSets();
+const groups = await Promise.all(
+  COURSES.filter((c) => sets.some((s) => s.data.courseId === c.id)).map(async (c) => {
+    const entry = await getEntry('academics', c.id);
+    const units = entry?.data.units ?? [];
+    return {
+      course: c,
+      totalUnits: units.length,
+      items: sets
+        .filter((s) => s.data.courseId === c.id)
+        .map((s) => ({
+          href: slidesHref(s),
+          unit: s.data.unit,
+          title: s.data.title,
+          count: s.data.slides.length,
+          hours: s.data.hours,
+          textbook: s.data.links.textbook.href,
+        })),
+    };
+  }),
+);
+---
+<Base
+  title="Projector Slides"
+  description="Classroom-ready slides for BizLab courses: full-screen projector mode, speaker notes, an overview grid and printable handouts, linked to the textbook, cases and tools."
+  noindex={sets.length < MIN_LISTING_ITEMS}
+>
+  <PageHeader
+    eyebrow="Classroom mode"
+    title="Projector slides"
+    lede="Teach straight from the website: open a unit, press F for full screen, and switch to the textbook, a case or a tool from the bar at the top. Students can follow on their phones."
+  />
+  <section class="container-x py-10">
+    <div class="grid gap-10">
+      {groups.map((g) => (
+        <section aria-labelledby={`sl-${g.course.id.replace(/\W/g, '-')}`}>
+          <p class="eyebrow">{g.course.code}</p>
+          <h2 id={`sl-${g.course.id.replace(/\W/g, '-')}`} class="mt-1 text-2xl font-bold">
+            <a href={g.course.href} class="text-navy no-underline hover:text-cobalt">{g.course.title}</a>
+          </h2>
+          <p class="meta mt-1">{g.items.length} of {g.totalUnits} units have slides so far.</p>
+          <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {g.items.map((it) => (
+              <li class="card flex flex-col p-5">
+                <p class="text-xs font-bold uppercase tracking-wide text-cobalt">Unit {it.unit}</p>
+                <h3 class="mt-1 text-lg font-bold leading-snug"><a href={it.href} class="text-navy no-underline hover:text-cobalt">{it.title}</a></h3>
+                <p class="meta mt-1">{it.count} slides{it.hours ? ` · ${it.hours} teaching hours` : ''}</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <a href={it.href} class="btn-primary">▶ Present</a>
+                  <a href={it.textbook} class="btn-ghost">Textbook</a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <aside class="card mt-12 grid gap-4 p-6 md:grid-cols-[1fr_1fr]">
+      <div>
+        <h2 class="text-lg font-bold">Teaching from the projector</h2>
+        <p class="mt-2 text-sm">Press <kbd class="sl-k">F</kbd> for full screen. The top bar hides itself; move the mouse to the top edge to bring it back. Clickers that send arrow or Page Down keys work too.</p>
+      </div>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+        <dt><kbd class="sl-k">→</kbd> <kbd class="sl-k">Space</kbd></dt><dd>Next slide</dd>
+        <dt><kbd class="sl-k">←</kbd></dt><dd>Previous slide</dd>
+        <dt><kbd class="sl-k">S</kbd></dt><dd>Speaker notes</dd>
+        <dt><kbd class="sl-k">G</kbd></dt><dd>Overview grid, to jump during Q&amp;A</dd>
+        <dt><kbd class="sl-k">Ctrl/⌘ P</kbd></dt><dd>Print handouts, one slide per page</dd>
+      </dl>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .sl-k { display: inline-block; min-width: 1.5rem; padding: 0 0.35rem; border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--color-canvas); font: 600 0.75rem var(--font-sans); text-align: center; }
+</style>

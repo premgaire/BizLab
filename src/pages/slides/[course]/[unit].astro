@@ -1,0 +1,67 @@
+---
+/** Projector slides for one unit, e.g. /slides/mgt115/unit-1/ */
+import SlidesLayout from '../../../layouts/SlidesLayout.astro';
+import { getSlideSets, slidesHref, type SlideSet } from '../../../lib/slides';
+import { COURSES } from '../../../lib/courses';
+import { qrSvg } from '../../../lib/qr';
+import { SITE } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  return (await getSlideSets()).map((set) => ({
+    params: { course: set.data.course, unit: `unit-${set.data.unit}` },
+    props: { set },
+  }));
+}
+interface Props { set: SlideSet }
+const { set } = Astro.props;
+const d = set.data;
+const course = COURSES.find((c) => c.id === d.courseId)!;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const here = slidesHref(set);
+const badge = `${course.code} · Unit ${d.unit}`;
+
+const pills = [
+  { label: 'Slides', href: here, icon: '▶', current: true },
+  { label: 'Textbook', href: d.links.textbook.href, icon: '📖' },
+  ...(d.links.case ? [{ label: 'Case study', href: d.links.case.href, icon: '📘' }] : []),
+  ...(d.links.tool ? [{ label: 'Activity tool', href: d.links.tool.href, icon: '🧩' }] : []),
+];
+const closeLinks = [
+  { label: d.links.textbook.label, href: d.links.textbook.href, icon: '📖' },
+  ...(d.links.drill ? [{ label: d.links.drill.label, href: d.links.drill.href, icon: '🃏' }] : []),
+  ...(d.links.comeback ? [{ label: d.links.comeback.label, href: d.links.comeback.href, icon: '✍️' }] : []),
+  ...(d.links.case ? [{ label: d.links.case.label, href: d.links.case.href, icon: '📘' }] : []),
+];
+const qrTarget = abs(d.qr ?? d.links.textbook.href);
+const followUrl = abs(here);
+const titleQr = { svg: qrSvg(followUrl, { label: 'QR code: open these slides on your phone' }), url: followUrl, caption: 'Follow on your phone' };
+const closeQr = { svg: qrSvg(qrTarget, { label: `QR code: ${d.links.textbook.label}` }), url: qrTarget, caption: d.links.textbook.label };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: `${d.title}: ${badge} slides`,
+  description: d.description,
+  learningResourceType: 'Presentation',
+  educationalLevel: 'Bachelor',
+  inLanguage: 'en',
+  url: followUrl,
+  author: { '@type': 'Person', name: SITE.founder.name, url: abs('/about/') },
+  isPartOf: { '@type': 'Course', name: `${course.title} (${course.code})`, url: abs(course.href) },
+  ...(d.hours ? { timeRequired: `PT${d.hours}H` } : {}),
+};
+---
+<SlidesLayout
+  title={`${d.title}: ${badge} Slides`}
+  description={d.description}
+  badge={badge}
+  heading={d.title}
+  backHref="/slides/"
+  pills={pills}
+  slides={d.slides}
+  footer={`BizLab · ${badge}`}
+  titleQr={titleQr}
+  closeQr={closeQr}
+  closeLinks={closeLinks}
+  jsonLd={jsonLd}
+/>

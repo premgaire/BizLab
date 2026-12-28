@@ -132,4 +132,68 @@ const textbookPages = defineCollection({
   }),
 });
 
-export const collections = { cases, insights, academics, textbookPages };
+/**
+ * Projector slides: one JSON file per unit in src/content/slides/<course>/unit-<n>.json,
+ * served at /slides/<course>/unit-<n>/ by src/layouts/SlidesLayout.astro. Strings may use **bold**.
+ * Template and authoring notes: docs/SLIDES_TEMPLATE.md.
+ */
+const slideLink = z.object({ label: z.string(), href: z.string().startsWith('/') });
+const slideBase = { kicker: z.string().optional(), notes: z.array(z.string()).default([]) };
+const slide = z.discriminatedUnion('layout', [
+  z.object({ layout: z.literal('title'), title: z.string(), subtitle: z.string().optional(), ...slideBase }),
+  z.object({ layout: z.literal('bullets'), title: z.string(), bullets: z.array(z.string()).min(1).max(6), aside: z.string().optional(), ...slideBase }),
+  z.object({
+    layout: z.literal('cards'),
+    title: z.string(),
+    columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).default(3),
+    cards: z.array(z.object({ heading: z.string(), text: z.string(), tag: z.string().optional() })).min(2).max(8),
+    aside: z.string().optional(),
+    ...slideBase,
+  }),
+  z.object({ layout: z.literal('flow'), title: z.string(), steps: z.array(z.object({ label: z.string(), sub: z.string().optional() })).min(2).max(6), caption: z.string().optional(), ...slideBase }),
+  z.object({ layout: z.literal('table'), title: z.string(), headers: z.array(z.string()).min(2).max(4), rows: z.array(z.array(z.string())).min(1).max(7), ...slideBase }),
+  z.object({
+    layout: z.literal('compare'),
+    title: z.string(),
+    columns: z.array(z.object({ heading: z.string(), items: z.array(z.string()).min(1).max(5) })).min(2).max(3),
+    aside: z.string().optional(),
+    link: slideLink.optional(),
+    ...slideBase,
+  }),
+  z.object({ layout: z.literal('statement'), text: z.string(), cite: z.string().optional(), title: z.string().optional(), ...slideBase }),
+  z.object({
+    layout: z.literal('activity'),
+    title: z.string(),
+    minutes: z.number().int().positive().optional(),
+    prompt: z.string(),
+    steps: z.array(z.string()).max(5).default([]),
+    link: slideLink.optional(),
+    ...slideBase,
+  }),
+  z.object({ layout: z.literal('close'), title: z.string(), subtitle: z.string().optional(), actions: z.array(z.string()).max(4).default([]), ...slideBase }),
+]);
+const slides = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/slides' }),
+  schema: z.object({
+    title: z.string(),
+    /** URL segment, e.g. "mgt115". */
+    course: z.string().regex(/^[a-z0-9-]+$/),
+    /** Entry id in the academics collection, e.g. "bba". */
+    courseId: z.string(),
+    unit: z.number().int().positive(),
+    description: z.string(),
+    hours: z.number().optional(),
+    links: z.object({
+      textbook: slideLink,
+      case: slideLink.optional(),
+      tool: slideLink.optional(),
+      drill: slideLink.optional(),
+      comeback: slideLink.optional(),
+    }),
+    /** What the closing QR code opens; defaults to links.textbook. */
+    qr: z.string().startsWith('/').optional(),
+    slides: z.array(slide).min(2).max(30),
+  }),
+});
+
+export const collections = { cases, insights, academics, textbookPages, slides };

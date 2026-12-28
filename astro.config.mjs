@@ -16,6 +16,14 @@ const publishedInsights = (dir) => {
   }
 };
 const articles = publishedInsights('articles');
+/** Units with projector slides (src/content/slides/<course>/unit-<n>.json). */
+const slideSets = (() => {
+  try {
+    return fs.readdirSync('src/content/slides', { recursive: true }).filter((f) => String(f).endsWith('.json')).length;
+  } catch {
+    return 0;
+  }
+})();
 const videos = publishedInsights('videos');
 const excluded = [
   /\/404/,
@@ -24,6 +32,7 @@ const excluded = [
   ...(articles < MIN_LISTING_ITEMS ? [/\/insights\/articles\/$/] : []),
   ...(videos < MIN_LISTING_ITEMS ? [/\/insights\/videos\/$/] : []),
   ...(articles + videos < MIN_LISTING_ITEMS ? [/\/insights\/$/] : []),
+  ...(slideSets < MIN_LISTING_ITEMS ? [/\/slides\/$/] : []),
 ];
 
 export default defineConfig({
