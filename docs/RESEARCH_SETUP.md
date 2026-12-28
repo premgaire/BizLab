@@ -9,6 +9,8 @@ The Research Pulse survey card (`src/components/MicroSurveyCard.astro`) stays hi
 
 ## 1. One-time setup
 
+> **Done on 28 December 2026.** The database `bizlab-research` (id `33c3bc69-c231-4964-8911-67dd228c19d3`) exists and is bound as `DB` in `wrangler.jsonc`, and migration 0001 has been applied. The steps below are kept for reference, for example to rebuild on a new account.
+
 Run these from the project folder (you need to be logged in: `npx wrangler login`).
 
 ```sh
