@@ -131,8 +131,11 @@ import ToolGuide from '../../components/ToolGuide.astro';
                   <ul class="mt-1 space-y-0.5">{i.cases.filter((c) => caseTitle.has(c)).map((c) => <li><a href={`/cases/${c}/`} class="no-underline">{caseTitle.get(c)} →</a></li>)}</ul>
                 </div>
               )}
-              <a href="/toolkit/canvas/#lean-canvas" class="btn-primary w-full justify-center no-underline" data-canvas={canvasStarter(i)}>Build Lean Canvas →</a>
-              <p class="meta text-center">Starts the canvas with this problem if yours is empty.</p>
+              <div class="grid gap-2 sm:grid-cols-2">
+                <a href="/toolkit/canvas/#lean-canvas" class="btn-primary justify-center no-underline" data-canvas={canvasStarter(i)}>Build Lean Canvas →</a>
+                <a href={`/toolkit/simlab/?idea=${i.id}`} class="btn-dark justify-center no-underline">Launch in SimLab →</a>
+              </div>
+              <p class="meta text-center">The canvas starts with this problem if yours is empty; SimLab pre-fills Round 1 with Nepal-grounded prices.</p>
             </div>
           </details>
         </li>

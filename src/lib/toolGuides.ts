@@ -11,7 +11,7 @@ export interface Guide {
 
 export const GUIDES: Record<string, Guide> = {
   simlab: {
-    title: 'About SimLab: learning strategy by running a venture',
+    title: 'About SimLab Classic: learning strategy by running a venture',
     sections: [
       {
         h: 'What problem SimLab solves',

@@ -1,15 +1,15 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import { SCENARIOS, short } from '../../lib/simlab';
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { SCENARIOS, short } from '../../../lib/simlab';
 
 const scenarios = Object.values(SCENARIOS);
 const BBA = '/academics/courses/entrepreneurship-innovation-bba';
-import ToolGuide from '../../components/ToolGuide.astro';
+import ToolGuide from '../../../components/ToolGuide.astro';
 ---
-<Base title="SimLab: Run a Nepali Venture for Six Quarters" description="SimLab is a free, turn-based business simulation for BBA and MBA students. Run a Pokhara café, a D2C Nepali brand or a B2B SaaS startup for six quarters: set price, marketing and quality, face local events like Dashain and transport strikes, and see your grade and valuation.">
-  <PageHeader eyebrow="Founder Toolkit · Simulation" title="SimLab: run a Nepali venture for six quarters" lede="Pick a venture, set price, marketing and quality each quarter, and react to Dashain surges, strikes and viral reviews. Six quarters later, the board grades you.">
-    <p class="mt-4 text-sm text-muted no-print">About 15 minutes · No sign-up · Runs in your browser: nothing is sent anywhere.</p>
+<Base title="SimLab Classic: Six-Quarter Class Game" description="SimLab is a free, turn-based business simulation for BBA and MBA students. Run a Pokhara café, a D2C Nepali brand or a B2B SaaS startup for six quarters: set price, marketing and quality, face local events like Dashain and transport strikes, and see your grade and valuation.">
+  <PageHeader eyebrow="Founder Toolkit · SimLab Classic" title="SimLab Classic: a six-quarter class game" lede="Pick a venture, set price, marketing and quality each quarter, and react to Dashain surges, strikes and viral reviews. Six quarters later, the board grades you.">
+    <p class="mt-4 text-sm text-muted no-print">About 15 minutes · No sign-up · Runs in your browser: nothing is sent anywhere. Looking for the new six-round Startup Journey? <a href="/toolkit/simlab/">Open SimLab →</a></p>
   </PageHeader>
 
   <div id="simlab" class="container-x py-8 md:py-10">
@@ -125,7 +125,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     <!-- 3. Scorecard -->
     <section data-screen="score" hidden>
       <div class="sl-print-head hidden">
-        <p class="text-sm">BizLab SimLab · biz.premgaire.com.np/toolkit/simlab/</p>
+        <p class="text-sm">BizLab SimLab Classic · biz.premgaire.com.np/toolkit/simlab/classic/</p>
       </div>
       <div class="card overflow-hidden">
         <div class="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center md:p-8" data-grade-band>
@@ -209,12 +209,12 @@ import ToolGuide from '../../components/ToolGuide.astro';
 </style>
 
 <script>
-  import { saveResult, SITE_ORIGIN } from '../../lib/retention';
-  import { award, localDay, REWARDS } from '../../lib/bizlab-xp';
+  import { saveResult, SITE_ORIGIN } from '../../../lib/retention';
+  import { award, localDay, REWARDS } from '../../../lib/bizlab-xp';
   import {
     SCENARIOS, QUARTERS, QUARTER_LABELS, newGame, advance, defaultDecision, eventFor, scorecard, npr, short, runwayText,
     type GameState, type Decision, type Level, type ScenarioId, type QuarterResult, type Grade,
-  } from '../../lib/simlab';
+  } from '../../../lib/simlab';
 
   const KEY = 'bizlab:simlab:v1';
   const root = document.getElementById('simlab')!;
@@ -453,7 +453,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     $('[data-lesson]').textContent = s.lesson;
     const share = `I ran a ${sc.name} for six quarters on BizLab's SimLab and finished "${s.grade}". Can you do better? Play free at ${SITE_ORIGIN}/toolkit/simlab/`;
     $('[data-share-copy]').dataset.shareText = share;
-    saveResult('simlab', `${s.grade} · ${sc.name}`, '/toolkit/simlab/');
+    saveResult('simlab', `${s.grade} · ${sc.name}`, '/toolkit/simlab/classic/');
     const head = ['Quarter', 'Event', 'Price · Marketing · Ops', 'Revenue', 'Profit', 'Cash', 'Trust'];
     $('[data-table]').innerHTML =
       `<thead><tr class="border-b border-line text-left text-[11px] uppercase tracking-wide text-muted">${head.map((h, i) => `<th class="py-2 pr-3 font-semibold ${i > 2 ? 'text-right' : ''}">${h}</th>`).join('')}</tr></thead><tbody>` +

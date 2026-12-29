@@ -2,7 +2,7 @@
 export interface ToolLink { label: string; href: string; icon: string }
 
 export const TOOLS: Record<string, ToolLink> = {
-  simlab: { label: 'SimLab venture simulation', href: '/toolkit/simlab/', icon: '🎮' },
+  simlab: { label: 'SimLab startup journey', href: '/toolkit/simlab/', icon: '🎮' },
   'sme-meter': { label: 'SME-Meter health check', href: '/toolkit/sme-meter/', icon: '🩺' },
   'sme-reset': { label: 'Profit & Respect Reset (7 days)', href: '/toolkit/sme-reset/', icon: '🏪' },
   ideabank: { label: 'IdeaBank opportunity directory', href: '/toolkit/ideabank/', icon: '💡' },

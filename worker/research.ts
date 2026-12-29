@@ -3,7 +3,8 @@
  *   GET  /api/research/active     active theme + completed count
  *   POST /api/research/answer     save 1-3 answers; archives the record when complete
  *   GET  /api/research/insights   anonymous aggregates (hidden below MIN_INSIGHT_N)
- *   GET  /api/research/export     wide CSV for SPSS/R (needs RESEARCH_EXPORT_KEY); &format=codebook for the codebook
+ *   GET  /api/research/export     wide CSV for SPSS/R (needs RESEARCH_EXPORT_KEY); &format=codebook for the codebook;
+ *                                 &type=simlab for SimLab round snapshots (worker/simlab.ts)
  *   POST /api/research/template   anonymous daily counter for printable templates
  *
  * Nothing identifying is stored: no IP, user agent, name or email. The IP is used only
@@ -14,6 +15,8 @@ import {
   activeTheme, analysisQuestions, cleanAnswer, csvCell, isIneligible, MIN_INSIGHT_N, nepalDay, themeById, UUID_RE,
   type Theme,
 } from '../src/lib/research';
+import { MISTAKES, STRENGTHS } from '../src/lib/simlab-engine';
+import { simlabCsv } from './simlab';
 
 /* Minimal D1 types (no @cloudflare/workers-types dependency). */
 interface D1Result<T> { results: T[] }
@@ -181,8 +184,6 @@ async function handleExport(request: Request, env: ResearchEnv & { DB: D1Databas
   if (!secret) return json({ error: 'export_not_configured' }, 503);
   const given = url.searchParams.get('key') ?? request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
   if (!timingSafeEqual(given, secret)) return json({ error: 'forbidden' }, 403);
-  const t = themeById(url.searchParams.get('themeId') ?? '') ?? activeTheme();
-  if (!t) return json({ error: 'unknown_theme' }, 404);
 
   const headers = (name: string) => ({
     'content-type': 'text/csv; charset=utf-8',
@@ -190,6 +191,29 @@ async function handleExport(request: Request, env: ResearchEnv & { DB: D1Databas
     'cache-control': 'no-store',
     'x-robots-tag': 'noindex',
   });
+
+  if (url.searchParams.get('type') === 'simlab') {
+    if (url.searchParams.get('format') === 'codebook') {
+      const lines = [['variable', 'meaning'].join(',')];
+      for (const [k, v] of Object.entries(MISTAKES)) lines.push([`m_${k}`, `Mistake (1 = yes): ${v}`].map(csvCell).join(','));
+      for (const [k, v] of Object.entries(STRENGTHS)) lines.push([`s_${k}`, `Strength (1 = yes): ${v}`].map(csvCell).join(','));
+      for (const [k, v] of [
+        ['respondent_id', 'Anonymous random browser ID (same as Research Pulse)'],
+        ['venture_id', 'Anonymous random ID per venture; group rows by it to follow one run'],
+        ['round_number', '1 identity, 2 pricing, 3 launch, 4 udharo, 5 people, 6 scale and tax'],
+        ['cash_result', 'Cash in hand at the end of the round (NPR)'],
+        ['profit_result', 'Profit for the round (NPR); differs from cash because of udharo and drawings'],
+        ['trust_score', 'Customer trust at the end of the round (0-100)'],
+        ['pN_margin_pct', 'Gross margin of product N before packaging (%)'],
+        ['pN_ref_price / pN_ref_cost', 'Market reference price and cost the engine started from'],
+      ]) lines.push([k, v].map(csvCell).join(','));
+      return new Response('\ufeff' + lines.join('\r\n') + '\r\n', { headers: headers('bizlab-simlab-codebook.csv') });
+    }
+    return new Response(await simlabCsv(env.DB, csvCell), { headers: headers(`bizlab-simlab-runs-${nepalDay()}.csv`) });
+  }
+
+  const t = themeById(url.searchParams.get('themeId') ?? '') ?? activeTheme();
+  if (!t) return json({ error: 'unknown_theme' }, 404);
 
   if (url.searchParams.get('format') === 'codebook') {
     const lines = [['variable', 'question_id', 'type', 'question_text', 'value_labels'].join(',')];

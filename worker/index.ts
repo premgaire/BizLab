@@ -4,6 +4,7 @@
  *   POST /api/pitch-roast   PitchReady investor feedback (src/pages/toolkit/pitchready.astro)
  *   POST /api/comeback-coach  Comeback Lab writing feedback (src/lib/comeback/builder.ts)
  *   /api/research/*         anonymous research surveys on D1 (worker/research.ts)
+ *   /api/simlab/record      anonymous SimLab round snapshots on D1 (worker/simlab.ts)
  *
  * Static files are served by Cloudflare before this script runs, so the Worker
  * only sees the API routes and requests that match no file.
@@ -18,6 +19,7 @@
  */
 
 import { handleResearch, type D1Database } from './research';
+import { handleSimlab } from './simlab';
 
 interface AssetsBinding {
   fetch(input: Request | string | URL, init?: RequestInit): Promise<Response>;
@@ -700,6 +702,10 @@ export default {
     if (url.pathname.startsWith('/api/research/')) {
       const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'; // memory only, never stored
       return handleResearch(request, env, url, { json, foreign: foreignOrigin(request), limited: () => rateLimited(`r:${ip}`, 60) });
+    }
+    if (url.pathname.startsWith('/api/simlab/')) {
+      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'; // memory only, never stored
+      return handleSimlab(request, env, url, { json, foreign: foreignOrigin(request), limited: () => rateLimited(`s:${ip}`, 30) });
     }
     const moved = legacyRedirect(url.pathname);
     if (moved) return Response.redirect(new URL(moved + url.search, url.origin).toString(), 301);

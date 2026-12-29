@@ -1,0 +1,741 @@
+---
+/**
+ * SimLab Startup Journey: six progressive rounds, live tradeoff strips, P&L vs cash, story cards.
+ * Engine: src/lib/simlab-engine.ts. Research snapshots: worker/simlab.ts (anonymous, opt-out).
+ * The original six-quarter class game lives at /toolkit/simlab/classic/.
+ */
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { CATEGORIES, CATEGORY_IDS, ROUND_INFO } from '../../../lib/simlab-engine';
+
+const cats = CATEGORY_IDS.map((id) => CATEGORIES[id]);
+const faq = [
+  { q: 'How long does it take?', a: 'Round 1 takes about a minute: the defaults are ready, so you can press Run straight away. The whole journey takes 20 to 30 minutes, and your venture is saved in this browser, so you can finish it over several classes.' },
+  { q: 'Is the simulation based on real data?', a: 'Prices, costs and events are realistic for Nepal, but the results come from a simplified teaching model. Use it to understand trade-offs (price against volume, profit against cash, savings against trust), not to forecast a real business.' },
+  { q: 'Why is my profit different from my cash?', a: 'Profit counts a sale when you make it. Cash counts it when the money arrives. Udharo (credit), advances, collections and the money an owner takes out all open a gap between the two, which is the lesson of Round 4.' },
+  { q: 'What is sent to BizLab?', a: 'If the research box is ticked, each finished round sends an anonymous snapshot: your decisions as numbers, the results and the mistake and strength tags, with a random ID. No name, no venture name or descriptions, and no IP address are stored. Untick the box to keep everything in your browser.' },
+];
+const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+---
+<Base title="SimLab: Six-Round Startup Journey for Nepali Ventures" description="A free startup simulation for BBA and MBA students in Nepal. Build a venture in six rounds: branding, pricing and unit economics, launch channels, an udharo cash shock, staff and SOPs, then PAN/VAT and scale. See every trade-off live.">
+  <script type="application/ld+json" slot="head" set:html={faqLd} />
+  <PageHeader eyebrow="Founder Toolkit · Simulation" title="SimLab: your six-round startup journey" lede="Name a venture, set prices, launch it, survive an udharo shock, keep your team and decide on VAT. Every change shows its trade-off before you commit.">
+    <p class="mt-4 text-sm text-muted no-print">About 25 minutes · Saved in your browser, so you can continue next class · <a href="/toolkit/simlab/classic/">Prefer the six-quarter class game?</a></p>
+  </PageHeader>
+
+  <div id="journey" class="container-x py-8 md:py-10">
+    <!-- Start: choose a category -->
+    <section data-view="start">
+      <div data-idea-prompt hidden class="mb-6 rounded-xl border border-cobalt/30 bg-indigo-soft p-5">
+        <p class="text-navy"><strong>You already have a venture in progress:</strong> <span data-idea-current></span></p>
+        <p class="mt-1 text-sm text-ink">Start the IdeaBank venture “<span data-idea-name></span>” instead? Your current progress will be replaced.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" class="btn-primary" data-idea-replace>Start the new venture</button>
+          <button type="button" class="btn-ghost" data-idea-keep>Keep my current venture</button>
+        </div>
+      </div>
+      <h2 class="text-2xl font-bold">Start a venture</h2>
+      <p class="mt-1 text-muted">Pick a type of business. You can rename it and change the products in Round 1.</p>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {cats.map((c) => (
+          <li>
+            <button type="button" data-cat={c.id} class="card flex h-full w-full items-start gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-cobalt hover:shadow-sm">
+              <svg viewBox="0 0 24 24" class="size-9 shrink-0 rounded-lg bg-indigo-soft p-1.5 text-cobalt" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
+              <span class="min-w-0">
+                <span class="block font-bold text-navy">{c.label}</span>
+                <span class="mt-0.5 block text-xs text-muted">{c.products.map((p) => p.name).join(' · ')}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+        <li>
+          <a href="/toolkit/ideabank/" class="flex h-full items-start gap-3 rounded-lg border border-dashed border-cobalt/50 bg-white p-4 no-underline hover:border-cobalt">
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-gold/15 text-lg" aria-hidden="true">💡</span>
+            <span><span class="block font-bold text-navy">Start from an IdeaBank problem</span><span class="mt-0.5 block text-xs text-muted">Pick one of 20 Nepali problems and press “Launch in SimLab”.</span></span>
+          </a>
+        </li>
+      </ul>
+      <ol class="mt-8 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {ROUND_INFO.map((r) => (
+          <li class="flex gap-3 rounded-lg border border-line bg-white px-3 py-2.5">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-indigo text-xs font-bold text-white">{r.n}</span>
+            <span><span class="font-semibold text-navy">{r.title}</span><span class="block text-xs text-muted">{r.subjects}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Play -->
+    <section data-view="play" hidden>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="eyebrow" data-v-kicker></p>
+          <h2 class="mt-1 text-2xl font-bold leading-tight md:text-3xl" data-v-name></h2>
+          <p class="meta mt-0.5" data-v-niche></p>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button type="button" class="btn-ghost px-3 py-2" data-copy>📋 Copy progress summary</button>
+          <button type="button" class="btn-ghost px-3 py-2 text-rose-700" data-reset>↺ Start fresh</button>
+        </div>
+      </div>
+      <ol class="mt-5 grid grid-cols-6 gap-1.5" data-steps aria-label="Rounds"></ol>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div class="min-w-0 space-y-5">
+          <form class="card space-y-6 p-5 md:p-6" data-round novalidate></form>
+          <section class="space-y-5" data-result hidden aria-live="polite"></section>
+        </div>
+        <aside class="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="Venture overview">
+          <div data-preview></div>
+          <section class="card p-5" data-live></section>
+          <section class="card p-5" data-charts></section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Finished -->
+    <section data-view="done" hidden></section>
+
+    <noscript><p class="callout-amber mt-6 p-4">SimLab needs JavaScript to run.</p></noscript>
+
+    <section class="mt-14 grid gap-8 border-t border-line pt-10 lg:grid-cols-[1fr_1fr]">
+      <div>
+        <h2 class="text-xl font-bold">How the journey works</h2>
+        <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-ink">
+          <li>Each round is one month of trading. Earlier decisions stay in force; each round adds a new one.</li>
+          <li>Every control shows a <strong>tradeoff strip</strong>: what the change does to margin, volume, trust and cash, before you commit.</li>
+          <li>Press <strong>Run round</strong> to see the month: profit beside cash in hand, a customer’s voice and an advisor’s nudge with a link to read more.</li>
+          <li>Finish Round 6 for the SimLab Graduate badge, then copy your summary for an assignment or WhatsApp.</li>
+        </ol>
+        <p class="mt-4 text-sm text-muted">Playing as a whole class with one set of event cards? Use <a href="/toolkit/simlab/classic/">SimLab Classic</a> and a game code.</p>
+      </div>
+      <dl class="space-y-4">
+        {faq.map((f) => (
+          <div><dt class="font-semibold text-navy">{f.q}</dt><dd class="mt-1 text-sm text-ink">{f.a}</dd></div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  #journey .j-opt { position: relative; display: flex; flex-direction: column; gap: 0.15rem; border: 1px solid var(--color-line); background: #fff; border-radius: 0.65rem; padding: 0.7rem 0.8rem; cursor: pointer; text-align: left; transition: border-color 0.15s, background-color 0.15s; }
+  #journey .j-opt:hover { border-color: var(--color-cobalt); }
+  #journey .j-opt:has(input:checked) { border-color: var(--color-cobalt); background: var(--color-indigo-soft); box-shadow: inset 0 0 0 1px var(--color-cobalt); }
+  #journey .j-opt:has(input:focus-visible) { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
+  #journey .j-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  #journey .j-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 0.55rem; background: #f8fafc; border: 1px dashed var(--color-line); font-size: 0.8rem; line-height: 1.3; min-height: 2.1rem; }
+  #journey .j-strip:empty { display: none; }
+  #journey .j-strip .lead { font-weight: 700; color: var(--color-navy); margin-right: 0.15rem; }
+  #journey .j-chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.12rem 0.5rem; font-weight: 600; }
+  #journey .j-chip.good { background: #ecfdf5; color: #065f46; }
+  #journey .j-chip.bad { background: #fff1f2; color: #9f1239; }
+  #journey .j-chip.neutral { background: var(--color-indigo-soft); color: var(--color-indigo); }
+  #journey .j-range { width: 100%; accent-color: var(--color-cobalt); height: 1.4rem; }
+  #journey .j-num { width: 100%; }
+  #journey .j-meter { height: 0.5rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  #journey .j-meter > span { display: block; height: 100%; border-radius: 999px; transition: width 0.2s; }
+  #journey .j-swatch { width: 2rem; height: 2rem; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-line); cursor: pointer; }
+  #journey .j-swatch:has(input:checked) { box-shadow: 0 0 0 2px var(--color-navy); }
+  #journey .j-swatch input { position: absolute; opacity: 0; }
+  #journey .j-step { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.4rem 0.2rem; border-radius: 0.5rem; background: #fff; border: 1px solid var(--color-line); font-size: 0.68rem; font-weight: 600; color: var(--color-muted); text-align: center; line-height: 1.15; }
+  #journey .j-step b { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: #e2e8f0; color: var(--color-navy); font-size: 0.75rem; }
+  #journey .j-step.done b { background: var(--color-emerald); color: #fff; }
+  #journey .j-step.now { border-color: var(--color-cobalt); color: var(--color-navy); }
+  #journey .j-step.now b { background: var(--color-cobalt); color: #fff; }
+  #journey .j-flash { animation: j-flash 0.9s ease-out; }
+  @keyframes j-flash { from { background: #dbeafe; } to { background: #f8fafc; } }
+  @media (prefers-reduced-motion: reduce) { #journey .j-flash { animation: none; } #journey .j-meter > span { transition: none; } }
+  @media (max-width: 480px) { #journey .j-step .j-step-label { display: none; } }
+  @media print { #journey [data-view='play'] form, #journey .no-print { display: none !important; } }
+</style>
+
+<script>
+  import {
+    SIMLAB_KEY, ROUNDS, CATEGORIES, CATEGORY_IDS, TIERS, ACCENTS, CHANNELS, CHANNEL_IDS, ROUND_INFO, IDEA_PRESETS, MISTAKES, STRENGTHS,
+    newVenture, changeCategory, runRound, preview, tradeoff, breakEven, unitMargin, missingChoices, summaryText, researchPayload, parseVenture, totals, eventOf, clone,
+    type Venture, type Decisions, type CategoryId, type Tier, type AccentId, type Channel, type RoundResult, type Strip,
+  } from '../../../lib/simlab-engine';
+  import { award, localDay, REWARDS } from '../../../lib/bizlab-xp';
+  import { copyText, saveResult, SITE_ORIGIN } from '../../../lib/retention';
+  import { respondentId, uuid } from '../../../lib/respondent';
+
+  const root = document.getElementById('journey')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string, el: ParentNode = root) => el.querySelector<T>(sel)!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const npr = (x: number) => `${x < 0 ? '−' : ''}NPR ${Math.round(Math.abs(x)).toLocaleString('en-IN')}`;
+  const signed = (x: number) => `${x >= 0 ? '+' : '−'}NPR ${Math.round(Math.abs(x)).toLocaleString('en-IN')}`;
+  const URL_HERE = `${SITE_ORIGIN}/toolkit/simlab/`;
+
+  let v: Venture | null = null;
+
+  /* ---------------------------------------------------------------- storage (always guarded) */
+  function load(): Venture | null {
+    try {
+      return parseVenture(localStorage.getItem(SIMLAB_KEY));
+    } catch {
+      return null;
+    }
+  }
+  function save() {
+    try {
+      if (v) localStorage.setItem(SIMLAB_KEY, JSON.stringify(v));
+      else localStorage.removeItem(SIMLAB_KEY);
+    } catch {
+      /* storage unavailable or full: the venture lasts for this visit */
+    }
+  }
+
+  function view(name: 'start' | 'play' | 'done') {
+    root.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== name));
+  }
+
+  /* ---------------------------------------------------------------- small renderers */
+  const stripHtml = (s: Strip | null) =>
+    s ? `<span class="lead">${esc(s.lead)} →</span>${s.chips.map((c) => `<span class="j-chip ${c.tone}">${esc(c.text)}</span>`).join('')}` : '';
+  function paintStrip(control: string, flash = true) {
+    if (!v) return;
+    const el = root.querySelector<HTMLElement>(`[data-strip="${control}"]`);
+    if (!el) return;
+    const needsChoice = ['udharo', 'sop', 'safety', 'ownerDraw', 'scale'].includes(control) && !v.chosen.includes(`${v.round}:${control}`);
+    const strip = needsChoice ? null : tradeoff(v, v.decisions, control);
+    el.innerHTML = needsChoice ? '<span class="text-muted">Pick an option to see the trade-off.</span>' : strip ? stripHtml(strip) : control.startsWith('cost:') ? '' : '<span class="text-muted">Change this to see its trade-off.</span>';
+    if (flash) { el.classList.remove('j-flash'); void el.offsetWidth; el.classList.add('j-flash'); }
+  }
+  const marginColor = (m: number) => (m < 0.15 ? '#e11d48' : m < 0.35 ? '#d97706' : '#059669');
+  const marginWord = (m: number) => (m < 0 ? 'Loss on every sale' : m < 0.15 ? 'Red: too thin' : m < 0.35 ? 'Yellow: workable' : 'Green: healthy');
+
+  function iconSvg(cat: CategoryId, cls: string) {
+    return `<svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CATEGORIES[cat].icon}"/></svg>`;
+  }
+
+  /* ---------------------------------------------------------------- header, steps, preview, live, charts */
+  function paintHeader() {
+    if (!v) return;
+    const d = v.decisions;
+    $('[data-v-kicker]').textContent = `${CATEGORIES[d.category].label}${v.ideaId ? ' · from IdeaBank' : ''}`;
+    $('[data-v-name]').textContent = d.name || 'Your venture';
+    $('[data-v-niche]').textContent = d.niche;
+    $('[data-steps]').innerHTML = ROUND_INFO.map((r) => {
+      const now = r.n === v!.round && !v!.showResult;
+      const cls = r.n < v!.round ? 'done' : now ? 'now' : '';
+      return `<li class="j-step ${cls}" ${now ? 'aria-current="step"' : ''}><b>${r.n < v!.round ? '✓' : r.n}</b><span class="j-step-label">${esc(r.short)}</span></li>`;
+    }).join('');
+  }
+
+  function paintPreview() {
+    if (!v) return;
+    const d = v.decisions;
+    const a = ACCENTS[d.accent];
+    const t = TIERS[d.tier];
+    const [first, ...rest] = d.products;
+    $('[data-preview]').innerHTML = `
+      <article class="overflow-hidden rounded-2xl border bg-white shadow-sm" style="border-color:${a.hex}33">
+        <div class="flex items-center gap-3 px-5 py-4 text-white" style="background:${a.hex}">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-white/15">${iconSvg(d.category, 'size-7')}</span>
+          <div class="min-w-0">
+            <p class="truncate text-lg font-bold leading-tight">${esc(d.name || 'Your venture')}</p>
+            <p class="truncate text-xs opacity-85">${esc(CATEGORIES[d.category].label)}</p>
+          </div>
+          <span class="ml-auto shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide" style="color:${a.hex}">${esc(t.label)}</span>
+        </div>
+        <div class="p-5" style="background:${a.soft}">
+          ${first ? `<div class="flex items-start justify-between gap-3">
+            <p class="font-bold text-navy">${esc(first.name)}</p>
+            <span class="shrink-0 rounded-lg px-2.5 py-1 text-sm font-extrabold text-white" style="background:${a.hex}">${npr(first.price)}</span>
+          </div>` : ''}
+          <p class="mt-2 text-sm text-ink">${esc(d.description)}</p>
+          ${rest.length ? `<ul class="mt-3 space-y-1.5 border-t pt-3 text-sm" style="border-color:${a.hex}22">${rest.map((p) => `<li class="flex justify-between gap-3"><span class="text-ink">${esc(p.name)}</span><strong class="text-navy">${npr(p.price)}</strong></li>`).join('')}</ul>` : ''}
+          <p class="mt-3 text-[11px] text-muted">${esc(t.blurb)}</p>
+        </div>
+      </article>`;
+  }
+
+  function paintLive() {
+    if (!v) return;
+    const box = $('[data-live]');
+    if (v.showResult || v.round > ROUNDS) { box.hidden = true; return; }
+    box.hidden = false;
+    const p = preview(v, v.decisions);
+    const be = breakEven(v.decisions);
+    const m = p.margin;
+    box.innerHTML = `
+      <h3 class="label">If you run Round ${v.round} now</h3>
+      <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
+        <div><dt class="text-muted">Est. revenue</dt><dd class="text-lg font-bold text-navy">${npr(p.revenue)}</dd></div>
+        <div><dt class="text-muted">Est. profit</dt><dd class="text-lg font-bold ${p.profit < 0 ? 'text-rose-700' : 'text-emerald-700'}">${npr(p.profit)}</dd></div>
+        <div><dt class="text-muted">Cash change</dt><dd class="font-semibold ${p.cashNow < 0 ? 'text-rose-700' : 'text-navy'}">${signed(p.cashNow)}</dd></div>
+        <div><dt class="text-muted">Cash in hand now</dt><dd class="font-semibold ${v.cash < 0 ? 'text-rose-700' : 'text-navy'}">${npr(v.cash)}</dd></div>
+      </dl>
+      <div class="mt-4">
+        <div class="flex justify-between text-xs"><span class="font-semibold text-navy">Margin meter: ${Math.round(m * 100)}%</span><span class="text-muted">${marginWord(m)}</span></div>
+        <div class="j-meter mt-1.5" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, Math.round(m * 100))}" aria-label="Gross margin"><span style="width:${Math.max(2, Math.min(100, m * 100))}%;background:${marginColor(m)}"></span></div>
+        <p class="mt-2 text-xs text-muted">${be ? `Break-even: about <strong class="text-navy">${be.toLocaleString('en-IN')} ${esc(CATEGORIES[v.decisions.category].unit)}</strong> a month (est. ${p.units.toLocaleString('en-IN')}).` : '<strong class="text-rose-700">No break-even: products lose money on average.</strong>'}</p>
+      </div>`;
+  }
+
+  /** Two small charts, each on its own scale: cash by round (bars) and trust (line, 0–100). */
+  function paintCharts() {
+    if (!v) return;
+    const h = v.history;
+    const box = $('[data-charts]');
+    if (!h.length) { box.innerHTML = '<h3 class="label">Cash and customer trust</h3><p class="meta mt-2">Your charts appear after Round 1.</p>'; return; }
+    const W = 300, H = 92, pad = 18;
+    const cash = [h[0].cashStart, ...h.map((r) => r.cashEnd)];
+    const max = Math.max(1, ...cash.map(Math.abs));
+    const hasNeg = cash.some((c) => c < 0);
+    const zero = hasNeg ? H / 2 : H - pad;
+    const scale = (hasNeg ? H / 2 - 8 : H - pad - 8) / max;
+    const bw = (W - 20) / 7 - 6;
+    const bars = cash.map((c, i) => {
+      const x = 10 + i * ((W - 20) / 7) + 3;
+      const hgt = Math.max(1, Math.abs(c) * scale);
+      const y = c >= 0 ? zero - hgt : zero;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" rx="3" fill="${c >= 0 ? '#1d4ed8' : '#e11d48'}"><title>${i === 0 ? 'Start' : `Round ${i}`}: ${npr(c)}</title></rect>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${H - 3}" font-size="9" text-anchor="middle" fill="#64748b">${i === 0 ? 'Start' : `R${i}`}</text>`;
+    }).join('');
+    const trust = [h[0].trustStart, ...h.map((r) => r.trustEnd)];
+    const tx = (i: number) => 10 + i * ((W - 20) / 6);
+    const ty = (t: number) => 8 + (1 - t / 100) * (H - 26);
+    const line = trust.map((t, i) => `${i ? 'L' : 'M'}${tx(i).toFixed(1)} ${ty(t).toFixed(1)}`).join(' ');
+    const dots = trust.map((t, i) => `<circle cx="${tx(i).toFixed(1)}" cy="${ty(t).toFixed(1)}" r="4" fill="#f59e0b" stroke="#fff" stroke-width="2"><title>${i === 0 ? 'Start' : `Round ${i}`}: trust ${t}</title></circle>`).join('');
+    box.innerHTML = `
+      <div class="flex items-baseline justify-between"><h3 class="label">Cash in hand</h3><span class="text-sm font-bold ${v.cash < 0 ? 'text-rose-700' : 'text-navy'}">${npr(v.cash)}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" class="mt-2 w-full" role="img" aria-label="Cash in hand by round: ${cash.map((c, i) => `${i ? 'round ' + i : 'start'} ${npr(c)}`).join(', ')}">
+        <line x1="6" x2="${W - 6}" y1="${zero}" y2="${zero}" stroke="#cbd5e1"/>${bars}</svg>
+      <div class="mt-4 flex items-baseline justify-between"><h3 class="label">Customer trust (0–100)</h3><span class="text-sm font-bold text-navy">${v.trust}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" class="mt-2 w-full" role="img" aria-label="Customer trust by round: ${trust.join(', ')}">
+        <line x1="6" x2="${W - 6}" y1="${ty(50)}" y2="${ty(50)}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+        <text x="${W - 6}" y="${ty(50) - 3}" font-size="9" text-anchor="end" fill="#94a3b8">50</text>
+        <path d="${line}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>${dots}
+        ${trust.map((_, i) => `<text x="${tx(i).toFixed(1)}" y="${H - 3}" font-size="9" text-anchor="middle" fill="#64748b">${i === 0 ? 'Start' : `R${i}`}</text>`).join('')}</svg>`;
+  }
+
+  /* ---------------------------------------------------------------- round forms */
+  const field = (label: string, input: string, hint = '') => `<label class="block"><span class="label">${label}</span>${input}${hint ? `<span class="meta mt-1 block text-xs">${hint}</span>` : ''}</label>`;
+  const radio = (name: string, value: string, checked: boolean, title: string, sub: string) =>
+    `<label class="j-opt"><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span class="font-semibold text-navy">${title}</span><span class="text-xs text-muted">${sub}</span></label>`;
+  const eventCard = (round: number) => {
+    const e = v ? eventOf(v.decisions, round) : null;
+    return e ? `<div class="rounded-xl border border-gold/40 bg-amber-50/60 p-4"><p class="text-xs font-bold uppercase tracking-wide text-amber-800">Market event</p><p class="mt-1 font-bold text-navy">${esc(e.title)}</p><p class="mt-1 text-sm text-ink">${esc(e.text)}</p></div>` : '';
+  };
+  const stepRange = (ref: number) => (ref < 100 ? 1 : ref < 1_000 ? 5 : ref < 10_000 ? 50 : 500);
+
+  function roundBody(): string {
+    const d = v!.decisions;
+    const r = v!.round;
+    const chose = (k: string) => v!.chosen.includes(`${r}:${k}`);
+    if (r === 1) {
+      return `
+        <div class="grid gap-4 sm:grid-cols-2">
+          ${field('Venture name', `<input class="field mt-1" data-k="name" maxlength="40" value="${esc(d.name)}" placeholder="e.g. Momo Mantra">`)}
+          ${field('Business type', `<select class="field mt-1" data-k="category">${CATEGORY_IDS.map((c) => `<option value="${c}" ${c === d.category ? 'selected' : ''}>${esc(CATEGORIES[c].label)}</option>`).join('')}</select>`, 'Changing type resets products and prices.')}
+        </div>
+        ${field('Target niche', `<input class="field mt-1" data-k="niche" maxlength="80" value="${esc(d.niche)}">`, 'Who exactly will buy first?')}
+        <fieldset><legend class="label">Core products or services (2–3)</legend>
+          <div class="mt-1 space-y-2">${d.products.map((p, i) => `<div class="flex gap-2"><input class="field" data-k="pname" data-i="${i}" maxlength="40" value="${esc(p.name)}" aria-label="Product ${i + 1} name">${d.products.length > 2 ? `<button type="button" class="btn-ghost px-3" data-remove="${i}" aria-label="Remove product ${i + 1}">✕</button>` : ''}</div>`).join('')}</div>
+          ${d.products.length < 3 ? '<button type="button" class="mt-2 text-sm font-semibold text-cobalt hover:underline" data-add>+ Add a third product</button>' : ''}
+        </fieldset>
+        ${field('Short product description', `<textarea class="field mt-1" data-k="description" maxlength="160" rows="2">${esc(d.description)}</textarea>`, 'One sentence a customer would understand. Shown on your showcase card.')}
+        <fieldset><legend class="label">Packaging / presentation tier</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-3">${(Object.keys(TIERS) as Tier[]).map((t) => radio('tier', t, d.tier === t, TIERS[t].label, TIERS[t].blurb)).join('')}</div>
+          <div class="j-strip" data-strip="tier"></div>
+        </fieldset>
+        <fieldset><legend class="label">Accent colour</legend>
+          <div class="mt-2 flex flex-wrap gap-2">${(Object.keys(ACCENTS) as AccentId[]).map((a) => `<label class="j-swatch relative" style="background:${ACCENTS[a].hex}" title="${ACCENTS[a].label}"><input type="radio" name="accent" value="${a}" ${d.accent === a ? 'checked' : ''} aria-label="${ACCENTS[a].label}"></label>`).join('')}</div>
+        </fieldset>`;
+    }
+    if (r === 2) {
+      return `
+        <p class="text-sm text-ink">Set the unit cost (what one costs you to make) and the selling price. Packaging adds <strong>${esc(TIERS[d.tier].label)}</strong> costs per unit.</p>
+        ${d.products.map((p, i) => {
+          const um = unitMargin(p, d.tier);
+          const mm = p.price > 0 ? um / p.price : -1;
+          return `<fieldset class="rounded-xl border border-line p-4">
+            <legend class="px-1 font-bold text-navy">${esc(p.name)}</legend>
+            <div class="grid grid-cols-2 gap-3">
+              ${field('Unit cost (NPR)', `<input type="number" inputmode="numeric" min="0" max="10000000" class="field j-num mt-1" data-k="cost" data-i="${i}" value="${p.cost}">`)}
+              ${field('Selling price (NPR)', `<input type="number" inputmode="numeric" min="0" max="10000000" class="field j-num mt-1" data-k="price" data-i="${i}" value="${p.price}">`)}
+            </div>
+            <input type="range" class="j-range mt-3" data-k="price" data-i="${i}" min="${Math.max(1, Math.round(p.ref * 0.4))}" max="${Math.round(p.ref * 2.5)}" step="${stepRange(p.ref)}" value="${p.price}" aria-label="${esc(p.name)} price">
+            <div class="mt-2 flex items-center gap-2 text-xs"><span class="w-24 shrink-0 font-semibold text-navy" data-um="${i}">${npr(um)}/unit</span><div class="j-meter flex-1"><span data-mm="${i}" style="width:${Math.max(2, Math.min(100, mm * 100))}%;background:${marginColor(mm)}"></span></div><span class="w-12 text-right text-muted" data-mp="${i}">${Math.round(mm * 100)}%</span></div>
+            <div class="j-strip" data-strip="price:${i}"></div>
+            <div class="j-strip" data-strip="cost:${i}"></div>
+          </fieldset>`;
+        }).join('')}`;
+    }
+    if (r === 3) {
+      const cat = CATEGORIES[d.category];
+      const used = CHANNEL_IDS.reduce((s, c) => s + d.budget[c], 0);
+      return `
+        <p class="text-sm text-ink">Split your monthly launch budget of <strong>${npr(cat.budget)}</strong>. It starts fully split: lower one channel to free money for another. Anything you leave unallocated stays as cash.</p>
+        <p class="text-sm"><span class="font-semibold text-navy" data-used>${npr(used)}</span> allocated · <span class="text-muted" data-left>${npr(cat.budget - used)} left</span></p>
+        ${CHANNEL_IDS.map((c) => `<div>
+          <div class="flex items-baseline justify-between gap-3"><label for="b-${c}" class="font-semibold text-navy">${esc(CHANNELS[c].label)}</label><span class="text-sm font-bold text-navy" data-bout="${c}">${npr(d.budget[c])}</span></div>
+          <p class="text-xs text-muted">${esc(CHANNELS[c].hint)}</p>
+          <input id="b-${c}" type="range" class="j-range mt-1" data-k="budget" data-c="${c}" min="0" max="${cat.budget}" step="500" value="${d.budget[c]}">
+          <div class="j-strip" data-strip="budget:${c}"></div>
+        </div>`).join('')}`;
+    }
+    if (r === 4) {
+      return `${eventCard(4)}
+        <fieldset><legend class="label">How do you handle it?</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-3">
+            ${radio('udharo', 'decline', chose('udharo') && d.udharo === 'decline', 'Decline politely', 'Keep cash safe; no extra sales')}
+            ${radio('udharo', 'advance', chose('udharo') && d.udharo === 'advance', 'Ask for a 50% advance', 'Half now, half next month')}
+            ${radio('udharo', 'credit', chose('udharo') && d.udharo === 'credit', 'Accept 30-day credit', 'Full order on udharo')}
+          </div>
+          <label class="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" class="mt-1" data-k="khata" ${d.khata ? 'checked' : ''}><span>Write the credit in a khata or app with a <strong>due date and a signature</strong></span></label>
+          <div class="j-strip" data-strip="udharo"></div>
+        </fieldset>`;
+    }
+    if (r === 5) {
+      return `${eventCard(5)}
+        <fieldset><legend class="label">A 1-page recipe or operations SOP (NPR 3,000)</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">${radio('sop', 'yes', chose('sop') && d.sop, 'Write and train on an SOP', 'Anyone can follow the steps')}${radio('sop', 'no', chose('sop') && !d.sop, 'Skip it', 'Save the money and time')}</div>
+          <div class="j-strip" data-strip="sop"></div></fieldset>
+        <fieldset><legend class="label">Safety gear: gloves, caps, first aid, fire extinguisher (NPR 4,000)</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">${radio('safety', 'yes', chose('safety') && d.safety, 'Buy the safety gear', 'Ready for the review')}${radio('safety', 'no', chose('safety') && !d.safety, 'Not this month', 'Keep the cash')}</div>
+          <div class="j-strip" data-strip="safety"></div></fieldset>
+        <fieldset><legend class="label">Owner cash</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">${radio('ownerDraw', 'yes', chose('ownerDraw') && d.ownerDraw, 'Take NPR 10,000 home', 'You have worked hard')}${radio('ownerDraw', 'no', chose('ownerDraw') && !d.ownerDraw, 'Leave it in the business', 'Build a cash buffer')}</div>
+          <div class="j-strip" data-strip="ownerDraw"></div></fieldset>`;
+    }
+    return `${eventCard(6)}
+      <fieldset><legend class="label">Your strategy for the next stage</legend>
+        <div class="mt-2 grid gap-2 sm:grid-cols-3">
+          ${radio('scale', 'raise', chose('scale') && d.scale === 'raise', 'Raise prices 10%', 'Earn more per sale')}
+          ${radio('scale', 'informal', chose('scale') && d.scale === 'informal', 'Stay informal', 'No PAN/VAT, no paperwork')}
+          ${radio('scale', 'vat', chose('scale') && d.scale === 'vat', 'Register for PAN/VAT', 'Unlock the corporate contract')}
+        </div>
+        <div class="j-strip" data-strip="scale"></div>
+      </fieldset>`;
+  }
+
+  function stripsFor(round: number): string[] {
+    const d = v!.decisions;
+    if (round === 1) return ['tier'];
+    if (round === 2) return d.products.flatMap((_, i) => [`price:${i}`, `cost:${i}`]);
+    if (round === 3) return CHANNEL_IDS.map((c) => `budget:${c}`);
+    if (round === 4) return ['udharo'];
+    if (round === 5) return ['sop', 'safety', 'ownerDraw'];
+    return ['scale'];
+  }
+
+  function paintRunButton() {
+    if (!v) return;
+    const btn = root.querySelector<HTMLButtonElement>('[data-run]');
+    if (!btn) return;
+    const missing = missingChoices(v);
+    btn.disabled = missing.length > 0;
+    $('[data-run-hint]').textContent = missing.length ? 'Make every choice above to run this round.' : '';
+  }
+
+  function paintRound() {
+    if (!v) return;
+    const form = $<HTMLFormElement>('[data-round]');
+    const info = ROUND_INFO[v.round - 1];
+    form.hidden = false;
+    $('[data-result]').hidden = true;
+    form.innerHTML = `
+      <div><p class="eyebrow">Round ${v.round} of ${ROUNDS} · ${esc(info.subjects)}</p><h3 class="mt-1 text-xl font-bold">${esc(info.title)}</h3></div>
+      ${roundBody()}
+      <div class="border-t border-line pt-5">
+        <button type="submit" class="btn-primary w-full justify-center py-3 text-base" data-run>Run round ${v.round} →</button>
+        <p class="mt-2 text-center text-xs text-rose-700" data-run-hint aria-live="polite"></p>
+        <label class="mt-3 flex items-start gap-2 text-xs text-muted"><input type="checkbox" class="mt-0.5" data-share ${v.shareResearch ? 'checked' : ''}><span>Share this round’s anonymous results (numbers and choices only, no names) for BizLab teaching research. <a href="/privacy-policy/#research">Privacy</a></span></label>
+      </div>`;
+    stripsFor(v.round).forEach((c) => paintStrip(c, false));
+    paintRunButton();
+  }
+
+  /* ---------------------------------------------------------------- results */
+  function resultHtml(r: RoundResult): string {
+    const info = ROUND_INFO[r.round - 1];
+    const gap = r.cashIn - r.cashOut - r.profit;
+    const why: string[] = [];
+    if (r.creditSales) why.push(`${npr(r.creditSales)} of sales are still owed to you (udharo)`);
+    if (r.collected) why.push(`${npr(r.collected)} of old udharo was collected`);
+    if (r.ownerDraw) why.push(`you took ${npr(r.ownerDraw)} home (drawings are not an expense)`);
+    if (r.badDebt) why.push(`${npr(r.badDebt)} of udharo will never be paid (written off as a loss)`);
+    const row = (k: string, val: number, strong = false) => `<div class="flex justify-between gap-3 ${strong ? 'border-t border-line pt-1.5 font-bold text-navy' : ''}"><dt>${k}</dt><dd class="shrink-0 whitespace-nowrap tabular-nums ${val < 0 ? 'text-rose-700' : ''}">${npr(val)}</dd></div>`;
+    const xpLine = `+30 XP for finishing Round ${r.round}${r.round === ROUNDS ? ' · SimLab Graduate unlocked' : ''}`;
+    return `
+      <div class="card overflow-hidden">
+        <div class="border-b border-line bg-indigo-soft/60 px-5 py-4">
+          <p class="eyebrow">Round ${r.round} results</p>
+          <h3 class="mt-1 text-xl font-bold">${esc(info.title)}</h3>
+          ${r.event ? `<p class="mt-1 text-sm text-ink"><strong>${esc(r.event.title)}.</strong> ${esc(r.event.text)}</p>` : ''}
+        </div>
+        <div class="grid gap-4 p-5 sm:grid-cols-2">
+          <section class="rounded-xl border border-line p-4">
+            <h4 class="label">Profit &amp; loss (this month)</h4>
+            <dl class="mt-2 space-y-1 text-sm">
+              ${row('Revenue', r.revenue)}${row('Cost of goods', -r.cogs)}${row('Packaging', -r.packaging)}${row('Marketing & hygiene', -r.marketing)}${row('Rent, wages, utilities', -r.fixed)}
+              ${r.oneOff ? row('One-off costs', -r.oneOff) : ''}${r.badDebt ? row('Bad debt written off', -r.badDebt) : ''}
+              ${row('Profit', r.profit, true)}
+            </dl>
+          </section>
+          <section class="rounded-xl border border-line p-4">
+            <h4 class="label">Cash in hand</h4>
+            <dl class="mt-2 space-y-1 text-sm">
+              ${row('Cash at start', r.cashStart)}${row('Money in', r.cashIn)}${row('Money out', -r.cashOut)}
+              ${row('Cash at end', r.cashEnd, true)}
+            </dl>
+            <p class="mt-2 text-xs ${Math.abs(gap) > 0 ? 'text-amber-800' : 'text-muted'}">${Math.abs(gap) > 0 ? `<strong>Profit ≠ cash by ${npr(Math.abs(gap))}:</strong> ${esc(why.join('; '))}.` : 'This month, profit and cash moved together.'}</p>
+          </section>
+        </div>
+        <div class="grid gap-4 px-5 pb-5 sm:grid-cols-2">
+          <figure class="rounded-xl bg-canvas p-4 ring-1 ring-line">
+            <p class="text-xs font-bold uppercase tracking-wide text-muted">Customer voice</p>
+            <blockquote class="mt-1.5 font-serif text-[15px] text-navy">“${esc(r.voice.quote)}”</blockquote>
+            <figcaption class="mt-1 text-xs text-muted">— ${esc(r.voice.who)}</figcaption>
+          </figure>
+          <div class="rounded-xl bg-indigo p-4 text-white">
+            <p class="text-xs font-bold uppercase tracking-wide text-gold">Advisor nudge</p>
+            <p class="mt-1.5 text-sm">${esc(r.nudge.text)}</p>
+            <a href="${r.nudge.href}" class="mt-2 inline-block text-sm font-semibold text-white underline decoration-gold underline-offset-4 hover:text-gold">${esc(r.nudge.label)} →</a>
+          </div>
+        </div>
+        ${r.strengths.length || r.mistakes.length ? `<div class="flex flex-wrap gap-1.5 border-t border-line px-5 py-4 text-xs font-semibold">
+          ${r.strengths.map((s) => `<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">✓ ${esc(STRENGTHS[s])}</span>`).join('')}
+          ${r.mistakes.map((m) => `<span class="rounded-full bg-rose-50 px-2.5 py-1 text-rose-800">⚠ ${esc(MISTAKES[m])}</span>`).join('')}
+        </div>` : ''}
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
+          <p class="text-sm font-semibold text-amber">${xpLine}</p>
+          <button type="button" class="btn-primary" data-next>${r.round === ROUNDS ? 'See my journey summary →' : `Continue to Round ${r.round + 1} →`}</button>
+        </div>
+      </div>`;
+  }
+
+  function paintResult() {
+    if (!v) return;
+    const r = v.history[v.history.length - 1];
+    $<HTMLFormElement>('[data-round]').hidden = true;
+    const box = $('[data-result]');
+    box.hidden = false;
+    box.innerHTML = resultHtml(r);
+  }
+
+  /* ---------------------------------------------------------------- finished */
+  function paintDone() {
+    if (!v) return;
+    const t = totals(v);
+    const count = <T extends string>(xs: T[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>())].sort((a, b) => b[1] - a[1]);
+    const ms = count(t.mistakes);
+    const ss = count(t.strengths);
+    $('[data-view="done"]').innerHTML = `
+      <div class="card overflow-hidden">
+        <div class="grid gap-5 bg-indigo p-6 text-white md:grid-cols-[1fr_auto] md:items-center md:p-8">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-gold">SimLab Graduate 🎓</p>
+            <h2 class="mt-1 text-2xl font-bold text-white md:text-3xl">${esc(v.decisions.name || 'Your venture')} finished all six rounds</h2>
+            <p class="mt-1 text-sm text-slate-300">${esc(CATEGORIES[v.decisions.category].label)} · ${esc(v.decisions.niche)}</p>
+          </div>
+          <dl class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl bg-white/10 px-3 py-2"><dt class="text-[11px] text-slate-300">Total profit</dt><dd class="font-bold">${npr(t.profit)}</dd></div>
+            <div class="rounded-xl bg-white/10 px-3 py-2"><dt class="text-[11px] text-slate-300">Cash in hand</dt><dd class="font-bold">${npr(t.cash)}</dd></div>
+            <div class="rounded-xl bg-white/10 px-3 py-2"><dt class="text-[11px] text-slate-300">Trust</dt><dd class="font-bold">${t.trust}/100</dd></div>
+          </dl>
+        </div>
+        <div class="overflow-x-auto p-5">
+          <table class="w-full min-w-[520px] text-sm">
+            <thead><tr class="text-left text-xs uppercase tracking-wide text-muted"><th class="py-2 pr-3">Round</th><th class="pr-3 text-right">Revenue</th><th class="pr-3 text-right">Profit</th><th class="pr-3 text-right">Cash at end</th><th class="text-right">Trust</th></tr></thead>
+            <tbody>${v.history.map((r) => `<tr class="border-t border-line"><td class="py-2 pr-3 font-semibold text-navy">${r.round}. ${esc(ROUND_INFO[r.round - 1].short)}</td><td class="pr-3 text-right">${npr(r.revenue)}</td><td class="pr-3 text-right ${r.profit < 0 ? 'text-rose-700' : ''}">${npr(r.profit)}</td><td class="pr-3 text-right ${r.cashEnd < 0 ? 'text-rose-700' : ''}">${npr(r.cashEnd)}</td><td class="text-right">${r.trustEnd}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <div class="grid gap-4 border-t border-line p-5 md:grid-cols-2">
+          <section><h3 class="label text-emerald-800">What you did well</h3><ul class="mt-2 space-y-1 text-sm">${ss.length ? ss.map(([k, n]) => `<li>✓ ${esc(STRENGTHS[k])}${n > 1 ? ` <span class="text-muted">×${n}</span>` : ''}</li>`).join('') : '<li class="text-muted">Nothing yet: try again with a bigger cash buffer.</li>'}</ul></section>
+          <section><h3 class="label text-rose-800">Learned the hard way</h3><ul class="mt-2 space-y-1 text-sm">${ms.length ? ms.map(([k, n]) => `<li>⚠ ${esc(MISTAKES[k])}${n > 1 ? ` <span class="text-muted">×${n}</span>` : ''}</li>`).join('') : '<li class="text-muted">No mistakes flagged. Impressive.</li>'}</ul></section>
+        </div>
+        <div class="flex flex-wrap gap-2 border-t border-line p-5 no-print">
+          <button type="button" class="btn-primary" data-copy>📋 Copy progress summary</button>
+          <button type="button" class="btn-ghost" data-print>Print / save as PDF</button>
+          <button type="button" class="btn-ghost text-rose-700" data-reset>↺ Start a new venture</button>
+          <a href="/toolkit/pitchready/" class="btn-ghost no-underline">Pitch it in PitchReady →</a>
+        </div>
+      </div>`;
+  }
+
+  /* ---------------------------------------------------------------- main paint */
+  function paint() {
+    if (!v) { view('start'); return; }
+    if (v.round > ROUNDS && !v.showResult) { view('done'); paintDone(); return; }
+    view('play');
+    paintHeader();
+    paintPreview();
+    if (v.showResult) paintResult(); else paintRound();
+    paintLive();
+    paintCharts();
+  }
+
+  /* ---------------------------------------------------------------- input handling */
+  const num = (x: string) => Math.max(0, Math.min(10_000_000, Math.round(Number(x) || 0)));
+  function onInput(e: Event) {
+    if (!v || v.showResult) return;
+    const t = e.target as HTMLInputElement;
+    const d: Decisions = v.decisions;
+    const k = t.dataset.k ?? t.name;
+    const i = Number(t.dataset.i ?? 0);
+    let strips: string[] = [];
+    let repaintPreview = false;
+    switch (k) {
+      case 'name': d.name = t.value.slice(0, 40); repaintPreview = true; $('[data-v-name]').textContent = d.name || 'Your venture'; break;
+      case 'niche': d.niche = t.value.slice(0, 80); $('[data-v-niche]').textContent = d.niche; break;
+      case 'description': d.description = t.value.slice(0, 160); repaintPreview = true; break;
+      case 'pname': if (d.products[i]) d.products[i].name = t.value.slice(0, 40) || `Product ${i + 1}`; repaintPreview = true; break;
+      case 'tier': d.tier = t.value as Tier; strips = ['tier']; repaintPreview = true; break;
+      case 'accent': d.accent = t.value as AccentId; repaintPreview = true; break;
+      case 'price':
+      case 'cost': {
+        const p = d.products[i];
+        if (!p) break;
+        p[k] = num(t.value);
+        // Keep the slider and number box in step.
+        root.querySelectorAll<HTMLInputElement>(`[data-k="${k}"][data-i="${i}"]`).forEach((el) => { if (el !== t) el.value = String(p[k]); });
+        const um = unitMargin(p, d.tier);
+        const mm = p.price > 0 ? um / p.price : -1;
+        $(`[data-um="${i}"]`).textContent = `${npr(um)}/unit`;
+        const bar = $(`[data-mm="${i}"]`);
+        bar.style.width = `${Math.max(2, Math.min(100, mm * 100))}%`;
+        bar.style.background = marginColor(mm);
+        $(`[data-mp="${i}"]`).textContent = `${Math.round(mm * 100)}%`;
+        strips = [`price:${i}`, `cost:${i}`];
+        repaintPreview = k === 'price';
+        break;
+      }
+      case 'budget': {
+        const c = t.dataset.c as Channel;
+        const cap = CATEGORIES[d.category].budget;
+        const others = CHANNEL_IDS.filter((x) => x !== c).reduce((s, x) => s + d.budget[x], 0);
+        d.budget[c] = Math.min(num(t.value), cap - others);
+        t.value = String(d.budget[c]);
+        $(`[data-bout="${c}"]`).textContent = npr(d.budget[c]);
+        const used = others + d.budget[c];
+        $('[data-used]').textContent = npr(used);
+        $('[data-left]').textContent = `${npr(cap - used)} left`;
+        strips = [`budget:${c}`];
+        break;
+      }
+      case 'udharo': d.udharo = t.value as Decisions['udharo']; v.chosen = [...new Set([...v.chosen, '4:udharo'])]; strips = ['udharo']; break;
+      case 'khata': d.khata = t.checked; strips = ['udharo']; break;
+      case 'sop': d.sop = t.value === 'yes'; v.chosen = [...new Set([...v.chosen, '5:sop'])]; strips = ['sop']; break;
+      case 'safety': d.safety = t.value === 'yes'; v.chosen = [...new Set([...v.chosen, '5:safety'])]; strips = ['safety']; break;
+      case 'ownerDraw': d.ownerDraw = t.value === 'yes'; v.chosen = [...new Set([...v.chosen, '5:ownerDraw'])]; strips = ['ownerDraw']; break;
+      case 'scale': d.scale = t.value as Decisions['scale']; v.chosen = [...new Set([...v.chosen, '6:scale'])]; strips = ['scale']; break;
+      default: return;
+    }
+    strips.forEach((s) => paintStrip(s));
+    if (repaintPreview) paintPreview();
+    paintLive();
+    paintRunButton();
+    save();
+  }
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement | HTMLSelectElement;
+    if (!v) return;
+    if (t.dataset.k === 'category') {
+      v = changeCategory(v, t.value as CategoryId);
+      save();
+      paint();
+      return;
+    }
+    if (t.matches('[data-share]')) { v.shareResearch = (t as HTMLInputElement).checked; save(); }
+  });
+
+  /* ---------------------------------------------------------------- run a round */
+  function rewards(r: RoundResult, ventureId: string) {
+    award(`journey:r${r.round}:${localDay()}`, REWARDS.simLabRound, `SimLab Round ${r.round} complete`);
+    if (r.profit > 0) award('journey-profit', 0, 'First profit');
+    if (r.round === 4 && r.decisions.udharo !== 'decline' && r.cashEnd >= 0) award('journey-udharo', 0, 'Survived udharo');
+    if (r.round === ROUNDS) {
+      award('journey-graduate', 0, 'SimLab Graduate');
+      award(`simlab:journey:${ventureId}`, 0, 'SimLab journey finished');
+    }
+  }
+  function record(r: RoundResult) {
+    if (!v || !v.shareResearch) return;
+    try {
+      fetch('/api/simlab/record', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(researchPayload(v, r, respondentId())), keepalive: true }).catch(() => {});
+    } catch {
+      /* offline: the game still works */
+    }
+  }
+  root.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!v || missingChoices(v).length) return;
+    const { result, next } = runRound(v);
+    v = { ...next, showResult: true };
+    save();
+    record(result);
+    rewards(result, v.id);
+    if (result.round === ROUNDS) saveResult('simlab', `Startup Journey graduate · ${v.decisions.name || CATEGORIES[v.decisions.category].label}`, '/toolkit/simlab/');
+    paint();
+    $('[data-result]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  /* ---------------------------------------------------------------- buttons */
+  let resetArmed = 0;
+  async function copySummary(btn: HTMLElement) {
+    if (!v) return;
+    const ok = await copyText(summaryText(v, URL_HERE));
+    const old = btn.textContent;
+    btn.textContent = ok ? '✓ Copied: paste it in WhatsApp or your assignment' : 'Copy failed: select and copy from the summary';
+    setTimeout(() => (btn.textContent = old), 2500);
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const cat = t.closest<HTMLElement>('[data-cat]');
+    if (cat) { v = newVenture(uuid(), cat.dataset.cat as CategoryId); save(); paint(); window.scrollTo({ top: root.offsetTop - 80 }); return; }
+    if (t.closest('[data-copy]')) { void copySummary(t.closest<HTMLElement>('[data-copy]')!); return; }
+    if (t.closest('[data-print]')) { window.print(); return; }
+    const reset = t.closest<HTMLElement>('[data-reset]');
+    if (reset) {
+      if (Date.now() - resetArmed < 4000) { v = null; save(); resetArmed = 0; paint(); window.scrollTo({ top: root.offsetTop - 80 }); return; }
+      resetArmed = Date.now();
+      const old = reset.textContent;
+      reset.textContent = 'Tap again to erase this venture';
+      setTimeout(() => { reset.textContent = old; }, 4000);
+      return;
+    }
+    if (!v) return;
+    if (t.closest('[data-next]')) { v.showResult = false; save(); paint(); root.scrollIntoView({ block: 'start' }); return; }
+    if (t.closest('[data-add]') && v.decisions.products.length < 3) {
+      const extra = CATEGORIES[v.decisions.category].products.find((p) => !v!.decisions.products.some((q) => q.name === p.name)) ?? CATEGORIES[v.decisions.category].products[2];
+      v.decisions.products.push({ ...extra, ref: extra.price, refCost: extra.cost });
+      v.base = clone(v.decisions);
+      save(); paint(); return;
+    }
+    const rm = t.closest<HTMLElement>('[data-remove]');
+    if (rm && v.decisions.products.length > 2) {
+      v.decisions.products.splice(Number(rm.dataset.remove), 1);
+      v.base = clone(v.decisions);
+      save(); paint();
+    }
+  });
+
+  /* ---------------------------------------------------------------- IdeaBank handoff (?idea=<id>) */
+  function fromIdea() {
+    const params = new URLSearchParams(location.search);
+    const id = params.get('idea');
+    if (!id) return;
+    params.delete('idea');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
+    const preset = IDEA_PRESETS[id];
+    if (!preset) return;
+    if (!v || v.history.length === 0) { v = newVenture(uuid(), preset.category, id); save(); return; }
+    // A venture is in progress: ask first.
+    const prompt = $('[data-idea-prompt]');
+    $('[data-idea-current]').textContent = `${v.decisions.name || CATEGORIES[v.decisions.category].label}, round ${Math.min(v.round, ROUNDS)} of ${ROUNDS}.`;
+    $('[data-idea-name]').textContent = preset.name;
+    prompt.hidden = false;
+    view('start');
+    $('[data-idea-replace]').addEventListener('click', () => { v = newVenture(uuid(), preset.category, id); save(); prompt.hidden = true; paint(); }, { once: true });
+    $('[data-idea-keep]').addEventListener('click', () => { prompt.hidden = true; paint(); }, { once: true });
+    return 'asked';
+  }
+
+  v = load();
+  if (fromIdea() !== 'asked') paint();
+</script>

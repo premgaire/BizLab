@@ -20,7 +20,8 @@ export const REWARDS = {
   ideaBankSave: 10,
   ideaBankCanvas: 10,
   canvasDraft: 40, // Lean Canvas or Business Model Canvas at least 60% filled, once per canvas
-  simLabRun: 50,
+  simLabRun: 50, // SimLab Classic run, once a day
+  simLabRound: 30, // each Startup Journey round, once per round per day
   smeMeter: 40,
   pitchReady: 50,
   comebackDay: 30,
@@ -59,6 +60,9 @@ export const BADGES: { id: string; label: string; icon: string; how: string; tes
   { id: 'problem-hunter', label: 'Problem Hunter', icon: '🎯', how: 'Take an IdeaBank problem to a Lean Canvas', test: has('ideabank:canvas:') },
   { id: 'architect', label: 'Architect', icon: '📐', how: 'Save a canvas draft', test: has('canvas-draft:') },
   { id: 'decision-maker', label: 'Decision Maker', icon: '🎲', how: 'Finish a SimLab run', test: has('simlab:') },
+  { id: 'first-profit', label: 'First Profit', icon: '💰', how: 'Make a profit in a SimLab round', test: has('journey-profit') },
+  { id: 'survived-udharo', label: 'Survived Udharo', icon: '🧾', how: 'Take the Round 4 order and keep cash above zero', test: has('journey-udharo') },
+  { id: 'simlab-graduate', label: 'SimLab Graduate', icon: '🎓', how: 'Finish all six SimLab rounds', test: has('journey-graduate') },
   { id: 'business-doctor', label: 'Business Doctor', icon: '🩺', how: 'Complete an SME-Meter check', test: has('sme:') },
   { id: 'pitch-ready', label: 'Pitch Ready', icon: '🎤', how: 'Score 75+ on PitchReady', test: has('pitch75') },
   { id: 'comeback-finisher', label: 'Comeback Finisher', icon: '🏁', how: 'Complete Day 14 of the Comeback Lab', test: has('comeback-finish:') },
