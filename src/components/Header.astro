@@ -4,6 +4,51 @@ import { COURSES } from '../lib/courses';
 import LogoMark from './LogoMark.astro';
 const path = Astro.url.pathname;
 const active = (href: string) => path === href || path.startsWith(href);
+
+/** Dropdown menus. Every href below is a live route: check before adding (cases must be published). */
+interface MenuItem { href: string; title: string; meta?: string; icon?: string; highlight?: boolean }
+interface Menu { id: string; width: string; top?: MenuItem; group?: string; items: MenuItem[]; foot?: MenuItem[] }
+const MENUS: Record<string, Menu> = {
+  Cases: {
+    id: 'cases-menu',
+    width: 'w-[23rem]',
+    top: { href: '/cases/', title: 'All Cases', meta: 'Filter by course, sector and region' },
+    group: 'Featured Nepali cases',
+    items: [
+      { href: '/cases/esewa-f1soft-biswas-dhakal/', title: 'eSewa & F1Soft', meta: 'Fintech' },
+      { href: '/cases/tootle-ride-sharing/', title: 'Tootle', meta: 'Ride-hailing' },
+      { href: '/cases/jimbu-thakali-goes-global/', title: 'Jimbu Thakali Goes Global', meta: 'Restaurants' },
+      { href: '/cases/kaffeine-cafe-kathmandu/', title: 'Kaffeine Café', meta: 'Café chain' },
+      { href: '/cases/tiger-tops-first-mover-chitwan/', title: 'Tiger Tops, Chitwan', meta: 'Tourism' },
+      { href: '/cases/daraz-nepal-strategic-intent/', title: 'Daraz Nepal', meta: 'E-commerce' },
+    ],
+    foot: [
+      { href: '/cases/?region=Nepal', title: 'All Nepali cases →' },
+      { href: '/nepal-connect/', title: 'Nepal Connect: for diaspora founders →' },
+    ],
+  },
+  Courses: {
+    id: 'courses-menu',
+    width: 'w-[22rem]',
+    items: COURSES.map((c) => ({ href: c.href, title: c.title, meta: c.code, highlight: c.flagship })),
+    foot: [{ href: '/academics/', title: 'All courses & downloads →' }],
+  },
+  Toolkit: {
+    id: 'toolkit-menu',
+    width: 'w-[23rem]',
+    top: { href: '/toolkit/', title: 'All Tools', meta: 'Calculators, canvases and games' },
+    items: [
+      { href: '/toolkit/sme-reset/', title: '7-Day SME Reset', meta: 'Profit & respect', icon: '🏪' },
+      { href: '/toolkit/simlab/', title: 'SimLab', meta: 'Startup simulation', icon: '🎮' },
+      { href: '/toolkit/casedeck/', title: 'CaseDeck', meta: 'Flashcards & drills', icon: '🃏' },
+      { href: '/toolkit/ideabank/', title: 'IdeaBank', meta: '20 Nepali problems', icon: '💡' },
+      { href: '/toolkit/sme-meter/', title: 'SME-Meter', meta: '3-minute health check', icon: '🩺' },
+      { href: '/toolkit/pitchready/', title: 'PitchReady', meta: 'AI pitch feedback', icon: '🎤' },
+      { href: '/toolkit/canvas/', title: 'Canvas Builder', meta: 'Lean & business model', icon: '🧩' },
+    ],
+  },
+};
+const isHere = (href: string) => path === href.split('?')[0] && !href.includes('?');
 ---
 <header class="site-header sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
   <div class="container-x flex h-16 items-center justify-between gap-3 xl:gap-6">
@@ -17,31 +62,45 @@ const active = (href: string) => path === href || path.startsWith(href);
     <nav aria-label="Main" class="hidden lg:block">
       <ul class="flex items-center gap-0.5">
         {SITE.nav.map((n) =>
-          n.label === 'Courses' ? (
+          MENUS[n.label] ? (
             <li class="nav-dd relative">
               <button
                 type="button"
                 class:list={['nav-link flex items-center gap-1', active(n.href) && 'is-active']}
                 aria-expanded="false"
                 aria-haspopup="true"
-                aria-controls="courses-menu"
+                aria-controls={MENUS[n.label].id}
               >
-                Courses
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                {n.label}
+                <svg class="nav-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </button>
-              <div id="courses-menu" class="nav-menu absolute left-1/2 top-full w-[22rem] -translate-x-1/2 pt-2">
-                <ul class="rounded-lg border border-line bg-white p-2 shadow-lg shadow-slate-900/5">
-                  {COURSES.map((c) => (
+              <div id={MENUS[n.label].id} class:list={['nav-menu absolute left-1/2 top-full -translate-x-1/2 pt-2', MENUS[n.label].width]}>
+                <ul class="rounded-lg border border-line bg-white p-2 shadow-lg shadow-slate-900/10">
+                  {MENUS[n.label].top && (
+                    <li class="mb-1 border-b border-line pb-1">
+                      <a href={MENUS[n.label].top!.href} class="block rounded-md px-3 py-2 no-underline hover:bg-canvas" aria-current={isHere(MENUS[n.label].top!.href) ? 'page' : undefined}>
+                        <span class="block text-sm font-bold text-navy">{MENUS[n.label].top!.title}</span>
+                        <span class="block text-xs text-muted">{MENUS[n.label].top!.meta}</span>
+                      </a>
+                    </li>
+                  )}
+                  {MENUS[n.label].group && <li class="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-muted" aria-hidden="true">{MENUS[n.label].group}</li>}
+                  {MENUS[n.label].items.map((c) => (
                     <li>
-                      <a href={c.href} class:list={['flex items-baseline justify-between gap-3 rounded-md px-3 py-2 no-underline hover:bg-canvas', c.flagship && 'bg-indigo-soft']}>
-                        <span class="text-sm font-semibold text-navy">{c.title}</span>
-                        <span class="shrink-0 text-xs text-muted">{c.code}</span>
+                      <a href={c.href} class:list={['flex items-center justify-between gap-3 rounded-md px-3 py-2 no-underline hover:bg-canvas', (c.highlight || isHere(c.href)) && 'bg-indigo-soft']} aria-current={isHere(c.href) ? 'page' : undefined}>
+                        <span class="flex min-w-0 items-center gap-2.5">
+                          {c.icon && <span class="w-5 shrink-0 text-center" aria-hidden="true">{c.icon}</span>}
+                          <span class="truncate text-sm font-semibold text-navy">{c.title}</span>
+                        </span>
+                        {c.meta && <span class="shrink-0 text-xs text-muted">{c.meta}</span>}
                       </a>
                     </li>
                   ))}
-                  <li class="mt-1 border-t border-line pt-1">
-                    <a href="/academics/" class="block rounded-md px-3 py-2 text-sm font-semibold text-cobalt no-underline hover:bg-canvas">All courses &amp; downloads →</a>
-                  </li>
+                  {MENUS[n.label].foot?.map((f, i) => (
+                    <li class:list={[i === 0 && 'mt-1 border-t border-line pt-1']}>
+                      <a href={f.href} class="block rounded-md px-3 py-2 text-sm font-semibold text-cobalt no-underline hover:bg-canvas">{f.title}</a>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </li>
@@ -70,22 +129,30 @@ const active = (href: string) => path === href || path.startsWith(href);
   <nav id="mobile-nav" aria-label="Mobile" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
     <ul class="container-x flex flex-col py-3">
       {SITE.nav.map((n) =>
-        n.label === 'Courses' ? (
-          <li class="py-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Courses</p>
-            <ul class="mt-1 border-l-2 border-line pl-3">
-              {COURSES.map((c) => <li><a href={c.href} class="block py-1.5 text-navy no-underline">{c.title} <span class="text-xs text-muted">{c.code}</span></a></li>)}
-              <li><a href="/academics/" class="block py-1.5 font-semibold text-cobalt no-underline">All courses →</a></li>
-            </ul>
+        MENUS[n.label] ? (
+          <li>
+            <details class="m-dd group" open={active(n.href) || undefined}>
+              <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between py-2 text-navy">
+                <span class:list={[active(n.href) && 'font-semibold text-cobalt']}>{n.label}</span>
+                <svg class="transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <ul class="mb-2 ml-1 border-l-2 border-line pl-3">
+                {MENUS[n.label].top && <li><a href={MENUS[n.label].top!.href} class="flex min-h-11 items-center py-2 font-semibold text-navy no-underline">{MENUS[n.label].top!.title}</a></li>}
+                {MENUS[n.label].items.map((c) => (
+                  <li><a href={c.href} class="flex min-h-11 items-center justify-between gap-3 py-2 text-navy no-underline" aria-current={isHere(c.href) ? 'page' : undefined}><span>{c.icon && <span class="mr-1.5" aria-hidden="true">{c.icon}</span>}{c.title}</span>{c.meta && <span class="shrink-0 text-xs text-muted">{c.meta}</span>}</a></li>
+                ))}
+                {MENUS[n.label].foot?.map((f) => <li><a href={f.href} class="flex min-h-11 items-center py-2 text-sm font-semibold text-cobalt no-underline">{f.title}</a></li>)}
+              </ul>
+            </details>
           </li>
         ) : (
-          <li><a href={n.href} class="block py-2 text-navy no-underline">{n.label}</a></li>
+          <li><a href={n.href} class="flex min-h-11 items-center py-2 text-navy no-underline">{n.label}</a></li>
         ),
       )}
-      <li><a href="/contact/" class="block py-2 text-navy no-underline">Contact</a></li>
+      <li><a href="/contact/" class="flex min-h-11 items-center py-2 text-navy no-underline">Contact</a></li>
       <li class="mt-2"><button type="button" class="flex w-full items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-left" data-xp-pill data-xp-open aria-haspopup="dialog" aria-controls="bz-xp"><span class="flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span><span class="block font-semibold">My progress</span><span class="block text-xs font-normal text-muted" data-xp-label>Lv. 1 • 0 XP</span></span></span><span aria-hidden="true">→</span></button></li>
       <li class="mt-2"><a href="/nepal-connect/" class="flex items-center justify-between gap-3 rounded-xl border border-gold/50 bg-amber-50/60 px-4 py-3 text-navy no-underline"><span><span class="block font-semibold">Nepal Connect</span><span class="block text-xs text-muted">For diaspora founders and investors</span></span><span aria-hidden="true">→</span></a></li>
-      <li class="mt-2 border-t border-line pt-3"><a href="#" class="flex items-center gap-2 py-2 text-sm font-semibold text-cobalt no-underline" data-a2hs><span aria-hidden="true">📲</span>Add BizLab to your Home Screen</a></li>
+      <li class="mt-2 border-t border-line pt-3"><a href="#" class="flex min-h-11 items-center gap-2 py-2 text-sm font-semibold text-cobalt no-underline" data-a2hs><span aria-hidden="true">📲</span>Add BizLab to your Home Screen</a></li>
     </ul>
   </nav>
 </header>
@@ -95,7 +162,7 @@ const active = (href: string) => path === href || path.startsWith(href);
     display: block;
     white-space: nowrap;
     border-radius: 0.375rem;
-    padding: 0.5rem 0.5rem;
+    padding: 0.5rem 0.375rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-ink);
@@ -103,14 +170,22 @@ const active = (href: string) => path === href || path.startsWith(href);
     transition: background-color 0.15s, color 0.15s;
   }
   @media (min-width: 80rem) { .nav-link { padding: 0.5rem 0.75rem; } }
-  .nav-dd > .nav-link { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+  .nav-dd > .nav-link { display: flex; align-items: center; gap: 0.125rem; white-space: nowrap; }
+  @media (min-width: 80rem) { .nav-dd > .nav-link { gap: 0.25rem; } }
   .nav-link:hover { background: var(--color-canvas); color: var(--color-navy); }
   .nav-link.is-active { color: var(--color-cobalt); background: var(--color-indigo-soft); }
+  .nav-chev { transition: transform 0.15s; }
+  .nav-dd[data-open] .nav-chev { transform: rotate(180deg); }
+  .m-dd summary::-webkit-details-marker { display: none; }
   .nav-menu { display: none; }
   .nav-dd[data-open] .nav-menu { display: block; }
   @media (hover: hover) {
     .nav-dd:hover .nav-menu { display: block; }
+    .nav-dd:hover .nav-chev { transform: rotate(180deg); }
   }
+  /* A menu closed with Escape stays shut while the pointer is still over it. */
+  .nav-dd[data-closed] .nav-menu { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .nav-chev { transition: none; } }
 </style>
 
 <script>
@@ -120,20 +195,45 @@ const active = (href: string) => path === href || path.startsWith(href);
     const open = nav?.classList.toggle('hidden') === false;
     btn.setAttribute('aria-expanded', String(open));
   });
-  document.querySelectorAll<HTMLElement>('.nav-dd').forEach((dd) => {
-    const b = dd.querySelector('button');
-    b?.addEventListener('click', () => {
+  const dds = Array.from(document.querySelectorAll<HTMLElement>('.nav-dd'));
+  const setOpen = (dd: HTMLElement, open: boolean) => {
+    dd.toggleAttribute('data-open', open);
+    dd.querySelector('button')?.setAttribute('aria-expanded', String(open));
+  };
+  const links = (dd: HTMLElement) => Array.from(dd.querySelectorAll<HTMLAnchorElement>('.nav-menu a'));
+  dds.forEach((dd) => {
+    const b = dd.querySelector('button')!;
+    b.addEventListener('click', () => {
       const open = !dd.hasAttribute('data-open');
-      dd.toggleAttribute('data-open', open);
-      b.setAttribute('aria-expanded', String(open));
+      dds.forEach((o) => o !== dd && setOpen(o, false));
+      dd.removeAttribute('data-closed');
+      setOpen(dd, open);
     });
+    // Hover opens the menu through CSS; keep aria-expanded in step and close on leave.
+    dd.addEventListener('mouseenter', (e) => { if ((e as PointerEvent).pointerType !== 'touch') b.setAttribute('aria-expanded', 'true'); });
+    dd.addEventListener('mouseleave', () => { setOpen(dd, false); dd.removeAttribute('data-closed'); });
     dd.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { dd.removeAttribute('data-open'); b?.setAttribute('aria-expanded', 'false'); b?.focus(); }
+      const items = links(dd);
+      const i = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'Escape') {
+        setOpen(dd, false);
+        dd.setAttribute('data-closed', '');
+        b.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!dd.hasAttribute('data-open')) setOpen(dd, true);
+        items[Math.min(items.length - 1, i + 1)]?.focus();
+      } else if (e.key === 'ArrowUp' && i >= 0) {
+        e.preventDefault();
+        if (i === 0) b.focus(); else items[i - 1].focus();
+      }
+    });
+    // Close when focus leaves the dropdown (Tab past the last link).
+    dd.addEventListener('focusout', (e) => {
+      if (!dd.contains(e.relatedTarget as Node)) setOpen(dd, false);
     });
   });
   document.addEventListener('click', (e) => {
-    document.querySelectorAll<HTMLElement>('.nav-dd[data-open]').forEach((dd) => {
-      if (!dd.contains(e.target as Node)) { dd.removeAttribute('data-open'); dd.querySelector('button')?.setAttribute('aria-expanded', 'false'); }
-    });
+    dds.forEach((dd) => { if (dd.hasAttribute('data-open') && !dd.contains(e.target as Node)) setOpen(dd, false); });
   });
 </script>
