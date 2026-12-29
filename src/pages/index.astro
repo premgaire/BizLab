@@ -11,6 +11,7 @@ import { SITE } from '../lib/site';
 import { COURSES } from '../lib/courses';
 import { getCollection } from 'astro:content';
 import LogoMark from '../components/LogoMark.astro';
+import { ld, orgLd, personLd, ORIGIN } from '../lib/seo';
 import ProgramBadges from '../components/ProgramBadges.astro';
 import BhmCard from '../components/BhmCard.astro';
 import ResumeBar from '../components/retention/ResumeBar.astro';
@@ -36,8 +37,16 @@ const courseCards = COURSES.map((c) => {
   return { ...c, units, hours, unitWord: c.id === 'courses/operations-management' ? 'chapters' : 'units' };
 });
 const [flagship, ...otherCourses] = courseCards;
+const homeLd = ld({
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, name: SITE.name, url: `${ORIGIN}/`, description: SITE.description, inLanguage: 'en', publisher: { '@id': `${ORIGIN}/#org` } },
+    orgLd(),
+    personLd(),
+  ],
+});
 ---
 <Base>
+  <script type="application/ld+json" slot="head" set:html={homeLd} />
   <section class="hero relative overflow-hidden border-b border-line">
     <div class="container-x grid gap-10 py-12 md:py-16 lg:grid-cols-[1.35fr_1fr] lg:items-center">
       <div>

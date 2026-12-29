@@ -5,13 +5,25 @@
  */
 export interface Guide {
   title: string;
+  /** Who the tool is for (one paragraph). */
+  who?: string;
   sections: { h: string; p: string[] }[];
+  /** Step-by-step use, rendered as a numbered list after the first section. */
+  steps?: string[];
+  /** Common mistakes, rendered as a list before the FAQs. */
+  mistakes?: string[];
   faqs: { q: string; a: string }[];
 }
+
+/** Date the guides were last reviewed by the author (shown under each guide's heading). */
+export const GUIDES_REVIEWED = '2026-12-29';
 
 export const GUIDES: Record<string, Guide> = {
   simlab: {
     title: 'About SimLab Classic: learning strategy by running a venture',
+    who: "Teachers running a whole-class game with a shared game code, and students who want a quick quarter-by-quarter strategy game. For a longer, step-by-step journey that starts from your own idea, use the [six-round SimLab](/toolkit/simlab/).",
+    steps: ["Choose one of the three ventures, or enter the game code your teacher gives you.", "Each quarter, set price, marketing spend and operations, and read the event card before you continue.", "After six quarters, read your grade, valuation and the key lesson printed on the scorecard.", "Play again changing one lever only, and compare the two scorecards side by side."],
+    mistakes: ["Pushing marketing every quarter without watching runway. Growth that empties the bank account ends in Cash Crunch.", "Cutting quality to save cash. Trust falls, repeat customers leave, and the saving disappears within two quarters.", "Changing all three levers at once, so you cannot tell which decision helped.", "Ignoring the event card. Dashain surges reward stock and staff planned ahead; strikes punish thin cash buffers."],
     sections: [
       {
         h: 'What problem SimLab solves',
@@ -39,11 +51,15 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Is the simulation based on real data?', a: 'The ventures, prices and events are realistic for Nepal, but the outcomes come from a simplified teaching model. Use SimLab to understand trade-offs, not to forecast a real business. See the [Disclaimer](/disclaimer/).' },
       { q: 'Why did I get Cash Crunch even though sales were growing?', a: 'Growth costs cash before it earns it. Marketing, stock and staff are paid now, while revenue arrives later. If spending outruns income for too long, the business runs out of money even with rising sales.' },
       { q: 'How can I use SimLab in an assignment?', a: 'Print or save the summary page as a PDF. Then explain one decision you would change and why, using course concepts such as price elasticity, break-even or customer lifetime value.' },
+      { q: "What is a game code for?", a: "A game code fixes the sequence of events, so every student in a class faces the same six quarters and results can be compared fairly in a debrief." },
     ],
   },
 
   'sme-meter': {
     title: 'About the SME-Meter: a quick health check for small businesses',
+    who: "Owners and managers of small businesses in Nepal, such as kirana shops, caf\u00e9s, salons, clinics, workshops and homestays; family members who help run one; and BBA students on a field visit or SME project who need a structured way to assess a real business in one sitting.",
+    steps: ["Answer the twelve questions for the business as it runs today, not as you plan it. If you are a student, read each question aloud and let the owner choose.", "Press See my health score. The overall score out of 100 and the four pillar bars appear together.", "Read the lowest pillar first: it usually explains the problem the owner already feels.", "Print or save the one-page action plan, agree a check-in date 30 days away, and take the check again on that date."],
+    mistakes: ["Answering for the business you hope to have. A score built on plans rather than habits produces an action plan that fixes nothing.", "Looking only at the total. A 68 overall with 25 in cash flow is more urgent than a flat 55.", "Trying to fix all twelve items in one month. Start with the top three priority actions the tool lists.", "Treating the score as a loan or valuation figure. It is a self-check for learning and planning, not a credit rating."],
     sections: [
       {
         h: 'What problem the SME-Meter solves',
@@ -71,11 +87,15 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Is my business data stored or shared?', a: 'No. Your answers are scored in your browser and saved only on your own device so you can return to them. Nothing is sent to BizLab.' },
       { q: 'Can a startup with no sales yet use it?', a: 'Yes, but answer honestly about what is in place today. Low scores in sales are normal at that stage. Use the cash and compliance questions to set up good habits early.' },
       { q: 'Does a high score mean a bank will lend to me?', a: 'No. The SME-Meter is an educational self-assessment, not a credit rating. Banks and investors look at audited figures, collateral and repayment history. See the [Disclaimer](/disclaimer/).' },
+      { q: "How often should I take the check?", a: "Once a month is enough for most small businesses. Take it on the same date each month, ideally after you close the books, and compare the pillar bars rather than only the total." },
     ],
   },
 
   ideabank: {
     title: 'About IdeaBank: starting from problems, not products',
+    who: "BBA and MBA students who must choose a project or startup idea, teachers setting an opportunity-recognition exercise, and early founders in Nepal who want a problem worth solving before they fall in love with a product.",
+    steps: ["Filter the cards by sector or starting capital, or search for a word such as farmers, QR or homestay.", "Open a card and read the problem, who feels it and why it persists. Ask whether you have seen it yourself.", "Talk to five people who live with the problem before you design anything. Note what they do about it today and what it costs them.", "Press Build Lean Canvas to turn the card into a one-page plan, or Launch in SimLab to test prices and cash flow for a venture built on it."],
+    mistakes: ["Picking the card that sounds most modern instead of the problem you can actually reach. Access to customers matters more than novelty.", "Skipping the interviews and writing the solution straight from the card. The card is a starting hypothesis, not evidence.", "Ignoring who pays. Many problems in Nepal are felt by one group and paid for by another, such as students and parents, or farmers and traders.", "Treating the capital range as a budget. It is a rough order of magnitude for discussion."],
     sections: [
       {
         h: 'What problem IdeaBank solves',
@@ -108,11 +128,15 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Can I use an IdeaBank idea for my project or startup?', a: 'Yes. The problems are shared so that students and founders can work on them. The value comes from your own research and execution, so validate the problem with real customers first.' },
       { q: 'Where do the problems come from?', a: 'They are written from everyday, publicly visible experience of doing business in Nepal, and linked to BizLab cases where one exists. Nothing comes from student work, and no figures are claimed that would need a source.' },
       { q: 'Does IdeaBank recommend investing in these ideas?', a: 'No. Inclusion is not investment advice, and the capital ranges are approximate. See the [Disclaimer](/disclaimer/).' },
+      { q: "Can two students or teams choose the same problem?", a: "Yes. The same problem can lead to very different ventures depending on the customer segment, region and business model you choose. Comparing the solutions makes a good class discussion." },
     ],
   },
 
   pitchready: {
     title: 'About PitchReady: practise the questions investors will ask',
+    who: "Students preparing a startup pitch for a class, a college incubation programme or a competition, and early founders in Nepal practising before they meet an angel investor, a bank or a grant panel.",
+    steps: ["Fill in the five sections: startup name and one-liner, problem, solution and differentiation, target market and size, and revenue model and unit economics. Press Load Sample Pitch first to see the expected level of detail.", "Press Get investor feedback. You receive a readiness score, two strengths, two red flags and three tough questions.", "Write your answer to each tough question in your own notes before you change the pitch.", "Press Edit my pitch, fix the biggest red flag only, and run it again. Print or save the final feedback for your assignment."],
+    mistakes: ["Using vague market sizes such as \"everyone in Nepal\". Name a segment, a place and a number you can defend.", "Leaving out prices and costs. Without unit economics, every investor question comes back to how you make money.", "Changing everything after one run. Fix one weakness at a time so you can see what improved the score.", "Pasting confidential details. The pitch text is sent for AI feedback, so keep private numbers and names out."],
     sections: [
       {
         h: 'What problem PitchReady solves',
@@ -145,11 +169,15 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Is my pitch kept private?', a: 'Your pitch is sent to BizLab\'s server and to the Google Gemini API only to generate the feedback. It is not stored or logged by BizLab, and the draft stays saved in your own browser. Avoid confidential details you would not put in a public deck.' },
       { q: 'Will a high score get me funded?', a: 'No tool can promise that. Investors also judge the team, traction, timing and fit with their portfolio. Use PitchReady to prepare, not to predict.' },
       { q: 'Can I use the report in an assignment?', a: 'Yes. Print or save it as a PDF, then show how you revised the pitch in response to the red flags and questions.' },
+      { q: "Why does my score change a little when I run the same pitch again?", a: "The feedback is written by an AI model, so wording and scores can vary slightly between runs. Focus on the red flags and questions that keep appearing; those are the ones to fix." },
     ],
   },
 
   casedeck: {
     title: 'About CaseDeck: revision that sticks',
+    who: "BBA and MBA students revising for Pokhara University internal and board exams, and teachers who want a five-minute recall activity at the start of a class.",
+    steps: ["Choose the deck for your course.", "In Flashcards, read the term, say the definition aloud, then flip the card and mark it Got it or Review again.", "Come back the next day and tick Only cards I haven\u2019t got yet, so your time goes to what you have not yet learned.", "Switch to the 5-question drill to test yourself, then write one full exam answer on paper for the concept you missed."],
+    mistakes: ["Flipping the card before trying to recall. Reading the answer feels like learning but builds little memory.", "Marking a card Got it after recognising it once. Mark it only when you can explain it with an example.", "Revising only the night before. Short sessions on several days beat one long session.", "Stopping at definitions. Board exams reward application to a Nepali situation, so link each card to a case."],
     sections: [
       {
         h: 'What problem CaseDeck solves',
@@ -182,6 +210,7 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Do I need an account to save progress?', a: 'No. Progress is saved in your browser on this device. If you clear your browser data or switch devices, it starts fresh.' },
       { q: 'Which deck should I start with?', a: 'Start with the deck for the course you are taking this semester, then use the drill across all decks before exams to mix the concepts up.' },
       { q: 'Are the examples exam answers?', a: 'They are short illustrations to help you remember. In an exam, explain the concept in your own words and develop the example with your own reasoning.' },
+      { q: "Can a teacher use CaseDeck in class?", a: "Yes. Project the 5-question drill at the start of a lesson and let students answer on paper or by a show of hands. It works well as a recap of the previous class." },
     ],
   },
 
@@ -207,5 +236,116 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Is my writing sent anywhere?', a: 'Drafts stay in your browser. Only if you press "Get feedback" are the question and your answer sent to the AI coach, which suggests improvements without writing the answer for you.' },
       { q: 'Does the plan follow the Pokhara University syllabus?', a: 'Yes. Topics and question types follow the MGT 115 course outline, but always check your own teacher\'s instructions and official exam notices.' },
     ],
+  },
+  "simlab-journey": {
+    "title": "About the SimLab Startup Journey: pricing, cash and growth in six rounds",
+    "who": "BBA and MBA students in Nepal learning pricing, unit economics, cash flow and growth; teachers who want a 25-minute class or homework simulation; and anyone starting from an [IdeaBank](/toolkit/ideabank/) problem who wants to see whether the numbers could work.",
+    "sections": [
+      {
+        "h": "What problem the journey solves",
+        "p": [
+          "Textbooks teach pricing, marketing, credit and tax in separate chapters. A small business in Nepal meets them all in the same month. A café owner in Pokhara sets the price of a latte, decides how much to spend on Instagram, gives a regular customer udharo and wonders whether to register for VAT, all before Dashain. The SimLab journey puts those decisions in order, one round at a time, so each new idea builds on the last.",
+          "Two ideas run through every round. The first is the trade-off: every control shows what a change does to margin, volume, trust and cash before you commit. The second is the gap between profit and cash. Profit counts a sale when you make it; cash counts it when the money arrives. Most small businesses that fail while profitable fail in that gap."
+        ]
+      },
+      {
+        "h": "A Nepali worked example",
+        "p": [
+          "Suppose a plate of momo costs NPR 70 to make and NPR 5 to pack, and you sell it for NPR 150. Each plate earns NPR 75 towards rent, gas and wages. If those fixed costs come to NPR 90,000 a month, you must sell 1,200 plates, about 40 a day, just to break even. Raise the price to NPR 170 and each plate earns NPR 95, so break-even falls to about 950 plates, but some regulars will walk to the stall next door. That is the trade-off strip in Round 2.",
+          "In Round 4 a caterer orders NPR 60,000 of food on 30-day credit. Your profit for the month rises by the whole order, yet your cash does not move until the caterer pays. If the due date is written in a khata and signed, most of the money arrives next month. If it is not, part of it may never come. The [Profit & Respect Reset](/toolkit/sme-reset/#day-5) shows how real shopkeepers handle the same conversation."
+        ]
+      },
+      {
+        "h": "Reading your results",
+        "p": [
+          "After each round you see two small statements side by side: profit and loss for the month, and cash in hand. When they differ, the card explains why, for example udharo still owed to you or money the owner took home. Below them, a customer voice shows how buyers reacted, and an advisor nudge links to the textbook page, case or Reset day that explains the mistake or strength the simulation detected. The charts track cash and customer trust across rounds, so you can see whether a choice paid off later."
+        ]
+      }
+    ],
+    "steps": [
+      "Pick a business type, or open a problem in IdeaBank and press Launch in SimLab.",
+      "In Round 1, name the venture, choose two or three products, a packaging tier and a colour, and watch the showcase card update.",
+      "In Rounds 2 and 3, set the cost and price of each product and split the launch budget. Read the trade-off strip under each control before you change it.",
+      "Press Run round to see the month: profit beside cash in hand, a customer voice and an advisor nudge with a link to read more.",
+      "In Rounds 4 to 6, handle an udharo order, decide on an SOP, safety gear and owner drawings, then choose between raising prices, staying informal or registering for PAN/VAT. Copy your progress summary at the end."
+    ],
+    "mistakes": [
+      "Pricing below cost to win customers. The margin meter turns red because every extra sale loses money.",
+      "Putting the whole budget into TikTok and nothing into hygiene or word of mouth. Reach without trust does not bring customers back.",
+      "Accepting udharo without a written due date and signature.",
+      "Taking money home when cash is below one month of fixed costs.",
+      "Staying informal when a large business client needs a VAT bill to buy from you."
+    ],
+    "faqs": [
+      {
+        "q": "How long does it take?",
+        "a": "Round 1 takes about a minute because the defaults are ready. The whole journey takes 20 to 30 minutes, and your venture is saved in this browser, so you can finish it over several classes."
+      },
+      {
+        "q": "Is the simulation based on real data?",
+        "a": "Prices, costs and events are realistic for Nepal, but the results come from a simplified teaching model. Use it to understand trade-offs, such as price against volume, profit against cash and savings against trust, not to forecast a real business. See the [Disclaimer](/disclaimer/)."
+      },
+      {
+        "q": "Why is my profit different from my cash?",
+        "a": "Profit counts a sale when you make it. Cash counts it when the money arrives. Udharo, advances, collections and money the owner takes out all open a gap between the two, which is the lesson of Round 4."
+      },
+      {
+        "q": "What is sent to BizLab?",
+        "a": "If the research box is ticked, each finished round sends an anonymous snapshot: your choices as numbers, the results and the mistake and strength tags, with a random ID. No name, venture name, descriptions or IP address are stored. Untick the box to keep everything in your browser. Details are in the [Privacy Policy](/privacy-policy/#simlab-research)."
+      },
+      {
+        "q": "Can I still play the original six-quarter game?",
+        "a": "Yes. [SimLab Classic](/toolkit/simlab/classic/) keeps the three ventures, quarterly event cards and game codes for whole-class play."
+      }
+    ]
+  },
+  "canvas": {
+    "title": "About the Canvas Builder: one-page business plans you can print",
+    "who": "Students who must submit a Business Model Canvas, Lean Canvas or Value Proposition Canvas for a Pokhara University assignment, incubation teams preparing for a demo day, and small-business owners who want to see their whole business on one page.",
+    "sections": [
+      {
+        "h": "What problem the Canvas Builder solves",
+        "p": [
+          "A canvas is meant to be read in thirty seconds, yet most students draw it by hand the night before a deadline or fight with a Word table that breaks when printed. The Canvas Builder gives you eight ready canvases, including the Business Model Canvas, Lean Canvas, Value Proposition Canvas, Empathy Map, Customer Persona, Brand Canvas, Social Impact Canvas and Experiment Card. Type into each block and print a clean A4 page or save it as a PDF. Your work is saved on this device only, so you can come back to it."
+        ]
+      },
+      {
+        "h": "A Nepali worked example",
+        "p": [
+          "Imagine a booking platform for village homestays, inspired by BizLab's [Sirubari case](/cases/sirubari-model-tourism-village/). On a Lean Canvas, the problem block might read: rural homestays get few bookings outside festivals, and city travellers cannot check quality before they travel. Customer segments: weekend travellers from Kathmandu and Pokhara, and homestay management committees. Unique value proposition: verified village stays you can book in two minutes. Revenue: a commission on each night booked. Key metric: nights booked per village per month. Unfair advantage: signed agreements with homestay committees that a newcomer would take years to build.",
+          "Notice what is missing: no feature list and no logo. The canvas forces you to state who the customer is and why they would pay, which is exactly what a teacher or investor checks first."
+        ]
+      }
+    ],
+    "steps": [
+      "Choose the canvas that fits your stage, using the Which canvas when list on this page.",
+      "Type short phrases into each block. Start with customer segments and the problem, not the solution.",
+      "Mark the assumptions you have not tested yet, then copy the riskiest one into an Experiment Card.",
+      "Print or save as PDF. Use Clear to start a fresh canvas; your previous one is replaced on this device."
+    ],
+    "mistakes": [
+      "Writing paragraphs. A canvas works only if each block can be scanned in a few seconds.",
+      "Filling the solution block first and then inventing a problem to match it.",
+      "Writing \"everyone\" as the customer segment. Name a group you can reach this month.",
+      "Treating the canvas as finished. Update it after every round of customer interviews."
+    ],
+    "faqs": [
+      {
+        "q": "What is the difference between the Business Model Canvas and the Lean Canvas?",
+        "a": "The Business Model Canvas, by Osterwalder and Pigneur, describes how an operating business creates, delivers and captures value, with blocks such as key partners and key resources. The Lean Canvas, by Ash Maurya, adapts it for early startups by replacing those blocks with problem, solution, key metrics and unfair advantage."
+      },
+      {
+        "q": "Is my canvas saved or sent anywhere?",
+        "a": "It is saved in your browser on this device only and is never sent to BizLab. Print or save a PDF if you need a copy elsewhere."
+      },
+      {
+        "q": "Can I submit the printed canvas for my assignment?",
+        "a": "Yes, if your teacher accepts typed canvases. Add your name and date, and attach the interview notes that support your assumptions."
+      },
+      {
+        "q": "Which canvas should I start with for a new idea?",
+        "a": "Start with an Empathy Map or Customer Persona after talking to customers, then the Value Proposition Canvas, then the Lean Canvas. Move to the Business Model Canvas once the business is operating. To find a problem worth solving, browse [IdeaBank](/toolkit/ideabank/)."
+      }
+    ]
   },
 };

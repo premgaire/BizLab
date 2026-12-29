@@ -1,4 +1,16 @@
+# BizLab: https://biz.premgaire.com.np
+# Everything public may be crawled. /api/ is the site's JSON and CSV endpoints, not pages.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+
+# Google AdSense crawler: needs to read every page that can show ads.
+User-agent: Mediapartners-Google
+Allow: /
+
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://biz.premgaire.com.np/sitemap-index.xml

@@ -18,6 +18,8 @@ frameworkLens:
   - Standardisation vs adaptation
   - Internal factor evaluation
 summary: KFC's standard recipes, kitchens and training give it consistency in Nepal, but turnover, slow peak-hour service and a thin vegetarian menu open the door to local rivals.
+seoTitle: "KFC in Nepal: Internal Analysis of Strengths and Weaknesses"
+seoDescription: "KFC in Nepal case study: standard recipes and training give consistency, while staff turnover, slow peak hours and a thin veg menu help local rivals."
 dilemma: How far should a global franchise adapt its internal systems and menu to Nepali customers without losing the consistency that defines it?
 takeaway: Internal strengths travel well. Weaknesses show up where global systems meet local labour markets and tastes.
 discussionQuestions:

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 import { CANVASES } from '../../lib/canvases';
 
 const TONE: Record<string, string> = {
@@ -74,6 +75,7 @@ const TONE: Record<string, string> = {
       <p class="mt-4 text-sm text-muted">More tools: <a href="/toolkit/">calculators</a> · <a href="/toolkit/entrepreneurial-self-assessment/">entrepreneurial self-assessment</a>.</p>
     </section>
   </div>
+  <ToolGuide id="canvas" />
 </Base>
 
 <script>

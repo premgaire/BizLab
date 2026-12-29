@@ -21,6 +21,8 @@ frameworkLens:
   - Ecosystem / network effects
   - Pivoting
 summary: A founder who failed to graduate, was refused a US visa and sold domains at Rs 100 a time builds Nepal's first payment wallet and its largest QR network.
+seoTitle: "eSewa Founder Biswas Dhakal: The F1Soft Fintech Story"
+seoDescription: "How Biswas Dhakal, founder of F1Soft and eSewa, went from selling domains at Rs 100 to building Nepal's first payment wallet and its largest QR network."
 dilemma: With Khalti, IME Pay and global giants circling, should F1Soft keep building the ecosystem itself or position eSewa to be acquired at the right price?
 takeaway: Nepali fintech was built by iterating through failed business models. Bank partnerships and timing mattered as much as the technology.
 discussionQuestions:

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { SITE } from '../../lib/site';
 import MicroSurveyCard from '../../components/MicroSurveyCard.astro';
 import { RESET_DAYS, TEMPLATES, NATIONAL_FACTS } from '../../data/smeReset';
 import { activeTheme, MIN_INSIGHT_N } from '../../lib/research';
@@ -28,8 +29,8 @@ const faqLd = JSON.stringify({
 });
 ---
 <Base
-  title="Profit & Respect Reset: a 7-Day Crash Course for Nepali Business Owners"
-  description="A free 7-day, 15-minutes-a-day reset for Nepali shop, café, clinic, salon and workshop owners: hygiene and safety, real cost and udharo, value pricing, confident selling, tax as growth and owner health. Includes 5 printable templates and a live community benchmark."
+  title="Profit & Respect Reset: 7-Day Course for Nepali Business Owners"
+  description="A free 7-day reset for Nepali shop, café and clinic owners: hygiene, real costs, udharo, value pricing, selling and tax, with printable templates."
 >
   <script type="application/ld+json" slot="head" set:html={faqLd} />
 
@@ -39,6 +40,7 @@ const faqLd = JSON.stringify({
       <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-navy md:text-5xl">The Profit &amp; Respect Reset for Nepali Business Owners</h1>
       <p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-ink">Fifteen minutes a day for seven days. Each day gives you one real Nepali problem, a quick Mirror Check to score yourself, and one action you can finish in your shop in under ten minutes.</p>
       <p class="mt-3 text-sm text-muted">No login · Works on your phone · Free printable templates · Your scores stay on this device</p>
+      <p class="meta mt-2">By <a href="/about/" class="font-semibold no-underline">{SITE.founder.name}</a>, {SITE.founder.credential}</p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a href="#day-1" class="btn-primary no-underline">Start Day 1 →</a>
         <a href="#templates" class="btn-ghost no-underline">Printable templates</a>

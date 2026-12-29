@@ -19,6 +19,8 @@ frameworkLens:
   - Emergent vs deliberate strategy
   - Intrapreneurship
 summary: Google let engineers spend roughly a day a week on their own projects. Gmail, AdSense and Google News followed.
+seoTitle: "Google 20% Time: Case Study on Emergent Strategy"
+seoDescription: "Google's 20 percent time let engineers spend a day a week on their own projects; Gmail, AdSense and Google News followed. A short case on emergent strategy."
 dilemma: Should a growing company protect informal space for innovation, or tighten planning to focus resources?
 takeaway: Informality can be a deliberate strategic choice. Emergent ideas need slack, and also a path to scale them.
 discussionQuestions:

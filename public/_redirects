@@ -12,3 +12,7 @@
 /academics/bba /academics/courses/entrepreneurship-innovation-bba/ 301
 /academics/mba/* /academics/courses/entrepreneurship-innovation-mba/:splat 301
 /academics/bba/* /academics/courses/entrepreneurship-innovation-bba/:splat 301
+
+# /privacy/ is a common guess for the privacy policy.
+/privacy/ /privacy-policy/ 301
+/privacy /privacy-policy/ 301

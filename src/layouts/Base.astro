@@ -12,8 +12,12 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** Social share image (absolute or site-relative, 1200×630). Defaults to the BizLab card. */
+  image?: string;
+  imageAlt?: string;
 }
-const { title, description = SITE.description, type = 'website', noindex = false } = Astro.props;
+const { title, description = SITE.description, type = 'website', noindex = false, image = '/og-default.png', imageAlt = 'BizLab: Nepali business cases, free textbooks and tools' } = Astro.props;
+const ogImage = new URL(image, Astro.site).href;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const isProd = import.meta.env.PROD;
@@ -41,7 +45,15 @@ const cfBeacon = isProd && cloudflareBeaconToken ? JSON.stringify({ token: cloud
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={ogImage} />
+    {image === '/og-default.png' && <meta property="og:image:width" content="1200" />}
+    {image === '/og-default.png' && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="google-adsense-account" content={SITE.adsenseClient} />
     {
       isProd && (

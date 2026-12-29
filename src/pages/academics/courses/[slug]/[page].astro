@@ -2,7 +2,7 @@
 /** One textbook page, e.g. /academics/courses/entrepreneurship-innovation-mba/effectuation/ */
 import { render } from 'astro:content';
 import TextbookLayout from '../../../../layouts/TextbookLayout.astro';
-import { getAllTextbooks, pageHref, readMinutes, type Textbook, type TextbookPage } from '../../../../lib/textbook';
+import { BHM_RELATED, getAllTextbooks, pageDescription, pageHref, readMinutes, type Textbook, type TextbookPage } from '../../../../lib/textbook';
 import { getDownloads, type DownloadFile } from '../../../../lib/downloads';
 import { getCases } from '../../../../lib/cases';
 import { TOOLS } from '../../../../lib/tools';
@@ -76,10 +76,12 @@ const unitSlides = unit.inSyllabus ? await slidesFor(tb.course.id, d.unit) : und
 const slides = unitSlides ? { href: slidesHref(unitSlides), label: `${tb.course.code} Unit ${d.unit} slides: ${unitSlides.data.title}` } : undefined;
 
 const unitCrumb = unit.inSyllabus ? `${unit.label}: ${unit.title}` : unit.label;
-const description = `${d.title}: ${unit.label} of ${tb.course.title} (${tb.course.code}), Pokhara University. Free online textbook page with downloads, tools and Nepali cases.`;
+const description = d.description ?? pageDescription(page.body ?? '', `${d.title}: ${unit.label} of ${tb.course.title} (${tb.course.code}), Pokhara University.`, tb.course.code);
 ---
 <TextbookLayout
   title={d.title}
+  seoTitle={d.seoTitle}
+  related={BHM_RELATED[`${tb.slug}/${d.slug}`]}
   description={description}
   courseTitle={courseTitle}
   courseHref={tb.course.href}

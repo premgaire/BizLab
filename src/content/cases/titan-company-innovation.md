@@ -19,6 +19,8 @@ frameworkLens:
   - Exploration vs exploitation
   - Innovation value chain
 summary: A Tata joint venture that changed Indian watches with quartz and modern showrooms must decide whether to keep launching new businesses or grow the ones it has.
+seoTitle: "Titan Company Business Case: Innovation at a Tata Venture"
+seoDescription: "Titan Company business case: how a Tata joint venture changed Indian watches with quartz and modern showrooms, then grew Tanishq jewellery and eyewear."
 dilemma: To triple revenue in five years, should Titan keep entering new categories or focus on the full potential of watches and jewellery?
 takeaway: Corporate entrepreneurship needs both a pipeline of new bets and the discipline to scale the winners.
 discussionQuestions:

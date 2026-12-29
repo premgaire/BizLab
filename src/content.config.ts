@@ -31,6 +31,10 @@ const cases = defineCollection({
     adaptedFrom: z.string().optional(),
     originalSource: z.string().optional(),
     originalUrl: z.url().optional(),
+    // Search: optional <title> and meta description when the display title or summary
+    // does not match what people search for (see docs/gsc_seo_audit_2026-12.md).
+    seoTitle: z.string().max(65).optional(),
+    seoDescription: z.string().min(70).max(165).optional(),
     // Site flags
     published: z.boolean().default(true),
     pendingCourtesyCheck: z.boolean().default(false),
@@ -129,6 +133,10 @@ const textbookPages = defineCollection({
     words: z.number(),
     tools: z.array(z.enum(TOOL_IDS)).default([]),
     cases: z.array(z.string()).default([]),
+    // Search: optional <title> and meta description. Without them the page title is used and
+    // the description is taken from the page's first paragraph.
+    seoTitle: z.string().max(65).optional(),
+    description: z.string().min(70).max(165).optional(),
   }),
 });
 

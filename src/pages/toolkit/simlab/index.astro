@@ -6,19 +6,12 @@
  */
 import Base from '../../../layouts/Base.astro';
 import PageHeader from '../../../components/PageHeader.astro';
+import ToolGuide from '../../../components/ToolGuide.astro';
 import { CATEGORIES, CATEGORY_IDS, ROUND_INFO } from '../../../lib/simlab-engine';
 
 const cats = CATEGORY_IDS.map((id) => CATEGORIES[id]);
-const faq = [
-  { q: 'How long does it take?', a: 'Round 1 takes about a minute: the defaults are ready, so you can press Run straight away. The whole journey takes 20 to 30 minutes, and your venture is saved in this browser, so you can finish it over several classes.' },
-  { q: 'Is the simulation based on real data?', a: 'Prices, costs and events are realistic for Nepal, but the results come from a simplified teaching model. Use it to understand trade-offs (price against volume, profit against cash, savings against trust), not to forecast a real business.' },
-  { q: 'Why is my profit different from my cash?', a: 'Profit counts a sale when you make it. Cash counts it when the money arrives. Udharo (credit), advances, collections and the money an owner takes out all open a gap between the two, which is the lesson of Round 4.' },
-  { q: 'What is sent to BizLab?', a: 'If the research box is ticked, each finished round sends an anonymous snapshot: your decisions as numbers, the results and the mistake and strength tags, with a random ID. No name, no venture name or descriptions, and no IP address are stored. Untick the box to keep everything in your browser.' },
-];
-const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
-<Base title="SimLab: Six-Round Startup Journey for Nepali Ventures" description="A free startup simulation for BBA and MBA students in Nepal. Build a venture in six rounds: branding, pricing and unit economics, launch channels, an udharo cash shock, staff and SOPs, then PAN/VAT and scale. See every trade-off live.">
-  <script type="application/ld+json" slot="head" set:html={faqLd} />
+<Base title="SimLab: Six-Round Startup Journey for Nepali Ventures" description="Free startup simulation for BBA and MBA students in Nepal: price products, launch, survive an udharo shock and decide on PAN/VAT in six rounds.">
   <PageHeader eyebrow="Founder Toolkit · Simulation" title="SimLab: your six-round startup journey" lede="Name a venture, set prices, launch it, survive an udharo shock, keep your team and decide on VAT. Every change shows its trade-off before you commit.">
     <p class="mt-4 text-sm text-muted no-print">About 25 minutes · Saved in your browser, so you can continue next class · <a href="/toolkit/simlab/classic/">Prefer the six-quarter class game?</a></p>
   </PageHeader>
@@ -98,24 +91,8 @@ const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPa
 
     <noscript><p class="callout-amber mt-6 p-4">SimLab needs JavaScript to run.</p></noscript>
 
-    <section class="mt-14 grid gap-8 border-t border-line pt-10 lg:grid-cols-[1fr_1fr]">
-      <div>
-        <h2 class="text-xl font-bold">How the journey works</h2>
-        <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-ink">
-          <li>Each round is one month of trading. Earlier decisions stay in force; each round adds a new one.</li>
-          <li>Every control shows a <strong>tradeoff strip</strong>: what the change does to margin, volume, trust and cash, before you commit.</li>
-          <li>Press <strong>Run round</strong> to see the month: profit beside cash in hand, a customer’s voice and an advisor’s nudge with a link to read more.</li>
-          <li>Finish Round 6 for the SimLab Graduate badge, then copy your summary for an assignment or WhatsApp.</li>
-        </ol>
-        <p class="mt-4 text-sm text-muted">Playing as a whole class with one set of event cards? Use <a href="/toolkit/simlab/classic/">SimLab Classic</a> and a game code.</p>
-      </div>
-      <dl class="space-y-4">
-        {faq.map((f) => (
-          <div><dt class="font-semibold text-navy">{f.q}</dt><dd class="mt-1 text-sm text-ink">{f.a}</dd></div>
-        ))}
-      </dl>
-    </section>
   </div>
+  <ToolGuide id="simlab-journey" />
 </Base>
 
 <style is:global>

@@ -18,6 +18,8 @@ interface Crumb { label: string; href?: string }
 interface NavLink { title: string; href: string; label?: string }
 interface Props {
   title: string;
+  /** <title> text when it should differ from the on-page heading. */
+  seoTitle?: string;
   description: string;
   courseTitle: string;
   courseHref: string;
@@ -40,6 +42,8 @@ interface Props {
   updated?: string;
   /** Projector slides for this page's unit, if any. */
   slides?: { href: string; label: string };
+  /** Matching chapters in the BHM textbook (bhm.premgaire.com.np). */
+  related?: { title: string; href: string }[];
 }
 const p = Astro.props;
 const articleLd = JSON.stringify({
@@ -53,7 +57,7 @@ const articleLd = JSON.stringify({
   isPartOf: { '@type': 'Book', name: p.courseTitle, url: new URL(p.courseHref, Astro.site).href },
 });
 ---
-<Base title={p.title} description={p.description} type="article">
+<Base title={p.seoTitle ?? p.title} description={p.description} type="article">
   <script type="application/ld+json" slot="head" set:html={articleLd} />
   <div class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:py-10">
     <details class="tb-drawer mb-6 rounded-xl border border-line bg-white lg:hidden">
@@ -94,13 +98,22 @@ const articleLd = JSON.stringify({
           </div>
           <h1 class="mt-2 text-3xl font-bold leading-tight md:text-4xl">{p.title}</h1>
           <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <p class="meta">By <a href="/about/" class="no-underline">{SITE.founder.name}</a>{p.updated && <> · Last updated <time datetime={p.updated}>{longDate(p.updated)}</time></>} · {p.meta}</p>
+            <p class="meta">By <a href="/about/" class="no-underline">{SITE.founder.name}</a>, {SITE.founder.credential}{p.updated && <> · Last updated <time datetime={p.updated}>{longDate(p.updated)}</time></>} · {p.meta}</p>
             <SaveButton url={Astro.url.pathname} title={p.title} kind="Page" />
           </div>
         </header>
         <article class="tb-content reading mt-6">
           <slot />
         </article>
+        {p.related && p.related.length > 0 && (
+          <aside class="no-print mt-10 max-w-[68ch] rounded-xl border border-gold/40 bg-amber-50/50 p-5" aria-labelledby="tb-bhm-h">
+            <h2 id="tb-bhm-h" class="text-sm font-bold uppercase tracking-wide text-amber-800">Same topic, hospitality and tourism examples</h2>
+            <ul class="mt-2 space-y-1.5">
+              {p.related.map((r) => <li><a href={r.href} class="font-semibold">{r.title} ↗</a></li>)}
+            </ul>
+            <p class="meta mt-2 text-xs">From the BHM entrepreneurship textbook by the same author, on bhm.premgaire.com.np.</p>
+          </aside>
+        )}
 
         <nav aria-label="Previous and next page" class="mt-12 grid max-w-[68ch] gap-3 sm:grid-cols-2">
           {p.prev ? (

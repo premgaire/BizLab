@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../lib/site';
+import { ld, personLd, ORIGIN } from '../lib/seo';
 const c = SITE.contact;
 const links = [
   { label: 'Email', value: c.email, href: `mailto:${c.email}` },
@@ -24,6 +25,7 @@ const papers = [
 ];
 ---
 <Base title="About" description="BizLab is founded and edited by Prem Nath Gaire, lecturer at Boston International College and Assistant Director of BIC Startups (2019–2024).">
+  <script type="application/ld+json" slot="head" set:html={ld({ '@type': 'ProfilePage', url: `${ORIGIN}/about/`, mainEntity: personLd() })} />
   <PageHeader eyebrow="About BizLab" title="A business classroom from Nepal, open to everyone." lede="BizLab publishes the cases, frameworks, tools and teaching insights developed in Pokhara University classrooms at Boston International College, Bharatpur, so that students, teachers and founders anywhere can use them." />
 
   <section class="container-x grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">

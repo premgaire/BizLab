@@ -32,6 +32,8 @@ export const SITE = {
     role: 'Founder & Editor',
     bicRole: 'Assistant Director of BIC Startups (2019–2024)',
     affiliation: 'Lecturer, Boston International College · Bharatpur, Chitwan, Nepal',
+    /** Short credential for bylines. BIC is affiliated with Pokhara University; he is BIC faculty. */
+    credential: 'Lecturer, Boston International College (affiliated with Pokhara University)',
   },
   contact: {
     email: 'namaste@premgaire.com.np',

@@ -12,6 +12,7 @@ import CourseDetail from '../../../components/CourseDetail.astro';
 import TextbookCourse from '../../../components/textbook/TextbookCourse.astro';
 import { COURSES, routeSlug, type CourseLink } from '../../../lib/courses';
 import { getTextbook } from '../../../lib/textbook';
+import { ld, orgLd, personLd } from '../../../lib/seo';
 
 export async function getStaticPaths() {
   return COURSES.map((course) => ({ params: { slug: routeSlug(course) }, props: { course } }));
@@ -21,9 +22,25 @@ const { course } = Astro.props;
 const entry = (await getEntry('academics', course.id))!;
 const d = entry.data;
 const tb = course.textbook ? await getTextbook(routeSlug(course)) : undefined;
-const title = tb ? `${course.title} (${course.code}): Syllabus and Online Textbook` : d.title;
+// Keep <title> within ~60 characters: drop the course code when it is long (e.g. "MGT 548 + MGT 549").
+const tbTitle = `${course.title} (${course.code}) Online Textbook`;
+const title = tb ? (tbTitle.length <= 60 ? tbTitle : `${course.title}: Online Textbook`) : d.title;
+const courseLd = ld({
+  '@type': 'Course',
+  name: `${course.title} (${course.code})`,
+  courseCode: course.code,
+  description: d.description,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  educationalLevel: d.level,
+  provider: orgLd(),
+  author: personLd(),
+  ...(d.units.length ? { syllabusSections: d.units.map((u) => ({ '@type': 'Syllabus', name: u.title })) } : {}),
+});
 ---
 <Base title={title} description={d.description}>
+  <script type="application/ld+json" slot="head" set:html={courseLd} />
   {tb && tb.pages.length > 0 ? (
     <TextbookCourse tb={tb} />
   ) : (

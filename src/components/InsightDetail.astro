@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import AdSlot from './AdSlot.astro';
 import { fmtDate, youtubeEmbed, type Insight } from '../lib/insights';
 import { SITE } from '../lib/site';
+import { ld, orgLd, personLd } from '../lib/seo';
 interface Props { i: Insight }
 const { i } = Astro.props;
 const d = i.data;
@@ -11,6 +12,14 @@ const { Content } = await render(i);
 const embed = youtubeEmbed(d.videoUrl);
 ---
 <Base title={d.title} description={d.description} type="article" noindex={d.draft}>
+  <script type="application/ld+json" slot="head" set:html={ld({
+    '@type': d.kind === 'video' ? 'VideoObject' : 'Article',
+    ...(d.kind === 'video' ? { name: d.title, uploadDate: new Date(d.date).toISOString().slice(0, 10), ...(embed ? { embedUrl: embed, thumbnailUrl: `https://i.ytimg.com/vi/${embed.split('/').pop()}/hqdefault.jpg` } : {}) } : { headline: d.title, datePublished: new Date(d.date).toISOString().slice(0, 10) }),
+    description: d.description,
+    author: d.author === SITE.founder.name ? personLd() : { '@type': 'Person', name: d.author },
+    publisher: orgLd(),
+    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  })} />
   <article class="container-x py-12">
     <nav class="meta"><a href="/insights/" class="no-underline">Insights</a> / {d.kind === 'video' ? 'Videos' : 'Articles'}</nav>
     <h1 class="mt-3 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">{d.title}</h1>

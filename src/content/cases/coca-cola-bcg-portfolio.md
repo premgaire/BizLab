@@ -17,6 +17,8 @@ frameworkLens:
   - Portfolio management
   - Investment and divestment
 summary: Coca-Cola Classic, Sprite and Fanta generate cash in mature markets while water and energy drinks fight for share in faster-growing categories.
+seoTitle: "Coca-Cola BCG Matrix: Cash Cows, Stars and Question Marks"
+seoDescription: "Coca-Cola's BCG matrix explained: Coca-Cola Classic, Sprite and Fanta as cash cows, bottled water as a star and energy drinks as question marks."
 dilemma: How should Coca-Cola split investment between protecting its cash cows and backing its question marks?
 takeaway: The BCG matrix turns a brand list into an investment logic, but market definitions and future growth must be argued, not assumed.
 discussionQuestions:

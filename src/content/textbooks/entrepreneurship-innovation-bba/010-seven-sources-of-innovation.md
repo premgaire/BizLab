@@ -9,6 +9,8 @@ order: 10
 words: 653
 tools: []
 cases: []
+seoTitle: "Peter Drucker's 7 Sources of Innovation, with Nepali Examples"
+description: "Peter Drucker's seven sources of innovation explained: the unexpected, incongruities, process needs, industry change, demographics, perception and new knowledge."
 ---
 ## 1.5 Drucker's Seven Sources of Innovation
 
