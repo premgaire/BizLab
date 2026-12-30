@@ -32,6 +32,17 @@ export interface Day {
   selfCheck: string[];
   encouragement: string;
   model?: ModelAnswer;
+  /** Short title for the browser tab and search results (keep the full page title under 60 characters). */
+  seoTitle?: string;
+  /** A short worked example of today's technique, on a different term or question from the writing task. */
+  example?: WorkedExample;
+}
+export interface WorkedExample {
+  heading: string;
+  prompt: string;
+  body: string[];
+  why: string;
+  caseLink?: { label: string; href: string };
 }
 export interface Plan {
   id: string;

@@ -19,7 +19,7 @@ const prev = day.day > 1 ? dayPath(plan.id, day.day - 1) : null;
 const next = day.day < total ? dayPath(plan.id, day.day + 1) : null;
 const teacher = plan.teacherEmail ?? SITE.contact.email;
 ---
-<Base title={`Day ${day.day}: ${day.title} · ${plan.code} Comeback Lab`} description={`Day ${day.day} of the ${total}-day ${plan.code} ${plan.title} Comeback Plan: ${day.goal} Guided writing practice with an Answer Builder, for Pokhara University BBA students.`}>
+<Base title={day.seoTitle ? `${plan.code} Day ${day.day}: ${day.seoTitle}` : `Day ${day.day}: ${day.title} · ${plan.code} Comeback Lab`} description={`Day ${day.day} of the ${total}-day ${plan.code} ${plan.title} Comeback Plan: ${day.goal} Guided writing practice with an Answer Builder, for Pokhara University BBA students.`}>
   <div id="cbday" class="container-x py-6 md:py-10" data-course={plan.id} data-day={day.day} data-total={total} data-unlock={unlockWords}>
     <!-- Progress -->
     <nav class="text-sm" aria-label="Breadcrumb"><a href="/comeback/" class="no-underline">Comeback Lab</a> <span class="text-muted">/</span> <a href={`/comeback/${plan.id}/`} class="no-underline">{plan.code}</a></nav>
@@ -58,6 +58,17 @@ const teacher = plan.teacherEmail ?? SITE.contact.email;
         <p class="mt-4 rounded-lg bg-indigo-soft px-4 py-3 text-sm font-semibold text-navy">✍️ Write it by hand in your notebook too. The exam is handwritten.</p>
       </section>
     </div>
+
+    {day.example && (
+      <section class="card mt-8 p-5 md:p-6" aria-labelledby="example-h">
+        <p class="label">Worked example</p>
+        <h2 id="example-h" class="mt-1 text-lg font-bold">{day.example.heading}</h2>
+        <p class="mt-3 font-semibold text-navy">{day.example.prompt}</p>
+        <div class="mt-3 space-y-2 font-serif leading-relaxed text-ink">{day.example.body.map((b) => <p>{b}</p>)}</div>
+        <p class="mt-4 rounded-lg bg-indigo-soft px-4 py-3 text-sm text-navy"><strong>Why it works:</strong> {day.example.why}</p>
+        {day.example.caseLink && <p class="mt-3 text-sm"><a href={day.example.caseLink.href}>{day.example.caseLink.label} →</a></p>}
+      </section>
+    )}
 
     <div class="mt-8">
       <AnswerBuilder course={plan.id} dayKey={String(day.day)} question={t.prompt} frame={t.frame} target={t.targetWords} marks={t.marks} terms={t.terms} choices={t.choices} heading="Today's writing task" />

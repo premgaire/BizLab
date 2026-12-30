@@ -78,6 +78,34 @@ Old `/academics/mba/` and `/academics/bba/` URLs return a 301 redirect through `
 - AI Study Assistant: add the `GEMINI_API_KEY` secret. See `CHATBOT_SETUP.md`.
 - Icons: edit `public/favicon.svg`, then `node scripts/make-icons.mjs` regenerates the PNG icons.
 
+## Newsletter signup (footer)
+
+The footer form ("Get 1 new Nepali business case & strategy tool every week") is set in `src/lib/site.ts` → `SITE.newsletter`:
+
+- `formAction`: the address the form posts to. **Leave it blank until a service is chosen.** While it is blank, the Subscribe button opens the visitor's own email app with a ready-made request, and nothing is sent anywhere.
+- `emailField`: the name the service expects for the email field (`email` by default).
+
+Three services have a free plan that works with this form. Check each provider's pricing page for current limits before choosing.
+
+**Option 1: Formspree** (simplest; collects addresses, you send the emails yourself)
+1. Create a free account at formspree.io and click **New form**.
+2. Copy the form endpoint, which looks like `https://formspree.io/f/abcdwxyz`.
+3. Set `formAction: 'https://formspree.io/f/abcdwxyz'` and keep `emailField: 'email'`.
+4. In the Formspree dashboard, add `biz.premgaire.com.np` under the form's allowed domains, then send a test signup from the live site.
+
+**Option 2: Beehiiv** (newsletter platform; writes and sends the weekly email too)
+1. Create a free publication at beehiiv.com.
+2. Go to **Audience → Subscribe forms** and create a form.
+3. Beehiiv gives an embed snippet rather than a plain form address. Either replace the footer `<form>` in `src/components/Footer.astro` with that snippet, or link the Subscribe button to the publication's hosted subscribe page. If you try `formAction` instead, test a real signup first, because a plain POST may not be accepted.
+
+**Option 3: Mailchimp** (email marketing; sends the emails, free plan has a contact limit)
+1. Create a free account at mailchimp.com and an Audience.
+2. Go to **Audience → Signup forms → Embedded forms** and copy the `action` URL from the generated code. It looks like `https://<account>.us1.list-manage.com/subscribe/post?u=…&id=…`.
+3. Set `formAction` to that URL and `emailField: 'EMAIL'` (Mailchimp expects capitals).
+4. Send a test signup and confirm it in the Audience.
+
+After setting `formAction`, run `npm run build` and deploy. The footer note changes to "One email a week. Unsubscribe any time." and the form posts directly to the service. Update the newsletter paragraph in `src/pages/privacy-policy.astro` to name the service you chose.
+
 ## Ads and analytics
 
 - AdSense: `SITE.adsenseClient` in `src/lib/site.ts`. The script loads in production builds only. `public/ads.txt` holds the seller line.

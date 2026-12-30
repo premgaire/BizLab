@@ -25,6 +25,21 @@ const slideSets = (() => {
   }
 })();
 const videos = publishedInsights('videos');
+/** Course pages still marked status: skeleton (the schema default) stay out of the sitemap; they also carry noindex. */
+const skeletonCourses = (() => {
+  try {
+    return fs.readdirSync('src/content/academics/courses')
+      .filter((f) => f.endsWith('.md'))
+      .filter((f) => {
+        const fm = fs.readFileSync(`src/content/academics/courses/${f}`, 'utf8').split(/^---$/m)[1] ?? '';
+        const m = fm.match(/^status:\s*["']?(\w+)/m);
+        return !m || m[1] === 'skeleton';
+      })
+      .map((f) => f.replace(/\.md$/, ''));
+  } catch {
+    return [];
+  }
+})();
 const excluded = [
   /\/404/,
   /\/comeback\/[^/]+\/tracker\/$/,
@@ -33,6 +48,7 @@ const excluded = [
   ...(videos < MIN_LISTING_ITEMS ? [/\/insights\/videos\/$/] : []),
   ...(articles + videos < MIN_LISTING_ITEMS ? [/\/insights\/$/] : []),
   ...(slideSets < MIN_LISTING_ITEMS ? [/\/slides\/$/] : []),
+  ...skeletonCourses.map((slug) => new RegExp(`/academics/courses/${slug}/`)),
 ];
 
 export default defineConfig({

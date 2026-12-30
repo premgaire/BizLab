@@ -57,3 +57,19 @@ status: skeleton
 ---
 
 Students analyse Nepal's live data, including the Monetary Policy 2082/83, FDI legislation and the 16th Plan, and debate policy questions in role-played stakeholder groups.
+
+## Who this course is for
+
+Business Environment of Nepal is taught to BBA students as MGT 120 and to MBA students as MGT 550. It is for anyone who wants to understand why a sound business idea can still fail in Nepal: because of a policy change, a strike, a shift in interest rates or a new trade agreement. Future managers, entrepreneurs, bankers and civil servants all need the same skill, which is to read the environment early and act before it acts on them.
+
+## How the units connect
+
+The nine units move from the general to the specific and then outward. Unit I introduces the idea of a business environment and the methods of environmental scanning. Units II to IV look at the economy: its indicators, the policies that steer it (monetary, fiscal, trade, labour and tourism policy) and the performance of agriculture, industry, services and foreign trade. Units V and VI turn to the political and regulatory environment: who holds power, how government and business relate, and which Acts govern companies, investment, labour and consumers. Units VII and VIII cover society, culture, technology and energy. Unit IX steps outside Nepal to globalisation, regional agreements such as SAFTA and BIMSTEC, foreign investment and WTO membership. Each unit adds one more lens, and by the end students can scan a business the way a strategist does.
+
+## A Nepali example
+
+The BizLab case [When the Trucks Stop](/cases/nepal-transport-strike-chitwan-dairy/) follows an illustrative Chitwan dairy through a nationwide transport strike over fuel prices and new regulations. It touches almost every unit at once: the political power of unions, a regulatory change, fuel prices in the economic environment, and public opinion in the social environment. For research evidence from the same district, read Gaire, Dawadi and Libi (2026), listed in the core readings, on how local industrialists experienced global shocks and domestic policy.
+
+## How to use the cases
+
+Use each case as a scanning exercise. Before class, list the environmental forces at work in the case and rank them by how much they hurt or help the business. In class, groups take the role of different stakeholders, such as the business owner, a union, a regulator or a bank, and argue for a response. Finish by checking your argument against live data: the current monetary policy, the latest budget or the periodic plan. A case read this way becomes practice for the analysis a manager will actually do.

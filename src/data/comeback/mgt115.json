@@ -28,6 +28,16 @@
     {
       "day": 1,
       "title": "Key terms: what entrepreneurship means",
+      "seoTitle": "What entrepreneurship means",
+      "example": {
+        "heading": "Two sentences for one term",
+        "prompt": "Term: Risk-taking",
+        "body": [
+          "Risk-taking is an entrepreneur's willingness to commit time and money to an idea whose result is uncertain.",
+          "For example, a graduate who leaves a salaried job to start a mushroom farm in Chitwan accepts the risk that the first harvest may not sell."
+        ],
+        "why": "The first sentence gives the meaning; the second gives a Nepali example. Both are short and in plain words."
+      },
       "goal": "Turn five Unit 1 terms into ten clear sentences.",
       "estimatedMinutes": 45,
       "steps": [
@@ -60,6 +70,16 @@
     {
       "day": 2,
       "title": "Key terms: types of entrepreneurship and innovation",
+      "seoTitle": "Types of entrepreneurship",
+      "example": {
+        "heading": "Two sentences for one term",
+        "prompt": "Term: Lifestyle business",
+        "body": [
+          "A lifestyle business is a venture run mainly to give its owner a steady income and a way of life they enjoy, not to grow fast.",
+          "A family homestay in Bandipur that hosts a few guests each season is a lifestyle business, while an app that books homestays across Nepal is built to scale."
+        ],
+        "why": "The example contrasts the term with today's term \"scalable startup\", which makes both meanings clearer."
+      },
       "goal": "Write clearly about the kinds of entrepreneurs and the sources of new ideas.",
       "estimatedMinutes": 45,
       "steps": [
@@ -93,6 +113,16 @@
     {
       "day": 3,
       "title": "Key terms: opportunity and design thinking",
+      "seoTitle": "Opportunity and design thinking",
+      "example": {
+        "heading": "Two sentences for one term",
+        "prompt": "Term: Problem–solution fit",
+        "body": [
+          "Problem–solution fit means there is evidence that a real group of customers has a problem and that your proposed solution addresses it.",
+          "A team that interviews twenty hostel students about late-night food before building a delivery service is testing for problem–solution fit."
+        ],
+        "why": "The example shows the idea in action (interviewing before building) instead of repeating the definition."
+      },
       "goal": "Move into Unit 2 and explain its core ideas in your own words.",
       "estimatedMinutes": 45,
       "steps": [
@@ -125,6 +155,18 @@
     {
       "day": 4,
       "title": "Paragraphs: are entrepreneurs made or born?",
+      "seoTitle": "Are entrepreneurs made or born?",
+      "example": {
+        "heading": "A PEEL paragraph on a different statement",
+        "prompt": "\"Failure is a necessary part of entrepreneurship.\"",
+        "body": [
+          "Point: Failure is a normal and useful part of entrepreneurship.",
+          "Explain: Most new ideas rest on guesses about customers, and the fastest way to correct a wrong guess is to test it, and sometimes fail.",
+          "Example: A student team selling homemade pickles at a college fair may find that no one pays the planned price. That small failure tells them to change the recipe, the price or the customer before they invest more.",
+          "Link: Failure in small, cheap tests is therefore not the opposite of success but one of the steps towards it."
+        ],
+        "why": "Each sentence has one job, and the last sentence answers the statement directly."
+      },
       "goal": "Write your first full PEEL paragraph: Point, Explain, Example, Link.",
       "estimatedMinutes": 45,
       "steps": [
@@ -155,6 +197,18 @@
     {
       "day": 5,
       "title": "Paragraphs: customers hire products to get a job done",
+      "seoTitle": "The jobs-to-be-done idea",
+      "example": {
+        "heading": "A PEEL paragraph on a different statement",
+        "prompt": "\"A value proposition must start from the customer's problem.\"",
+        "body": [
+          "Point: A strong value proposition starts from the customer's problem, not from the product's features.",
+          "Explain: Customers compare offers by asking what each one does for them, so a list of features without a clear benefit is easily ignored.",
+          "Example: A mobile wallet in Nepal is more convincing when it says \"pay your electricity bill in a minute without queuing\" than when it lists its security features.",
+          "Link: Founders should therefore describe the problem they remove before they describe what they built."
+        ],
+        "why": "The example is local and specific, and the link sentence turns the point into advice."
+      },
       "goal": "Use PEEL to explain a Unit 2 idea with a Nepali example.",
       "estimatedMinutes": 45,
       "steps": [
@@ -184,6 +238,18 @@
     {
       "day": 6,
       "title": "Paragraphs: social commerce in Nepal",
+      "seoTitle": "Social commerce in Nepal",
+      "example": {
+        "heading": "A PEEL paragraph on a different statement",
+        "prompt": "\"Online reviews matter to small Nepali businesses.\"",
+        "body": [
+          "Point: Online reviews can decide whether a small business wins new customers.",
+          "Explain: Before trying an unfamiliar shop or restaurant, many customers read what others have written, because reviews reduce the risk of a bad choice.",
+          "Example: A new café in Pokhara with several recent, positive reviews on its social media page is more likely to attract visitors than a similar café with none.",
+          "Link: Small businesses should therefore ask satisfied customers for reviews and reply politely to complaints."
+        ],
+        "why": "The paragraph stays on one idea and ends with a practical recommendation."
+      },
       "goal": "Write a confident PEEL paragraph on a Unit 5 topic.",
       "estimatedMinutes": 45,
       "steps": [
@@ -213,6 +279,16 @@
     {
       "day": 7,
       "title": "Exam answer: invention vs innovation (2 marks)",
+      "seoTitle": "Invention vs innovation (2 marks)",
+      "example": {
+        "heading": "A 2-mark answer to a different question",
+        "prompt": "Distinguish between a startup and a small business, with one example each. (2 marks)",
+        "body": [
+          "A startup is a new venture designed to grow quickly by searching for a repeatable, scalable business model, for example a ride-sharing app that plans to serve several cities.",
+          "A small business aims for steady, local income from a known model, for example a family grocery shop in Bharatpur."
+        ],
+        "why": "One sentence for each side, each with a definition and an example. Two marks need nothing more."
+      },
       "goal": "Write a short, complete 2-mark answer with a definition and an example.",
       "estimatedMinutes": 45,
       "steps": [
@@ -259,6 +335,20 @@
     {
       "day": 8,
       "title": "Exam answer: the design thinking process (7 marks)",
+      "seoTitle": "Design thinking process (7 marks)",
+      "example": {
+        "heading": "A plan for a 7-mark answer to a different question",
+        "prompt": "Explain the Business Model Canvas. (7 marks)",
+        "body": [
+          "Introduction: The Business Model Canvas is a one-page tool that shows how a business creates, delivers and captures value, in nine building blocks.",
+          "Body, customer side: customer segments, value propositions, channels and customer relationships.",
+          "Body, operations side: key activities, key resources and key partnerships.",
+          "Body, money: revenue streams and cost structure.",
+          "Example: Fill the nine blocks briefly for one business, such as a tea café near a college.",
+          "Conclusion: The canvas lets founders see the whole business at once and test each block before writing a full plan."
+        ],
+        "why": "Plan the structure before you write. Grouping the nine blocks makes them easier to remember and to explain."
+      },
       "goal": "Write a structured 7-mark answer with an introduction, clear points, an example and a conclusion.",
       "estimatedMinutes": 50,
       "steps": [
@@ -312,6 +402,16 @@
     {
       "day": 9,
       "title": "Exam answer: what is an MVP? (2 marks)",
+      "seoTitle": "What is an MVP? (2 marks)",
+      "example": {
+        "heading": "A 2-mark definition of a different term",
+        "prompt": "Define a pivot. (2 marks)",
+        "body": [
+          "A pivot is a deliberate change to one part of a startup's business model, such as its customer segment, product or revenue model, made after testing shows the original plan is not working.",
+          "For example, a team selling handmade notebooks to students might pivot to selling them as corporate gifts after finding that offices will pay more."
+        ],
+        "why": "A precise definition first, then a short example that shows the change and the reason for it."
+      },
       "goal": "Write a precise 2-mark definition with a Nepali example.",
       "estimatedMinutes": 45,
       "steps": [
@@ -358,6 +458,20 @@
     {
       "day": 10,
       "title": "Exam answer: bootstrapping, debt and equity (7 marks)",
+      "seoTitle": "Startup finance options (7 marks)",
+      "example": {
+        "heading": "A plan for a different compare-and-recommend question",
+        "prompt": "Compare a sole proprietorship and a private limited company. Which would you recommend for two friends starting a café, and why? (7 marks)",
+        "body": [
+          "Introduction: Both are legal forms for a business in Nepal; they differ in ownership, liability and formalities.",
+          "Compare ownership: a sole proprietorship has one owner; a private limited company has shareholders.",
+          "Compare liability: a sole proprietor is personally liable for the business's debts; a company is a separate legal entity, so shareholders' liability is limited.",
+          "Compare formalities: a sole proprietorship is simpler to register and run; a company registers with the Office of the Company Registrar and has more reporting duties.",
+          "Recommendation: For two friends, a private limited company, because it records each person's share clearly and limits their personal risk.",
+          "Conclusion: The right form depends on the number of owners, the risk involved and plans for growth."
+        ],
+        "why": "Compare point by point, then give one clear recommendation with a reason. Do not sit on the fence."
+      },
       "goal": "Compare options and give a clear recommendation in a 7-mark answer.",
       "estimatedMinutes": 50,
       "steps": [
@@ -411,6 +525,21 @@
     {
       "day": 11,
       "title": "Case to answer: Hamro Bhandari",
+      "seoTitle": "Case: Hamro Bhandari",
+      "example": {
+        "heading": "The three-part structure on a different case",
+        "prompt": "Kaffeine: the Nepalese café opportunity",
+        "body": [
+          "Problem: Kathmandu is a tea-drinking city, and power cuts, border disruption and hard-to-get bank finance raise the cost and risk of opening a café.",
+          "Opportunity: A team of young entrepreneurs sees room for a modern café chain in Kathmandu.",
+          "Lesson: Strong founders do not remove environmental risk; they test feasibility outlet by outlet, with numbers, before opening a second café."
+        ],
+        "why": "Each part takes one or two sentences, and every claim comes from the case, not from guesswork.",
+        "caseLink": {
+          "label": "Read the Kaffeine case",
+          "href": "/cases/kaffeine-cafe-kathmandu/"
+        }
+      },
       "goal": "Read a Nepali case and write half a page on its problem, opportunity and lesson.",
       "estimatedMinutes": 50,
       "steps": [
@@ -439,6 +568,21 @@
     {
       "day": 12,
       "title": "Case to answer: Jimbu Thakali Goes Global",
+      "seoTitle": "Case: Jimbu Thakali goes global",
+      "example": {
+        "heading": "The three-part structure on a different growth case",
+        "prompt": "eSewa and F1Soft",
+        "body": [
+          "Challenge: Rivals such as Khalti and IME Pay, and global platforms, threaten eSewa's lead, and F1Soft must choose between building the ecosystem itself and preparing to be acquired.",
+          "Opportunity: F1Soft can own a large part of Nepal's payment rails, building on its wallet, its QR network and its partnerships with banks.",
+          "Lesson: Nepali fintech was built by trying several business models until one worked; bank partnerships and timing mattered as much as the technology."
+        ],
+        "why": "The same three parts work for any case. Here the challenge is a strategic choice rather than a single problem.",
+        "caseLink": {
+          "label": "Read the eSewa case",
+          "href": "/cases/esewa-f1soft-biswas-dhakal/"
+        }
+      },
       "goal": "Apply the same three-part structure to a case about growth.",
       "estimatedMinutes": 50,
       "steps": [
@@ -467,6 +611,16 @@
     {
       "day": 13,
       "title": "Rewrite: your hardest question",
+      "seoTitle": "Rewrite your hardest question",
+      "example": {
+        "heading": "Before and after: rewriting a weak sentence",
+        "prompt": "Why is innovation important for a business?",
+        "body": [
+          "Before: Innovation is very important for business because it is good and it helps a lot.",
+          "After: Innovation matters because it lets a business offer customers something better or cheaper than its rivals. For example, a bakery that adds online pre-orders can sell its stock before it bakes, which cuts waste."
+        ],
+        "why": "The rewrite replaces vague words (\"very important\", \"good\", \"a lot\") with a reason and an example."
+      },
       "goal": "Choose the question you find hardest and write a full answer again.",
       "estimatedMinutes": 50,
       "steps": [
@@ -508,6 +662,16 @@
     {
       "day": 14,
       "title": "Rewrite and look back",
+      "seoTitle": "Rewrite and look back",
+      "example": {
+        "heading": "Before and after: rewriting an introduction",
+        "prompt": "Explain the sources of finance for a new venture.",
+        "body": [
+          "Before: In this answer I am going to write about the sources of finance, which are many and they are very important for entrepreneurs.",
+          "After: Entrepreneurs can finance a new venture from their own savings (bootstrapping), by borrowing (debt) or by selling part of the ownership (equity). Each suits a different stage of growth."
+        ],
+        "why": "A strong introduction answers the question in its first sentence, with no announcement of what is coming."
+      },
       "goal": "Write two more hard answers, then see how far you have come.",
       "estimatedMinutes": 55,
       "steps": [

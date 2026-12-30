@@ -45,3 +45,19 @@ status: skeleton
 ---
 
 Project milestones take students from vision and process design to a quality and supply-chain plan, inventory strategy, and a Gantt chart and roster.
+
+## Who this course is for
+
+Operations Management is taught to BBA students as MGT 116 and to MBA students as MGT 546, and it also runs in the BBA-BI and BCIS programmes. It suits any student who will one day run a shop, a factory, a hotel, a clinic or a software team, because every one of those businesses has to turn inputs into something customers will pay for, on time and at a cost that leaves a margin. Students who expect to work in finance or marketing benefit too: most of the numbers they will analyse later are produced, or wasted, on the operations floor.
+
+## How the units connect
+
+The eight chapters follow the life of a product or service. Chapter 1 defines operations and productivity, the yardstick used for everything that follows. Chapter 2 asks how operations can win orders, by cost, quality, speed or flexibility, and ties that choice to the firm's strategy. Chapters 3 and 4 design the product or service and decide how its quality will be assured. Chapter 5 widens the view from one firm to its suppliers and distributors, and Chapter 6 asks how much stock to hold along that chain. Chapter 7 turns plans into daily schedules and staff rosters, and Chapter 8 closes with just-in-time and lean thinking, which questions every buffer the earlier chapters created. Read in order, the chapters show that a decision in one place, such as holding less inventory, changes the risks everywhere else.
+
+## A Nepali example
+
+Most cases in this course are global, so it is worth pairing them with one from home. The BizLab case [When the Trucks Stop](/cases/nepal-transport-strike-chitwan-dairy/), written for Business Environment of Nepal, describes an illustrative Chitwan dairy that collects milk every morning and trucks it to Kathmandu. When a transport strike closes the highways, a product that spoils in hours becomes a loss. The same case is an operations problem: what capacity, inventory and distribution choices would let the dairy survive a week without trucks? Compare its options with Toyota's response to the Aisin fire, and the limits of lean systems in Nepal become clear.
+
+## How to use the cases
+
+Each chapter lists one or two cases. Read the case before class, and come with an answer to its decision question rather than a summary of its facts. In class, work in small groups to apply the chapter's tool, such as a productivity ratio, a quality chart or an inventory model, to the case, then compare answers. The project milestones run alongside the cases: by the end of the term each team has a process design, a quality and supply-chain plan, an inventory strategy, and a Gantt chart and roster for a business of its own choosing.

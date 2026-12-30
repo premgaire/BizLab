@@ -39,7 +39,7 @@ const courseLd = ld({
   ...(d.units.length ? { syllabusSections: d.units.map((u) => ({ '@type': 'Syllabus', name: u.title })) } : {}),
 });
 ---
-<Base title={title} description={d.description}>
+<Base title={title} description={d.description} noindex={d.status === 'skeleton'}>
   <script type="application/ld+json" slot="head" set:html={courseLd} />
   {tb && tb.pages.length > 0 ? (
     <TextbookCourse tb={tb} />
