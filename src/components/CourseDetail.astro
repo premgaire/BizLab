@@ -283,7 +283,7 @@ const kindLabel = (k: DownloadFile['kind']) =>
     {d.readings.length > 0 && (
       <div class="card p-5 text-sm">
         <p class="label">Core readings</p>
-        <ul class="mt-2 space-y-2 font-serif text-[14.5px] leading-snug text-ink">{d.readings.map((r) => <li>{r}</li>)}</ul>
+        <ul class="mt-2 space-y-2 font-serif text-[14.5px] leading-snug text-ink">{d.readings.map((r) => { const [text, url] = r.split(/\s(?=https?:\/\/\S+$)/); return <li>{text}{url && ' '}{url && <a href={url} target="_blank" rel="noopener" class="break-all">{url}</a>}</li>; })}</ul>
       </div>
     )}
     <a href="/toolkit/" class="card block p-5 text-sm no-underline hover:border-cobalt">

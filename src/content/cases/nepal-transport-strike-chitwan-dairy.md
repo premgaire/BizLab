@@ -63,3 +63,5 @@ You manage the Chitwan dairy.
 
 ## BizLab lens
 Run a PESTLE scan and a scenario plan for the dairy, then generalise. What should every SME's disruption playbook include? This case pairs well with Business Environment of Nepal units on the political and regulatory environment.
+
+For research evidence from Chitwan itself, read [Gaire, Dawadi and Libi (2026)](https://doi.org/10.3126/bicjom.v3i2.104313) in the *BIC Journal of Management*: a focus-group study with current and former office-bearers of the Chitwan Association of Industries on how COVID-19, war-driven inflation and supply-chain disruption hit local firms, and how domestic policy amplified those shocks.

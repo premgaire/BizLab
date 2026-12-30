@@ -51,6 +51,7 @@ readings:
   - "Pant, P. R. Fundamentals of Business Environment in Nepal. Buddha Academic Enterprises."
   - "Agrawal, G. R. Dynamics of Business Environment in Nepal. M. K. Publishers."
   - "Aswathappa, K. Business Environment for Strategic Management. Himalaya Publishing House."
+  - "Gaire, P. N., Dawadi, M. P., & Libi, S. K. (2026). Exploring the business environment of Chitwan amid global shocks: Lived experiences of industrialists. BIC Journal of Management, 3(2), 312–328. https://doi.org/10.3126/bicjom.v3i2.104313"
 relatedCases: []
 status: skeleton
 ---
